@@ -44,6 +44,10 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: release-ghcr
+  cancel-in-progress: false
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
@@ -205,13 +209,10 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
           set -euo pipefail
-          case "$DIGEST" in
-            sha256:*) ;;
-            *)
-              echo "::error::build produced no sha256 digest."
-              exit 1
-              ;;
-          esac
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::invalid digest '$DIGEST' (expected sha256:<64 lowercase hex>)."
+            exit 1
+          fi
           mkdir -p "$RUNNER_TEMP/digests"
           printf '%s\n' "$DIGEST" > "$RUNNER_TEMP/digests/digest.txt"
 
@@ -296,13 +297,10 @@ jobs:
               exit 1
             fi
             digest=$(tr -d '[:space:]' < "$file")
-            case "$digest" in
-              sha256:*) ;;
-              *)
-                echo "::error::invalid digest '$digest' in $file."
-                exit 1
-                ;;
-            esac
+            if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "::error::invalid digest '$digest' in $file."
+              exit 1
+            fi
             sources+=("${REGISTRY}/${IMAGE_NAME}@${digest}")
           done
           if [ "${#sources[@]}" -ne 2 ]; then
@@ -312,4 +310,10 @@ jobs:
           docker buildx imagetools create \
             --tag "${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}" \
             --tag "${REGISTRY}/${IMAGE_NAME}:sha-${short}" \
+            --annotation "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+            --annotation "org.opencontainers.image.revision=${{ github.sha }}" \
+            --annotation "org.opencontainers.image.version=${{ inputs.image_tag }}" \
+            --annotation "org.opencontainers.image.licenses=BSD-3-Clause" \
+            --annotation "org.opencontainers.image.title=AnnotateR" \
+            --annotation "org.opencontainers.image.description=Graphical interface to annotate genomic coordinates (Bedtools / Polars-Bio parity)" \
             "${sources[@]}"

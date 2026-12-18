@@ -56,7 +56,7 @@ AnnotateR's container has two generations, and this document covers both:
 The **Streamlit** generation is what the published `0.1.0-rc1`–`0.1.0-rc3`
 GHCR images and the current public beta deployment run, and the sections
 below that describe it remain the reference for those images. The
-**React/FastAPI** generation is what the `Dockerfile` on this branch builds
+**React/FastAPI** generation is what the current `Dockerfile` builds
 and what the published `0.1.0-rc4` image contains (source commit
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`).
@@ -90,13 +90,13 @@ React/FastAPI image is live on Serve.
   `ubuntu-24.04-arm` (`linux/arm64`). The `release-ghcr` workflow is
   configured to build, smoke-test and merge both architectures into one
   multi-arch manifest per immutable tag; that publication has not been run
-  from this branch.
+  yet.
 - SciLifeLab Serve's own build guidance uses
   `docker build --platform linux/amd64 ...`; an explicit tag or digest on a
   multi-arch manifest resolves to the platform of the host that pulls it.
 - The previously published `0.1.0-rc1`–`0.1.0-rc4` images remain
   `linux/amd64`; the multi-arch manifest applies to images built and
-  published from this branch onwards.
+  published by this workflow onwards.
 
 ## Building the container image
 
@@ -228,7 +228,7 @@ Conventions:
   application visibility (which is configured separately in Serve as
   *Project* during the private testing phase).
 - The `0.1.0-rc1`–`0.1.0-rc4` images published so far are `linux/amd64`;
-  the `release-ghcr` workflow on this branch now prepares one multi-arch
+  the `release-ghcr` workflow now prepares one multi-arch
   (`linux/amd64` + `linux/arm64`) manifest under the same immutable tag
   (see [Architecture / platform](#architecture-platform)). No multi-arch
   image has been published yet; Serve consumes the single tag reference and
@@ -494,12 +494,14 @@ guaranteed to display AnnotateR's own error message.
    - **Docker Hub (manual):**
 
      ```bash
-     docker build -t <your-dockerhub-username>/annotater:<tag> .
+     docker build --platform linux/amd64 \
+       -t <your-dockerhub-username>/annotater:<tag> .
      docker push <your-dockerhub-username>/annotater:<tag>
      ```
 
-     A plain `docker build` pushes the host-native image. To publish one
-     multi-arch Docker Hub tag instead, use
+     `--platform linux/amd64` follows SciLifeLab Serve's own build guidance
+     (a plain `docker build` on Apple Silicon would push an arm64-only
+     image). To publish one multi-arch Docker Hub tag instead, use
      `docker buildx build --platform linux/amd64,linux/arm64
      -t <your-dockerhub-username>/annotater:<tag> --push .`; Serve consumes
      the single tag and pulls the manifest member matching its host.
@@ -821,7 +823,7 @@ the React/FastAPI image has not been deployed.
 
 | Symptom | Likely cause / fix |
 |---|---|
-| `docker build` fails during dependency install | Confirm the pinned dependencies resolve for the target architecture: both `linux/amd64` and `linux/arm64` are supported (`polars-bio 0.38.0` ships aarch64 and x86_64 wheels). A plain `docker build` builds host-native (arm64 on Apple Silicon); use `--platform linux/amd64` only when you deliberately need the x86_64 image (Docker Desktop emulates it via Rosetta/QEMU). Do not work around it with unpinned installs. |
+| `docker build` fails during dependency install | Confirm the pinned dependencies resolve for the target architecture: both `linux/amd64` and `linux/arm64` are supported (`polars-bio 0.38.0` ships aarch64 and x86_64 wheels). A plain `docker build` builds host-native (arm64 on Apple Silicon); pass `--platform linux/amd64` when the consumer needs the x86_64 image — notably the Serve Docker Hub path above follows Serve's own build guidance, which uses `--platform linux/amd64` (Docker Desktop emulates it via Rosetta/QEMU). Do not work around it with unpinned installs. |
 | Serve keeps serving an old version | Reused an image tag. Publish a **new unique tag** and update the Image field. |
 | Serve app never becomes available | Image tag not pulled (private GHCR package, image deleted, or typo in the Image field). The image must stay publicly available at all times. |
 | Uploads are rejected on Serve | Serve documents a 100 MB upload limit for Streamlit and other/custom apps but does not state whether it is per file or per request. The platform or proxy may reject before AnnotateR, so the response is not guaranteed to be AnnotateR's own error. Setting `MAX_FILE_SIZE_MB=100` is a recommended app-level validation setting, not a verified Serve requirement (see [Upload size](#upload-size)). When running the image yourself, the React/FastAPI limit is `MAX_FILE_SIZE_MB` (default 500 MB). |
