@@ -174,6 +174,93 @@ class TestFormatSystemResolution:
 
 
 # ---------------------------------------------------------------------------
+# Applied source coordinate-system provenance (issue #68)
+# ---------------------------------------------------------------------------
+
+
+class TestSourceCoordinateSystemAttribute:
+    """``parse_and_normalize`` reports the source system it actually applied.
+
+    ``attrs["source_coordinate_system"]`` is the **source** coordinate system
+    the parse applied -- NOT the coordinate model of the returned frame
+    (always canonical 0-based half-open). Each case asserts the literal
+    reported system and the observable one-base shift in the stored data,
+    binding the reported value to the conversion actually performed.
+    """
+
+    CASES = [
+        pytest.param(
+            "t.bed",
+            "chr1\t100\t200\n",
+            None,
+            "0-based",
+            100,
+            id="bed",
+        ),
+        pytest.param(
+            "t.gff3",
+            GFF_HEADER + "chr1\tsrc\tgene\t100\t200\t.\t+\t.\tID=g1\n",
+            "0-based",  # authoritative extension must win -> 1-based
+            "1-based",
+            100,
+            id="gff3-declared-zero-based",
+        ),
+        pytest.param(
+            "t.tsv",
+            "chr1\t100\t200\tfeature1\n",
+            None,  # Auto-detect keeps the sniffed BED semantics
+            "0-based",
+            100,
+            id="tsv-bedlike-autodetect",
+        ),
+        pytest.param(
+            "t.tsv",
+            "chr1\t100\t200\tfeature1\n",
+            "1-based",  # explicit declaration overrides content sniffing
+            "1-based",
+            100,
+            id="tsv-bedlike-declared-one-based",
+        ),
+        pytest.param(
+            "t.vcf",
+            VCF_HEADER + "chr1\t101\t.\tA\tG\t.\t.\t.\n",
+            None,
+            "1-based",
+            101,  # POS-derived raw start
+            id="vcf",
+        ),
+    ]
+
+    @pytest.mark.parametrize(
+        "filename,content,declared_system,expected_system,raw_start", CASES
+    )
+    def test_source_system_attr_matches_the_applied_conversion(
+        self, tmp_path, filename, content, declared_system, expected_system, raw_start
+    ):
+        path = tmp_path / filename
+        path.write_text(content)
+        kwargs = {} if declared_system is None else {"declared_system": declared_system}
+        out = parse_and_normalize(str(path), **kwargs)
+        assert out.attrs["source_coordinate_system"] == expected_system
+        expected_shift = 1 if expected_system == "1-based" else 0
+        assert raw_start - out["start"].item() == expected_shift
+
+    def test_pre_existing_attrs_value_is_always_overwritten(
+        self, tmp_path, monkeypatch
+    ):
+        bed = tmp_path / "t.bed"
+        bed.write_text("chr1\t100\t200\n")
+        stale = pd.DataFrame({"chr": ["chr1"], "start": [100], "end": [200]})
+        stale.attrs["source_coordinate_system"] = "bogus-source-system"
+
+        monkeypatch.setattr(
+            BEDParser, "parse", staticmethod(lambda filepath: stale.copy())
+        )
+        out = parse_and_normalize(str(bed))
+        assert out.attrs["source_coordinate_system"] == "0-based"
+
+
+# ---------------------------------------------------------------------------
 # BED boundaries
 # ---------------------------------------------------------------------------
 
