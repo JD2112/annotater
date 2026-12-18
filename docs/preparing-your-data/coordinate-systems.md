@@ -83,7 +83,7 @@ The **selector** is the *declaration for the next upload* — how the next
 file you upload will be parsed — while the **dataset card** is the
 *applied convention of what is already loaded*. They can legitimately show
 different values at the same time: a card may read `1-based` while the
-selector next to it still reads `0-based`. That is expected, not a
+selector next to it still reads `0-based (BED)`. That is expected, not a
 mismatch.
 
 Changing a coordinate selector after a dataset is loaded is **intentional
