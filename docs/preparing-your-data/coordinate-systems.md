@@ -69,16 +69,30 @@ Every bundled sample dataset carries an authoritative coordinate system
 for each side, matching the format of the files it loads (BED queries are
 0-based half-open; GFF3 and VCF are 1-based). After **Load Sample Data**
 each loaded card shows that applied convention as read-only provenance
-(for example "Coordinates: 0-based (BED)").
+(for example "Applied coordinates: 0-based (BED)").
 
 The sample's convention is **provenance, not a declaration**: it does not
 change the "Query coordinates" / "Annotation coordinates" selectors,
 which describe how the *next* file you upload is parsed. Those keep
 Auto-detect (or whatever you explicitly chose) after a sample load, so an
 extension-neutral file you upload afterwards is still sniffed rather than
-silently reinterpreted. Changing a selector after a load still invalidates
-that side and asks for a re-upload under the new declaration, exactly as
-for any uploaded file.
+silently reinterpreted.
+
+The selector and the card read two different things about the same view.
+The **selector** is the *declaration for the next upload* — how the next
+file you upload will be parsed — while the **dataset card** is the
+*applied convention of what is already loaded*. They can legitimately show
+different values at the same time: a card may read `1-based` while the
+selector next to it still reads `0-based`. That is expected, not a
+mismatch.
+
+Changing a coordinate selector after a dataset is loaded is **intentional
+invalidation, not a bug**. It invalidates that side's dataset and any
+result derived from it, and asks for a re-upload — **even when the newly
+selected convention matches the one the card already shows**. The
+declaration governs how the *next* file is parsed, so any change to it
+withdraws the results that were derived under the previous declaration,
+exactly as for any uploaded file.
 
 ## Why touching intervals are not overlaps
 
