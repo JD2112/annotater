@@ -1807,6 +1807,217 @@ def test_rollback_failure_preserves_recovery_material_and_names_backup(
     assert list(directory.glob(".annotater-*.tmp")) == []
 
 
+def test_backup_deletion_failure_keeps_published_files_and_warns(
+    files, capsys, monkeypatch, schema
+):
+    directory, query, annot = files
+    output = directory / "out.tsv"
+    provenance = directory / "run.json"
+    output.write_bytes(b"old output\n")
+    provenance.write_bytes(b"old provenance\n")
+    real_unlink = os.unlink
+    failed_backups = []
+
+    def failing_backup_unlink(path, *args, **kwargs):
+        text = os.fspath(path)
+        if os.path.basename(text).startswith(".annotater-backup-"):
+            failed_backups.append(os.path.abspath(text))
+            raise OSError("simulated backup cleanup failure")
+        return real_unlink(path, *args, **kwargs)
+
+    monkeypatch.setattr(cli.os, "unlink", failing_backup_unlink)
+    code, stdout, stderr = _run(
+        capsys,
+        _argv(
+            query,
+            annot,
+            output,
+            "--provenance",
+            str(provenance),
+            "--force",
+        ),
+    )
+    assert code == 0, stderr
+    assert stdout == ""
+    assert "rollback" not in stderr
+    assert "could not remove backup file" in stderr
+    assert "simulated backup cleanup failure" in stderr
+    assert len(failed_backups) == 2
+    backups = list(directory.glob(".annotater-backup-*"))
+    assert len(backups) == 2
+    for backup_path in failed_backups:
+        assert str(backup_path) in stderr
+    assert sorted(path.read_bytes() for path in backups) == [
+        b"old output\n",
+        b"old provenance\n",
+    ]
+    record = _record(provenance)
+    _validate_schema(record, schema)
+    assert output.read_bytes() != b"old output\n"
+    assert record["output"]["sha256"] == _sha256(output.read_bytes())
+    assert list(directory.glob(".annotater-*.tmp")) == []
+
+
+def test_warning_emission_failure_after_publication_keeps_published_files(
+    files, capsys, monkeypatch, schema
+):
+    directory, query, annot = files
+    output = directory / "out.tsv"
+    provenance = directory / "run.json"
+    output.write_bytes(b"old output\n")
+    provenance.write_bytes(b"old provenance\n")
+    real_unlink = os.unlink
+
+    def failing_backup_unlink(path, *args, **kwargs):
+        text = os.fspath(path)
+        if os.path.basename(text).startswith(".annotater-backup-"):
+            raise OSError("simulated backup cleanup failure")
+        return real_unlink(path, *args, **kwargs)
+
+    def failing_warning(_message):
+        raise OSError("simulated warning emission failure")
+
+    monkeypatch.setattr(cli.os, "unlink", failing_backup_unlink)
+    monkeypatch.setattr(cli, "_emit_warning", failing_warning)
+    code, stdout, stderr = _run(
+        capsys,
+        _argv(
+            query,
+            annot,
+            output,
+            "--provenance",
+            str(provenance),
+            "--force",
+        ),
+    )
+    # Publication completed before the warning write: the warning write is
+    # best-effort, so it cannot roll back or fail the published run.
+    assert code == 0
+    assert stdout == ""
+    assert stderr == ""
+    assert "rollback" not in stderr
+    assert "rollback complete" not in stderr
+    record = _record(provenance)
+    _validate_schema(record, schema)
+    assert record["schema"] == SCHEMA_ID
+    assert output.read_bytes() != b"old output\n"
+    assert record["output"]["sha256"] == _sha256(output.read_bytes())
+    backups = list(directory.glob(".annotater-backup-*"))
+    assert len(backups) == 2
+    assert sorted(path.read_bytes() for path in backups) == [
+        b"old output\n",
+        b"old provenance\n",
+    ]
+    assert list(directory.glob(".annotater-*.tmp")) == []
+
+
+def test_rollback_unlink_failure_with_backup_reports_rollback_failure(
+    files, capsys, monkeypatch
+):
+    directory, query, annot = files
+    output = directory / "out.tsv"
+    provenance = directory / "run.json"
+    output.write_bytes(b"old output\n")
+    provenance.write_bytes(b"old provenance\n")
+    output_abs = str(output.resolve())
+    provenance_abs = str(provenance.resolve())
+    real_unlink = os.unlink
+
+    def fail_provenance_publish(src, dst):
+        return (
+            os.path.abspath(dst) == provenance_abs
+            and os.path.basename(src).startswith(".annotater-")
+            and src.endswith(".tmp")
+        )
+
+    def failing_output_unlink(path, *args, **kwargs):
+        if os.path.abspath(os.fspath(path)) == output_abs:
+            raise OSError("simulated rollback unlink failure")
+        return real_unlink(path, *args, **kwargs)
+
+    fake, _calls = _fail_replace_on(fail_provenance_publish)
+    monkeypatch.setattr(cli.os, "replace", fake)
+    monkeypatch.setattr(cli.os, "unlink", failing_output_unlink)
+    code, stdout, stderr = _run(
+        capsys,
+        _argv(
+            query,
+            annot,
+            output,
+            "--provenance",
+            str(provenance),
+            "--force",
+        ),
+    )
+    assert code == 1
+    assert stdout == ""
+    assert "failed to publish provenance" in stderr
+    assert "rollback failed" in stderr
+    assert "could not remove newly published" in stderr
+    assert output_abs in stderr
+    assert "simulated rollback unlink failure" in stderr
+    assert "backup preserved at" in stderr
+    assert "rollback complete" not in stderr
+    assert output.exists()
+    assert output.read_bytes() != b"old output\n"
+    backups = list(directory.glob(".annotater-backup-*"))
+    assert len(backups) == 1
+    assert backups[0].read_bytes() == b"old output\n"
+    assert str(backups[0].resolve()) in stderr
+    assert provenance.read_bytes() == b"old provenance\n"
+    assert list(directory.glob(".annotater-*.tmp")) == []
+
+
+def test_rollback_unlink_failure_without_backup_reports_rollback_failure(
+    files, capsys, monkeypatch
+):
+    directory, query, annot = files
+    output = directory / "out.tsv"
+    provenance = directory / "run.json"
+    output_abs = str(output.resolve())
+    provenance_abs = str(provenance.resolve())
+    real_unlink = os.unlink
+
+    def fail_provenance_publish(src, dst):
+        return (
+            os.path.abspath(dst) == provenance_abs
+            and os.path.basename(src).startswith(".annotater-")
+            and src.endswith(".tmp")
+        )
+
+    def failing_output_unlink(path, *args, **kwargs):
+        if os.path.abspath(os.fspath(path)) == output_abs:
+            raise OSError("simulated rollback unlink failure")
+        return real_unlink(path, *args, **kwargs)
+
+    fake, _calls = _fail_replace_on(fail_provenance_publish)
+    monkeypatch.setattr(cli.os, "replace", fake)
+    monkeypatch.setattr(cli.os, "unlink", failing_output_unlink)
+    code, stdout, stderr = _run(
+        capsys,
+        _argv(
+            query,
+            annot,
+            output,
+            "--provenance",
+            str(provenance),
+        ),
+    )
+    assert code == 1
+    assert stdout == ""
+    assert "failed to publish provenance" in stderr
+    assert "rollback failed" in stderr
+    assert "could not remove newly published" in stderr
+    assert output_abs in stderr
+    assert "simulated rollback unlink failure" in stderr
+    assert "rollback complete" not in stderr
+    assert output.exists()
+    assert output.read_bytes().startswith(b"coord_chr\t")
+    assert not provenance.exists()
+    assert list(directory.glob(".annotater-backup-*")) == []
+    assert list(directory.glob(".annotater-*.tmp")) == []
+
+
 # ---------------------------------------------------------------------------
 # stdout semantics with provenance
 # ---------------------------------------------------------------------------
