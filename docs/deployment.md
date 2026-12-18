@@ -127,13 +127,18 @@ the SciLifeLab Serve standard).
 
 ## Dependency management
 
-- `pyproject.toml` declares the direct dependencies (runtime
-  `dependencies`, test/lint tools in the `dev` extra).
+- `pyproject.toml` declares the direct dependencies: the scientific
+  runtime in `dependencies`, the web-application stack in the `app`
+  extra, and test/lint tools in the `dev` extra (which also installs the
+  `app` extra).
 - `uv.lock` is the exact resolved graph and the single source of truth.
-- The `Dockerfile` runs `uv export --frozen --no-dev` on the lock and
-  installs the result with `uv pip install --require-hashes --no-deps`:
-  no re-resolution, hash-verified, runtime dependencies only. `uv` is
-  pinned (`UV_VERSION` build arg) and removed after the install.
+- The `Dockerfile` runs `uv export --frozen --no-dev --extra app` on the
+  lock and installs the result with `uv pip install --require-hashes
+  --no-deps`: no re-resolution, hash-verified, runtime dependencies
+  only — the `app` extra carries the web-application dependencies
+  (FastAPI server, Streamlit legacy support, Plotly) alongside the
+  scientific runtime. `uv` is pinned (`UV_VERSION` build arg) and removed
+  after the install.
 - CI runs `uv sync --frozen --extra dev` (same lock, plus dev tools) and a
   `lock-consistency` job running `scripts/export_requirements.sh --check`,
   which fails if `uv.lock` is out of sync with `pyproject.toml` or the
@@ -163,7 +168,8 @@ FastAPI/React application (`scripts/docker_smoke_api.sh`), and the
 network-disabled scientific runtime (`scripts/offline_smoke.py`).
 
 The published `0.1.0-rc1`–`0.1.0-rc3` tags are **Streamlit** images. The
-React/FastAPI image built from this branch is published on GHCR as
+React/FastAPI image built from commit `dac7f77` is published on
+GHCR as
 `0.1.0-rc4` (also `sha-dac7f77`; source commit
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`),
