@@ -666,11 +666,11 @@ describe('#54 / F1: sample metadata is displayed but never becomes user intent',
       // side that applied it (1 each when they differ, 2 when they agree).
       const queryLabel = query.coordinate_system === '0-based' ? ZERO_BASED : ONE_BASED;
       const annotLabel = annot.coordinate_system === '0-based' ? ZERO_BASED : ONE_BASED;
-      expect(screen.getAllByText(`Coordinates: ${queryLabel}`).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(`Coordinates: ${annotLabel}`).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(`Applied coordinates: ${queryLabel}`).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(`Applied coordinates: ${annotLabel}`).length).toBeGreaterThan(0);
       if (queryLabel !== annotLabel) {
-        expect(screen.getAllByText(`Coordinates: ${queryLabel}`)).toHaveLength(1);
-        expect(screen.getAllByText(`Coordinates: ${annotLabel}`)).toHaveLength(1);
+        expect(screen.getAllByText(`Applied coordinates: ${queryLabel}`)).toHaveLength(1);
+        expect(screen.getAllByText(`Applied coordinates: ${annotLabel}`)).toHaveLength(1);
       }
 
       // ...and the declaration selectors stay at the user's default for the
@@ -789,7 +789,7 @@ describe('#54 / F1: sample metadata is displayed but never becomes user intent',
     await act(async () => samples[0](jsonResponse(SAMPLE)));
 
     expect(screen.queryByText('sample-query.bed')).toBeNull();
-    expect(screen.queryByText(/^Coordinates:/)).toBeNull();
+    expect(screen.queryByText(/^Applied coordinates:/)).toBeNull();
     expect(screen.getByText('newer.tsv')).toBeTruthy();
     expect(coordSelects()[0].value).toBe('Auto-detect');
     expect(coordSelects()[1].value).toBe('Auto-detect');
@@ -840,7 +840,7 @@ describe('#54 / F1: sample metadata is displayed but never becomes user intent',
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toMatch(/changed in another tab/i);
-    expect(screen.queryByText(/^Coordinates:/)).toBeNull();
+    expect(screen.queryByText(/^Applied coordinates:/)).toBeNull();
     expect(screen.queryByText('sample-query.bed')).toBeNull();
     expect(runButton().disabled).toBe(true);
   });
@@ -857,7 +857,7 @@ describe('#54 / F1: sample metadata is displayed but never becomes user intent',
     await waitFor(() => expect(screen.getByText('legacy.bed')).toBeTruthy());
     expect(coordSelects()[0].value).toBe('Auto-detect');
     expect(coordSelects()[1].value).toBe('Auto-detect');
-    expect(screen.queryByText(/^Coordinates:/)).toBeNull();
+    expect(screen.queryByText(/^Applied coordinates:/)).toBeNull();
   });
 });
 

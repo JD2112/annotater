@@ -1670,7 +1670,7 @@ export default function App() {
                   )}
                   {queryData?.coordinate_system && (
                     <span className="text-[11px] text-slate-500 font-medium mt-0.5">
-                      Coordinates: {coordSystemLabel(queryData.coordinate_system)}
+                      Applied coordinates: {coordSystemLabel(queryData.coordinate_system)}
                     </span>
                   )}
                   <input
@@ -1703,7 +1703,7 @@ export default function App() {
                   )}
                   {annotData?.coordinate_system && (
                     <span className="text-[11px] text-slate-500 font-medium mt-0.5">
-                      Coordinates: {coordSystemLabel(annotData.coordinate_system)}
+                      Applied coordinates: {coordSystemLabel(annotData.coordinate_system)}
                     </span>
                   )}
                   <input
