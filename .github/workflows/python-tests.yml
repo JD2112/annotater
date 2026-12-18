@@ -276,6 +276,13 @@ jobs:
         run: |
           "$RUNNER_TEMP/package-venv/bin/python" "$RUNNER_TEMP/packaging_contract_smoke.py" core
 
+      - name: CLI smoke with the installed console script (outside the checkout, no app extra)
+        env:
+          PYTHONPATH: ""
+        working-directory: ${{ runner.temp }}
+        run: |
+          "$RUNNER_TEMP/package-venv/bin/python" "$RUNNER_TEMP/packaging_contract_smoke.py" cli
+
       - name: Install annotater[app] into the same virtualenv
         run: |
           wheel=$(ls "$RUNNER_TEMP"/dist/annotater-*.whl)
