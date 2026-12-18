@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "annotater-run-record/1",
+  "title": "AnnotateR run record (annotater-run-record/1)",
+  "description": "Version 1 reproducibility record written by `annotater annotate --provenance FILE`. Every value describes the execution that actually happened. Values genuinely unavailable from the current execution are null; where the schema provides a reason field it explains an unavailable or non-applicable value. Digests are lowercase hexadecimal SHA-256 of the exact bytes consumed or emitted by the run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "annotater",
+    "runtime",
+    "engine",
+    "parameters",
+    "inputs",
+    "chromosome_source",
+    "chromosome_normalization",
+    "statistics",
+    "warnings",
+    "output"
+  ],
+  "properties": {
+    "schema": {
+      "const": "annotater-run-record/1",
+      "description": "Schema identity and version of this record."
+    },
+    "annotater": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "version_source"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "AnnotateR version from installed distribution metadata (`importlib.metadata`), or the explicit marker 'source-uninstalled' when running from an uninstalled source checkout."
+        },
+        "version_source": {
+          "enum": ["installed-metadata", "source-uninstalled"],
+          "description": "Where `version` came from."
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "python_version",
+        "python_implementation",
+        "engine_packages",
+        "bedtools"
+      ],
+      "properties": {
+        "python_version": {"type": "string", "minLength": 1},
+        "python_implementation": {"type": "string", "minLength": 1},
+        "engine_packages": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["polars-bio", "pybedtools", "pysam"],
+          "properties": {
+            "polars-bio": {
+              "type": ["string", "null"],
+              "description": "Installed polars-bio distribution version from metadata, or null when metadata is unavailable."
+            },
+            "pybedtools": {
+              "type": ["string", "null"],
+              "description": "Installed pybedtools distribution version from metadata, or null when metadata is unavailable."
+            },
+            "pysam": {
+              "type": ["string", "null"],
+              "description": "Installed pysam distribution version from metadata, or null when metadata is unavailable."
+            }
+          }
+        },
+        "bedtools": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version_output", "unavailable_reason"],
+          "properties": {
+            "version_output": {
+              "type": ["string", "null"],
+              "description": "Output of `bedtools --version` when the bedtools engine executed; null otherwise or when unavailable."
+            },
+            "unavailable_reason": {
+              "type": ["string", "null"],
+              "description": "Why `version_output` is null; null when the version string was obtained."
+            }
+          }
+        }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested", "executed", "label"],
+      "properties": {
+        "requested": {
+          "enum": ["bedtools", "polars-bio"],
+          "description": "Engine requested on the command line."
+        },
+        "executed": {
+          "enum": ["bedtools", "polars-bio"],
+          "description": "Engine the execution layer actually ran."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Engine label reported by the execution outcome."
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "join", "use_strand", "min_overlap", "feature_filter"],
+      "properties": {
+        "mode": {"enum": ["overlap", "contains", "within", "closest"]},
+        "join": {"enum": ["left", "inner"]},
+        "use_strand": {"type": "boolean"},
+        "min_overlap": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["requested", "effective"],
+          "properties": {
+            "requested": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "description": "Value requested on the command line (null when the option was omitted)."
+            },
+            "effective": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "description": "Minimum overlap the execution actually applied (0 becomes null; null outside overlap or when not requested)."
+            }
+          }
+        },
+        "feature_filter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["requested", "effective", "reason"],
+          "properties": {
+            "requested": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["option", "feature_types"],
+              "properties": {
+                "option": {
+                  "enum": ["default", "feature-type", "no-feature-filter"],
+                  "description": "Which feature-filter option was requested."
+                },
+                "feature_types": {
+                  "type": "array",
+                  "items": {"type": "string"},
+                  "description": "Feature types requested or implied by the option (empty for --no-feature-filter)."
+                }
+              }
+            },
+            "effective": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "required": ["applied", "total_rows", "used_rows", "selected"],
+              "description": "Feature-filter report from the execution layer, or null when no filter was applied.",
+              "properties": {
+                "applied": {"type": "boolean"},
+                "total_rows": {"type": "integer", "minimum": 0},
+                "used_rows": {"type": "integer", "minimum": 0},
+                "selected": {"type": "array", "items": {"type": "string"}}
+              }
+            },
+            "reason": {
+              "type": ["string", "null"],
+              "description": "Why `effective` is null; null when a filter report was produced."
+            }
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query", "annotation"],
+      "properties": {
+        "query": {"$ref": "#/$defs/input"},
+        "annotation": {"$ref": "#/$defs/input"}
+      }
+    },
+    "chromosome_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "chr_naming", "assembly", "custom_mapping"],
+      "properties": {
+        "kind": {
+          "enum": ["none", "assembly", "custom-mapping"],
+          "description": "Chromosome identity source requested for this run."
+        },
+        "chr_naming": {
+          "enum": ["ensembl", "ucsc", "refseq", "genbank", "assembly", null],
+          "description": "Requested naming authority, or null when no normalization was requested."
+        },
+        "assembly": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": [
+            "requested",
+            "assembly_id",
+            "registry_name",
+            "registry_sha256",
+            "registry_sha256_reason"
+          ],
+          "properties": {
+            "requested": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Assembly id or alias exactly as given on the command line."
+            },
+            "assembly_id": {
+              "type": ["string", "null"],
+              "description": "Canonical bundled assembly id of the loaded registry."
+            },
+            "registry_name": {
+              "type": ["string", "null"],
+              "description": "Canonical registry name exposed by the loaded registry."
+            },
+            "registry_sha256": {
+              "type": ["string", "null"],
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "SHA-256 of the bundled registry data file bytes as shipped."
+            },
+            "registry_sha256_reason": {
+              "type": ["string", "null"],
+              "description": "Why `registry_sha256` is null; null when the digest was computed."
+            }
+          }
+        },
+        "custom_mapping": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["path", "sha256", "row_count"],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Custom mapping path exactly as given on the command line."
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "SHA-256 of the mapping file bytes actually consumed by the registry loader."
+            },
+            "row_count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Mapping data-row count from the shared count_custom_mapping_rows helper."
+            }
+          }
+        }
+      }
+    },
+    "chromosome_normalization": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "description": "Chromosome normalization outcome per side (ChromosomeNormalizationOutcome.as_dict()), or null when no normalization was requested.",
+      "required": ["assembly", "registry_name", "target", "coord_report", "annot_report"],
+      "properties": {
+        "assembly": {"type": ["string", "null"]},
+        "registry_name": {"type": "string", "minLength": 1},
+        "target": {"enum": ["ensembl", "ucsc", "refseq", "genbank", "assembly"]},
+        "coord_report": {"$ref": "#/$defs/normalization_report"},
+        "annot_report": {"$ref": "#/$defs/normalization_report"}
+      }
+    },
+    "statistics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query_rows",
+        "annotation_rows",
+        "result_rows",
+        "matched_query_count",
+        "exported_rows",
+        "elapsed_seconds"
+      ],
+      "properties": {
+        "query_rows": {"type": "integer", "minimum": 0},
+        "annotation_rows": {"type": "integer", "minimum": 0},
+        "result_rows": {"type": "integer", "minimum": 0},
+        "matched_query_count": {"type": "integer", "minimum": 0},
+        "exported_rows": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Rows in the filtered export frame after --filter (distinct from canonical result_rows)."
+        },
+        "elapsed_seconds": {"type": "number", "minimum": 0}
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "message"],
+        "properties": {
+          "code": {"type": "string", "minLength": 1},
+          "message": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "filter", "destination", "sha256", "bytes"],
+      "properties": {
+        "format": {"enum": ["csv", "tsv", "xlsx", "vcf"]},
+        "filter": {"enum": ["all", "matched", "unmatched"]},
+        "destination": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Output destination exactly as given; '-' denotes stdout."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the exact serialized bytes published (or emitted for stdout)."
+        },
+        "bytes": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "$defs": {
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "format",
+        "coordinate_system",
+        "custom_column_mapping"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Input path exactly as given on the command line."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the exact input bytes consumed by the shared loader."
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Format detected by the shared loader (bed, gff, gtf, vcf or custom)."
+        },
+        "coordinate_system": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["declared", "applied", "applied_reason"],
+          "properties": {
+            "declared": {
+              "enum": ["auto", "0-based", "1-based"],
+              "description": "Coordinate-system declaration given on the command line (the option token, including the default 'auto')."
+            },
+            "applied": {
+              "enum": ["0-based", "1-based", null],
+              "description": "Coordinate convention the parser actually applied (source_coordinate_system, or the shared custom-mapping resolver for custom input); never a substitute for the declaration."
+            },
+            "applied_reason": {
+              "type": ["string", "null"],
+              "description": "Why `applied` is null; null when the applied convention is known."
+            }
+          }
+        },
+        "custom_column_mapping": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["chr_col", "start_col", "end_col", "strand_col"],
+          "description": "Custom query column mapping when applied; null otherwise.",
+          "properties": {
+            "chr_col": {"type": "string", "minLength": 1},
+            "start_col": {"type": "string", "minLength": 1},
+            "end_col": {"type": ["string", "null"]},
+            "strand_col": {"type": ["string", "null"]}
+          }
+        }
+      }
+    },
+    "normalization_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assembly",
+        "registry_name",
+        "target",
+        "total_rows",
+        "unique_identifiers",
+        "resolved_changed_identifiers",
+        "resolved_unchanged_identifiers",
+        "changed_rows",
+        "renames",
+        "unknown",
+        "no_alias_for_target",
+        "collapses",
+        "unresolved_identifiers",
+        "unresolved_rows",
+        "complete"
+      ],
+      "properties": {
+        "assembly": {"type": ["string", "null"]},
+        "registry_name": {"type": "string", "minLength": 1},
+        "target": {"enum": ["ensembl", "ucsc", "refseq", "genbank", "assembly"]},
+        "total_rows": {"type": "integer", "minimum": 0},
+        "unique_identifiers": {"type": "integer", "minimum": 0},
+        "resolved_changed_identifiers": {"type": "integer", "minimum": 0},
+        "resolved_unchanged_identifiers": {"type": "integer", "minimum": 0},
+        "changed_rows": {"type": "integer", "minimum": 0},
+        "renames": {
+          "type": "object",
+          "additionalProperties": {"type": "string"}
+        },
+        "unknown": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "no_alias_for_target": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "collapses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        },
+        "unresolved_identifiers": {"type": "integer", "minimum": 0},
+        "unresolved_rows": {"type": "integer", "minimum": 0},
+        "complete": {"type": "boolean"}
+      }
+    }
+  }
+}
