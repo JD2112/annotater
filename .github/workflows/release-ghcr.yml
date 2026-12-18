@@ -312,7 +312,7 @@ jobs:
             --tag "${REGISTRY}/${IMAGE_NAME}:sha-${short}" \
             --annotation "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
             --annotation "org.opencontainers.image.revision=${{ github.sha }}" \
-            --annotation "org.opencontainers.image.version=${{ inputs.image_tag }}" \
+            --annotation "org.opencontainers.image.version=${IMAGE_TAG}" \
             --annotation "org.opencontainers.image.licenses=BSD-3-Clause" \
             --annotation "org.opencontainers.image.title=AnnotateR" \
             --annotation "org.opencontainers.image.description=Graphical interface to annotate genomic coordinates (Bedtools / Polars-Bio parity)" \
