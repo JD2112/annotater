@@ -35,7 +35,7 @@ WORKFLOW = ROOT / ".github" / "workflows" / "docs.yaml"
 APP_WORKFLOW = ROOT / ".github" / "workflows" / "python-tests.yml"
 
 DEPLOY_IF = "github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DOCS_PUBLISH == 'true'"
-EXPECTED_GATE_NEEDS = {"lock-consistency", "tests", "frontend-tests", "browser-regression", "docker-smoke"}
+EXPECTED_GATE_NEEDS = {"lock-consistency", "tests", "frontend-tests", "browser-regression", "docker-smoke", "packaging-contract"}
 WORKFLOW_PERMISSIONS = {"contents": "read", "pages": "write", "id-token": "write"}
 
 # The audited commands of the production build, in order.
