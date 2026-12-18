@@ -75,7 +75,7 @@ def test_installed_console_script_runs_version_help_and_annotation(tmp_path):
     assert help_result.returncode == 0, help_result.stdout + help_result.stderr
     assert "--query" in help_result.stdout
     assert "--engine" in help_result.stdout
-    assert "--provenance" not in help_result.stdout
+    assert "--provenance" in help_result.stdout
     assert help_result.stderr == ""
 
     run = subprocess.run(

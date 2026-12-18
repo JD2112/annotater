@@ -183,7 +183,7 @@ def test_version_matches_the_environment_metadata(capsys):
 # ---------------------------------------------------------------------------
 
 
-def test_help_shows_the_frozen_grammar_without_provenance(capsys):
+def test_help_shows_the_frozen_grammar(capsys):
     code, stdout, stderr = _run(capsys, ["--help"])
     assert code == 0
     assert "annotate" in stdout
@@ -214,10 +214,10 @@ def test_help_shows_the_frozen_grammar_without_provenance(capsys):
         "--output",
         "--output-format",
         "--filter",
+        "--provenance",
         "--force",
     ):
         assert flag in stdout, flag
-    assert "--provenance" not in stdout
     assert stderr == ""
 
 
@@ -261,18 +261,18 @@ def test_invalid_choice_values_are_exit_2(files, capsys):
         assert not output.exists()
 
 
-def test_provenance_flag_does_not_exist(files, capsys):
+def test_provenance_flag_writes_a_record(files, capsys):
     _dir, query, annot = files
     output = _dir / "out.tsv"
     provenance = _dir / "run.json"
     code, stdout, stderr = _run(
         capsys, _argv(query, annot, output, "--provenance", str(provenance))
     )
-    assert code == 2
+    assert code == 0, stderr
     assert stdout == ""
-    assert not output.exists()
-    assert not provenance.exists()
-    assert "unrecognized arguments" in stderr
+    assert stderr == ""
+    assert output.is_file()
+    assert provenance.is_file()
 
 
 # ---------------------------------------------------------------------------
