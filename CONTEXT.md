@@ -84,3 +84,29 @@ annotation side).
   `playwright` is not part of the locked env; browser coverage comes from
   the CI `real-browser regression` job.
 - `uv sync` without `--extra dev` omits pytest from the venv.
+
+## Decision: M3.3 — CLI architecture and PyPI packaging (design freeze, 2026-12-18)
+
+Maintainer-approved after an architecture consultation (The Oracle) and
+a full design review. One PyPI distribution; scientific base install
+plus a single `annotater[app]` extra; no engine extras in the first
+release (polars-bio can become one later with no code change, pybedtools
+needs a lazy-import core decision); no console entry point until the
+CLI works (M3.3d). A shared INTERNAL core load/serialize module is
+authorized (ADR 0002) so the API and CLI cannot drift — the API
+refactor is its own increment before any CLI code. The CLI requires an
+explicit `--engine` (no default, no fallback), refuses existing output
+destinations without `--force`, rejects output/provenance paths aliasing
+inputs (realpath, incl. symlinks) even with `--force`, prepares both
+files before publishing either (restoring the pre-publish backup when rollback is needed), and documents (never overclaims) the
+residual non-transactional window and the unretractable stdout bytes.
+`--provenance run.json` is approved: a versioned JSON record + JSON
+Schema recording actual (never hardcoded) versions, digests of the
+bytes actually consumed and emitted, declared AND applied coordinate
+systems, requested AND effective parameters, registry identity, and
+statistics/warnings. Platform support is verified-support-only: Linux
+x86_64 and macOS arm64 primary, macOS x86_64 conditional, linux-aarch64
+and Windows deferred. PyPI name may be verified, never registered or
+published without separate approval; the first PyPI version is
+deliberately undecided to avoid a second version sequence ahead of the
+RC4 release identity. Full contracts: `docs/adr/0001-0003`.

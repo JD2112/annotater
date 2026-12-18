@@ -2,9 +2,46 @@
 
 **Status:** Completed — retained for provenance  
 **Branch at planning time:** `feature/polars-bio` (historical; merged to `main`)  
-**Last updated:** 2026-09-21
+**Last updated:** 2026-12-18 (M3.3 active-task section added; the parity plan below is unchanged)
 
-> **Note (0.1.0-rc2 preparation):** the Polars-Bio parity implementation described below was completed before `0.1.0-rc2`. This file is kept unchanged as a historical record of sequencing and acceptance criteria; it is no longer an active roadmap. `SPEC.md` remains the normative contract.
+> **Note (0.1.0-rc2 preparation):** the Polars-Bio parity implementation described below was completed before `0.1.0-rc2`. The parity plan below is kept unchanged as a historical record of sequencing and acceptance criteria; it is no longer the active roadmap (see the M3.3 active-task section above). `SPEC.md` remains the normative contract.
+
+## Active task — M3.3: AnnotateR CLI and PyPI distribution (design frozen 2026-12-18)
+
+Status: **M3.3a (design freeze) complete; M3.3b not yet authorized.** The
+maintainer approved the architecture on 2026-12-18 with binding
+corrections. Normative decisions live in the ADRs; this section is the
+plan of record for sequencing and authorization.
+
+- `docs/adr/0001-single-distribution-cli-packaging.md` — one PyPI
+  distribution; scientific base install; single `annotater[app]` extra;
+  verified-platform support policy; release identity deferred.
+- `docs/adr/0002-shared-internal-io-module.md` — internal core
+  load/serialize module shared by the API and the CLI; mechanical API
+  refactor in its own increment, BEFORE the CLI.
+- `docs/adr/0003-cli-command-contract-and-provenance.md` — Level 2
+  command grammar (explicit `--engine`, no fallback), output-safety
+  defaults (no overwrite without `--force`, alias refusal, atomic
+  publication with honest non-transactional semantics), exit codes,
+  three-level scientific parity contract, and the versioned
+  `--provenance` JSON record with JSON Schema.
+
+Milestones (each its own PR, TDD, adversarial review; no autonomous
+merges):
+
+1. **M3.3a — design freeze (this change).**
+2. **M3.3b — packaging foundation** (dependency split, Docker/lock
+   acceptance checks, packaging-contract CI job, sdist configuration; NO
+   console entry point in this increment).
+3. **M3.3c — shared internal I/O + API parity refactor** (owns the parity-harness core/API adapters and the pre-refactor baseline).
+4. **M3.3d — CLI implementation** (single-file output safety; `--provenance` excluded).
+5. **M3.3e — reproducibility record** (two-file publication, backup/rollback).
+6. **M3.3f — integration and release readiness** (no automatic
+   publication; final release identity is a separate maintainer
+   decision).
+
+The historical Polars-Bio parity plan below is retained unchanged for
+provenance.
 
 This was the implementation plan for making Bedtools and Polars-Bio interchangeable AnnotateR backends. `SPEC.md` is normative; this file defines sequencing and acceptance criteria.
 

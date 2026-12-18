@@ -61,8 +61,14 @@ EXCLUDED = {"manual-plan.md", "release-plan-0.1.0.md", "FUTURE_FEATURES.md",
 
 
 def public_pages():
+    # ``agents`` and ``adr`` are agent-facing documentation (docs/agents
+    # guides; docs/adr M3.3 design-freeze records) and are excluded from
+    # the site build (mkdocs ``exclude_docs``): the vocabulary and
+    # hypothetical-CLI guards below apply to user-facing pages only.
     pages = [p for p in DOCS.rglob("*.md")
-             if p.name not in EXCLUDED and "agents" not in p.parts]
+             if p.name not in EXCLUDED
+             and "agents" not in p.parts
+             and "adr" not in p.parts]
     return pages + [ROOT / "README.md", ROOT / "QUICKSTART.md"]
 
 
