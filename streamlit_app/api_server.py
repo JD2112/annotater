@@ -50,7 +50,6 @@ from streamlit_app.core import (
     FormatDetector,
     VCFExportError,
     build_annotated_vcf,
-    coordinate_system_for,
     extension_authoritative_for,
     normalize_intervals,
     parse_and_normalize,
@@ -516,14 +515,14 @@ def get_metadata():
 
 #: Bundled sample datasets, keyed by id.
 #:
-#: Each sample carries an explicit, authoritative source coordinate system
-#: for its query and annotation file (issue #54). The declaration matches
-#: each format's specification, and the loader derives the *applied* system
-#: through the same ``coordinate_system_for`` precedence it uses to parse,
-#: so the value reported to the client can never silently drift from the
-#: normalization that actually ran. The frontend uses it to make the
-#: coordinate selectors describe the loaded data instead of a stale user
-#: selection.
+#: Each sample declares the expected, authoritative source coordinate system
+#: for its query and annotation file (issue #54), matching each format's
+#: specification. The *applied* system now travels from the parser itself
+#: (``parse_and_normalize`` records it in ``df.attrs`` under
+#: ``source_coordinate_system``), so the provenance reported to the client is
+#: the parser's actual decision instead of a separately recomputed value
+#: (issue #68). The frontend uses it to make the coordinate selectors
+#: describe the loaded data instead of a stale user selection.
 SAMPLE_DATASETS = {
     "gene_overlap": {
         "id": "gene_overlap",
@@ -605,18 +604,17 @@ def load_sample(
     q_df = parse_and_normalize(
         str(q_path), fmt=q_fmt, declared_system=sample["query_coord_system"]
     )
-    q_system = coordinate_system_for(
-        q_fmt, sample["query_coord_system"], extension=q_path.suffix
-    )
+    # Strictly read the applied source system from the parser's own
+    # provenance (issue #68): never recompute it from the catalog, which
+    # could drift from the normalization that actually ran.
+    q_system = q_df.attrs["source_coordinate_system"]
 
     # Parse annotation
     a_fmt = FormatDetector.detect(str(a_path))
     a_df = parse_and_normalize(
         str(a_path), fmt=a_fmt, declared_system=sample["annot_coord_system"]
     )
-    a_system = coordinate_system_for(
-        a_fmt, sample["annot_coord_system"], extension=a_path.suffix
-    )
+    a_system = a_df.attrs["source_coordinate_system"]
 
     # First state write: consume a session slot (anonymous requests that
     # never stored state did not, review finding N4).
