@@ -4,13 +4,15 @@
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![Tests](https://github.com/pyrevo/annotater/actions/workflows/python-tests.yml/badge.svg)](https://github.com/pyrevo/annotater/actions/workflows/python-tests.yml)
 
-AnnotateR is a web application for reproducible annotation of genomic
-intervals. It maps a set of query coordinates (BED, VCF, or custom
-CSV/TSV tables) against a gene or feature annotation set (GFF3, GTF,
-BED, or custom CSV/TSV tables) and produces a canonical result table that can be exported as CSV, TSV,
-Excel, or (for VCF queries) annotated VCF. Interval arithmetic runs on
-Bedtools or Polars-Bio; the two are interchangeable execution backends
-under AnnotateR's canonical semantics.
+AnnotateR is a web application and a command-line tool for reproducible
+annotation of genomic intervals. It maps a set of query coordinates (BED,
+VCF, or custom CSV/TSV tables) against a gene or feature annotation set
+(GFF3, GTF, BED, or custom CSV/TSV tables) and produces a canonical result
+table that can be exported as CSV, TSV, Excel, or (for VCF queries) annotated
+VCF. Interval arithmetic runs on Bedtools or Polars-Bio; the two are
+interchangeable execution backends under AnnotateR's canonical semantics.
+The `annotater` CLI runs the same scientific core noninteractively
+([CLI manual](docs/cli/overview.md)).
 
 ## Overview
 
@@ -74,6 +76,16 @@ Serve deployment do not exist yet.
   Docker for local use and deployment. The published `0.1.0-rc4` image
   uses this generation; the `0.1.0-rc1`–`0.1.0-rc3` images use the legacy
   Streamlit generation.
+- **Command-line interface (`annotater`)**: the same scientific core and
+  canonical semantics without a browser, with an explicit engine
+  (`--engine`, no default, no fallback), output safety defaults, CSV/TSV/XLSX/VCF
+  exports and an optional versioned JSON reproducibility record
+  (`--provenance`). See the [CLI overview](docs/cli/overview.md),
+  [command reference](docs/cli/command-reference.md),
+  [provenance record](docs/cli/provenance.md) and
+  [verified compatibility matrix](docs/cli/compatibility.md). PyPI
+  publication is pending a release-identity decision; install the local
+  wheel built from the repository until a release exists.
 
 ## Relation modes and modifiers
 
@@ -97,9 +109,11 @@ The normative definition of each mode is in
 
 ## Getting started
 
-AnnotateR can be used in three ways: the hosted SciLifeLab Serve
+AnnotateR can be used in four ways: the hosted SciLifeLab Serve
 deployment (currently a project-restricted pre-release beta), a local
-Docker container on your own machine, or from source for development.
+Docker container on your own machine, the `annotater` command-line
+interface (local wheel until a PyPI release exists), or from source for
+development.
 
 ### Latest formally published pre-release image (Streamlit generation)
 
@@ -160,6 +174,27 @@ docker run --rm -p 8000:8000 annotater:dev
 This is the `0.1.0-rc4` generation; the image is available from GHCR from
 the source commit above and has not been deployed to SciLifeLab Serve.
 
+### Command-line interface (local wheel; PyPI release pending)
+
+The base distribution contains the `annotater` CLI and the scientific
+runtime only; the web stack is the optional `annotater[app]` extra.
+**No PyPI distribution is published yet** — do not use `pip install
+annotater` as an installation route. Until a release-identity decision is
+made and a release is published, build and install the local wheel in an
+isolated environment:
+
+```bash
+uv build
+python -m venv .venv-cli
+.venv-cli/bin/python -m pip install dist/annotater-*.whl
+.venv-cli/bin/annotater --version
+```
+
+The `bedtools` engine requires a `bedtools` binary on `PATH`; the
+`polars-bio` engine needs no external binary. Python 3.12 is the only
+verified runtime (see the [CLI manual](docs/cli/overview.md) and the
+[verified compatibility matrix](docs/cli/compatibility.md)).
+
 ### From source (development)
 
 Python 3.12 and Node.js 22 are required. The Bedtools backend additionally
@@ -208,6 +243,10 @@ The user manual is published at <https://pyrevo.github.io/annotater/>
 Notable pages:
 
 - [Quick start](docs/getting-started/quick-start.md)
+- [CLI overview and installation](docs/cli/overview.md)
+- [CLI command reference](docs/cli/command-reference.md)
+- [CLI provenance record](docs/cli/provenance.md)
+- [Verified compatibility matrix](docs/cli/compatibility.md)
 - [Supported file formats](docs/preparing-your-data/supported-formats.md)
 - [Choosing an operation](docs/operations/choosing-an-operation.md)
 - [Coordinate systems](docs/preparing-your-data/coordinate-systems.md)
@@ -235,8 +274,10 @@ pytest
 Continuous integration (
 [.github/workflows/python-tests.yml](.github/workflows/python-tests.yml))
 runs the full suite on Ubuntu and macOS (Python 3.12), builds the
-production image, runs an in-container smoke test, and runs a
-deterministic, parity-gated benchmark smoke.
+production image, runs an in-container smoke test, runs a deterministic,
+parity-gated benchmark smoke, and verifies the built wheel in a clean
+environment without the `app` extra on Linux x86_64, macOS arm64 and the
+Intel macOS candidate runner.
 
 Backend runtime performance is workload-dependent. The benchmark
 characterizes both backends under controlled synthetic workloads, with

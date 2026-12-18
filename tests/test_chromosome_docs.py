@@ -337,10 +337,25 @@ def test_removed_chromosome_style_vocabulary_is_gone(page):
 
 
 def test_no_hypothetical_cli_is_documented():
+    # The Level 2 CLI is implemented (M3.3d/M3.3e): implemented options such
+    # as --assembly, --chrom-mapping and `annotater --version` are documented
+    # normally. Keep forbidding concrete hypothetical/nonexistent CLI
+    # surfaces that were never part of the frozen grammar (for example the
+    # old `--chrom-map` spelling, batch/stdin/gzip/input-format options, or
+    # unimplemented subcommands), without weakening the other protections.
+    forbidden = (
+        (r"--chrom-map(?!ping)\b", "--chrom-map"),
+        (r"--batch\b", "--batch"),
+        (r"--stdin\b", "--stdin"),
+        (r"--gzip\b", "--gzip"),
+        (r"--input-format\b", "--input-format"),
+        (r"\bannotater\s+(?:batch|merge|index|pipe)\b",
+         "unimplemented CLI subcommand"),
+    )
     for page in public_pages():
         text = page.read_text("utf-8")
-        for phrase in ("--assembly", "--chrom-map", "annotater --"):
-            assert phrase not in text, (page.name, phrase)
+        for pattern, label in forbidden:
+            assert re.search(pattern, text) is None, (page.name, label)
 
 
 def slug(heading: str) -> str:

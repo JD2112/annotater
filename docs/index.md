@@ -1,9 +1,9 @@
 # AnnotateR
 
-**AnnotateR** is a free web application that maps genomic coordinates to
-gene features. Upload your genomic coordinates and annotate them against
-gene annotation files, gaining insights into genomic regions of interest
-through a web interface.
+**AnnotateR** is a free web application and command-line tool that maps
+genomic coordinates to gene features. Upload your genomic coordinates in
+the browser or annotate files with the `annotater` CLI against gene
+annotation files, gaining insights into genomic regions of interest.
 
 - **File formats:** BED · GFF3 · GTF · VCF · CSV/TSV (custom tables)
 - **Relation modes:** overlap, contains, within, closest —
@@ -21,6 +21,11 @@ through a web interface.
 
 - **New here?** Read [What is AnnotateR?](getting-started/what-is-annotater.md)
   and then the [Quick start](getting-started/quick-start.md).
+- **Prefer the terminal or a pipeline?** Use the
+  [command-line interface](cli/overview.md): explicit engine selection,
+  script-friendly output, and an optional [provenance record](cli/provenance.md).
+  The [verified compatibility matrix](cli/compatibility.md) lists the
+  platforms and Python versions with executed installed-wheel evidence.
 - **Running it locally?** Developers should follow
   [QUICKSTART.md](https://github.com/pyrevo/annotater/blob/main/QUICKSTART.md)
   in the repository.
@@ -63,7 +68,13 @@ formally published pre-release.
 Technical and developer material (architecture, engine contract,
 benchmark, deployment) lives in the
 [Technical Reference](technical/scientific-contract.md) section and in
-the [repository](https://github.com/pyrevo/annotater).
+the [repository](https://github.com/pyrevo/annotater). The command-line
+interface is documented in the [CLI overview](cli/overview.md),
+[command reference](cli/command-reference.md),
+[provenance record](cli/provenance.md) and
+[verified compatibility matrix](cli/compatibility.md); the PyPI
+distribution is not published yet, so install the local wheel until a
+release exists.
 
 ## Citing AnnotateR
 

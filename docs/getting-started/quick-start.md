@@ -6,6 +6,13 @@ Developers who need to install and run the code should follow
 [QUICKSTART.md](https://github.com/pyrevo/annotater/blob/main/QUICKSTART.md)
 in the repository instead.
 
+> **Prefer the command line?** The `annotater` CLI runs the same
+> scientific core without a browser. See the
+> [CLI overview and quick start](../cli/overview.md) and the
+> [CLI command reference](../cli/command-reference.md). Until a PyPI
+> release is published, install the local wheel; `pip install annotater`
+> is not yet an available installation route.
+
 ## Step 1 — Upload two example files
 
 Download the bundled example files from the repository:

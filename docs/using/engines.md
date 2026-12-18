@@ -36,6 +36,15 @@ enforced by the test suite
   on the measured workloads. `closest` uses the shared canonical
   AnnotateR path, so its runtime is similar across backends.
 
+## Engines in the app vs the CLI
+
+Both engines produce contractually equivalent canonical results. The web
+application defaults to **Bedtools**; the `annotater` CLI has no default
+engine and requires an explicit `--engine {bedtools,polars-bio}` with no
+silent fallback. If the chosen engine is unavailable, the CLI exits with
+status 2 and an actionable message; see the
+[CLI command reference](../cli/command-reference.md#engine-selection-and-no-fallback).
+
 ## How to choose
 
 The practical default: **leave it on Bedtools** (it is the app

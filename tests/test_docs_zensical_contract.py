@@ -45,9 +45,9 @@ def test_mkdocs_config_sets_classic_variant_and_nothing_else_in_theme():
     assert re.search(r"^theme:\n  name: material\n(?:  #.*\n)*  variant: classic\n", config, re.M)
 
 
-def test_pinned_inventory_is_46_unique_sorted_pages():
+def test_pinned_inventory_is_50_unique_sorted_pages():
     pages = INVENTORY.read_text("utf-8").split()
-    assert len(pages) == 46 == len(set(pages))
+    assert len(pages) == 50 == len(set(pages))
     assert pages == sorted(pages)
     assert "index.html" in pages and "404.html" in pages
 

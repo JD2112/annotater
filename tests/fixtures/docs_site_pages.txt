@@ -1,6 +1,10 @@
 404.html
 architecture/index.html
 benchmark/index.html
+cli/command-reference/index.html
+cli/compatibility/index.html
+cli/overview/index.html
+cli/provenance/index.html
 deployment/index.html
 engine-contract/index.html
 examples/bed-vs-gff3/index.html

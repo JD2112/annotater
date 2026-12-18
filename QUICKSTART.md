@@ -83,6 +83,24 @@ streamlit run streamlit_app/streamlit_app.py
 # -> http://localhost:8501
 ```
 
+### Option 4: Command-line interface (local wheel; PyPI release pending)
+
+The `annotater` CLI uses the same scientific core and is installed from the
+local wheel until a PyPI release exists (no PyPI distribution is published
+yet; do not use `pip install annotater`):
+
+```bash
+uv build
+python -m venv .venv-cli
+.venv-cli/bin/python -m pip install dist/annotater-*.whl
+.venv-cli/bin/annotater --version
+```
+
+See the [CLI overview](docs/cli/overview.md),
+[command reference](docs/cli/command-reference.md),
+[provenance record](docs/cli/provenance.md) and
+[verified compatibility matrix](docs/cli/compatibility.md).
+
 ---
 
 ## 📝 Try It Out

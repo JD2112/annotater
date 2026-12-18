@@ -1,5 +1,14 @@
 # Running the annotation
 
+## Web application or CLI?
+
+The **Run annotation** button below runs inside the browser session. The
+`annotater` CLI runs the same shared scientific core and canonical
+semantics noninteractively, with an explicit required `--engine` and
+optional `--provenance` record; see the
+[CLI overview](../cli/overview.md) and
+[CLI command reference](../cli/command-reference.md).
+
 ## The run button
 
 The **Run annotation** button (header "2. Run annotation", top of the
