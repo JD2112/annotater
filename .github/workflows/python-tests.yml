@@ -233,6 +233,61 @@ jobs:
         # shell line-continuation and would leave a literal space in the path.
         run: docker run --rm --entrypoint python annotater:ci /app/benchmarks/benchmark_engines.py --quick
 
+  packaging-contract:
+    name: packaging contract (wheel, clean venv, core-only smoke, ${{ matrix.os }})
+    # ADR 0001: the wheel must install and work WITHOUT the `app` extra.
+    # Build the wheel, install it into a fresh virtualenv with no extras,
+    # and run the core-only smoke from OUTSIDE the checkout with no
+    # PYTHONPATH pointing at it, so a repository import cannot produce a
+    # false positive. Then install `annotater[app]` into the same venv and
+    # assert the FastAPI application module imports cleanly.
+    # Engine choice: the smoke runs Polars-Bio, a PyPI dependency available
+    # on both runners (no external binary needed); bedtools is covered by
+    # the `tests` matrix and the container smoke.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the wheel
+        run: |
+          python -m pip install "uv==0.11.8"
+          uv build --wheel --out-dir "$RUNNER_TEMP/dist"
+          ls -l "$RUNNER_TEMP/dist"
+
+      - name: Create clean virtualenv and install the wheel (NO extras)
+        run: |
+          python -m venv "$RUNNER_TEMP/package-venv"
+          wheel=$(ls "$RUNNER_TEMP"/dist/annotater-*.whl)
+          (cd "$RUNNER_TEMP" && "$RUNNER_TEMP/package-venv/bin/python" -m pip install --disable-pip-version-check "$wheel")
+          cp "$GITHUB_WORKSPACE/scripts/packaging_contract_smoke.py" "$RUNNER_TEMP/packaging_contract_smoke.py"
+
+      - name: Core-only smoke (outside the checkout, no app extra)
+        env:
+          PYTHONPATH: ""
+        working-directory: ${{ runner.temp }}
+        run: |
+          "$RUNNER_TEMP/package-venv/bin/python" "$RUNNER_TEMP/packaging_contract_smoke.py" core
+
+      - name: Install annotater[app] into the same virtualenv
+        run: |
+          wheel=$(ls "$RUNNER_TEMP"/dist/annotater-*.whl)
+          (cd "$RUNNER_TEMP" && "$RUNNER_TEMP/package-venv/bin/python" -m pip install --disable-pip-version-check "${wheel}[app]")
+
+      - name: App-extra import smoke (outside the checkout)
+        env:
+          PYTHONPATH: ""
+        working-directory: ${{ runner.temp }}
+        run: |
+          "$RUNNER_TEMP/package-venv/bin/python" "$RUNNER_TEMP/packaging_contract_smoke.py" app
+
   # Stable aggregate status check for branch protection. `if: always()` makes
   # the gate run even when a dependency failed, was cancelled or was skipped;
   # the script then fails unless every required job reports "success". Do not
@@ -247,6 +302,7 @@ jobs:
       - frontend-tests
       - browser-regression
       - docker-smoke
+      - packaging-contract
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

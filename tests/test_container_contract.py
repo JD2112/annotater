@@ -64,6 +64,14 @@ def test_dev_dependencies_are_excluded_from_the_runtime_image(dockerfile):
     assert "--no-dev" in dockerfile, "runtime image must not install the dev extra"
 
 
+def test_runtime_image_installs_the_app_extra(dockerfile):
+    # ADR 0001: the application (web) dependencies moved into the `app`
+    # extra; the served production image must install that extra from the
+    # frozen lock, still excluding dev.
+    normalized = " ".join(dockerfile.split())
+    assert "uv export --frozen --no-dev --extra app" in normalized
+
+
 # --- non-root / platform --------------------------------------------------
 
 def test_image_runs_as_the_non_root_serve_user(dockerfile):

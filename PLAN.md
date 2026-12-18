@@ -8,7 +8,8 @@
 
 ## Active task — M3.3: AnnotateR CLI and PyPI distribution (design frozen 2026-12-18)
 
-Status: **M3.3a (design freeze) complete; M3.3b not yet authorized.** The
+Status: **M3.3a complete and merged; M3.3b (packaging foundation)
+implemented, pending maintainer merge; M3.3c not yet authorized.** The
 maintainer approved the architecture on 2026-12-18 with binding
 corrections. Normative decisions live in the ADRs; this section is the
 plan of record for sequencing and authorization.
@@ -36,7 +37,10 @@ merges):
 3. **M3.3c — shared internal I/O + API parity refactor** (owns the parity-harness core/API adapters and the pre-refactor baseline).
 4. **M3.3d — CLI implementation** (single-file output safety; `--provenance` excluded).
 5. **M3.3e — reproducibility record** (two-file publication, backup/rollback).
-6. **M3.3f — integration and release readiness** (no automatic
+6. **M3.3f — integration and release readiness** (must include: the
+   PyPI metadata statement that Python 3.12 is the only verified
+   version, the installed-wheel Bedtools smoke, and the final sdist
+   inspection; no automatic
    publication; final release identity is a separate maintainer
    decision).
 
