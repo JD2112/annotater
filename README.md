@@ -32,9 +32,15 @@ AnnotateR is available as a hosted web deployment on SciLifeLab Serve
 (currently a project-restricted pre-release beta running the
 Streamlit-generation `0.1.0-rc2` image; the latest published image is
 `0.1.0-rc3`, also a Streamlit-generation image), as a containerized local
-application, and from source for development. The planned `0.1.0-rc4`
-image moves the application to a React/FastAPI interface; it is **not yet
-published or deployed**.
+application, and from source for development. The `0.1.0-rc4` software
+version moves the application to a React/FastAPI interface; its container
+image is published on GHCR
+(`ghcr.io/pyrevo/annotater:0.1.0-rc4`, also
+`ghcr.io/pyrevo/annotater:sha-dac7f77`; source commit
+`dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
+`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`),
+but its `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, and SciLifeLab
+Serve deployment do not exist yet.
 
 ## Features
 
@@ -64,8 +70,9 @@ published or deployed**.
   queries (original record fields and `##` header lines are carried
   forward; `ANNOT_*` INFO fields are added).
 - React web interface served by a FastAPI backend, containerized with
-  Docker for local use and deployment. The published `0.1.0-rc1`–`0.1.0-rc3`
-  images use the legacy Streamlit generation.
+  Docker for local use and deployment. The published `0.1.0-rc4` image
+  uses this generation; the `0.1.0-rc1`–`0.1.0-rc3` images use the legacy
+  Streamlit generation.
 
 ## Relation modes and modifiers
 
@@ -93,11 +100,11 @@ AnnotateR can be used in three ways: the hosted SciLifeLab Serve
 deployment (currently a project-restricted pre-release beta), a local
 Docker container on your own machine, or from source for development.
 
-### Latest published container image (Streamlit generation)
+### Latest formally published pre-release image (Streamlit generation)
 
 SciLifeLab Serve is **not required** to use AnnotateR. Users who prefer
 to keep their genomic files within their own computing environment can
-run the latest published image locally:
+run the latest formally published pre-release image locally:
 
 ```bash
 docker pull ghcr.io/pyrevo/annotater:0.1.0-rc3
@@ -124,10 +131,16 @@ at the final `v0.1.0` release the immutable `0.1.0` image tag replaces
 the release-candidate tag (image tags and container deployment are
 documented in [docs/deployment.md](docs/deployment.md)).
 
-### Current source build (React/FastAPI; planned RC4)
+### Current source build (React/FastAPI; RC4 image published)
 
-The `main` branch builds the React/FastAPI application. No image for
-this generation is published yet. Build and run it locally with Docker
+The `main` branch builds the React/FastAPI application. The `0.1.0-rc4`
+image for this generation is published on GHCR
+(`ghcr.io/pyrevo/annotater:0.1.0-rc4`, also
+`ghcr.io/pyrevo/annotater:sha-dac7f77`; source commit
+`dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
+`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`),
+while its `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, and SciLifeLab
+Serve deployment do not exist yet. Build and run it locally with Docker
 Compose:
 
 ```bash
@@ -143,8 +156,8 @@ docker build --platform linux/amd64 -t annotater:dev .
 docker run --rm -p 8000:8000 annotater:dev
 ```
 
-This is the planned `0.1.0-rc4` generation and is not yet available from
-GHCR or deployed to SciLifeLab Serve.
+This is the `0.1.0-rc4` generation; the image is available from GHCR from
+the source commit above and has not been deployed to SciLifeLab Serve.
 
 ### From source (development)
 
