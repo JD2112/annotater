@@ -1,4 +1,4 @@
-"""apply-mapping participates in arrival-order write ordering (issue #60).
+"""Arrival-order write ordering for apply-mapping and sample loads (#60, #66).
 
 PR #57 ordered upload, sample-load and clear writes per ``(session, role)`` by
 request arrival (``reserve_write_order`` / ``write_order_superseded`` /
@@ -12,12 +12,20 @@ A successful mapping is a write to the ``query`` side. These tests pin that it
 now reserves a stamp before the (possibly slow) column mapping, refuses to
 commit when a later-started write already committed, and advances the
 high-water mark only on success. An earlier in-flight upload is then refused
-with 409 instead of clobbering the mapped dataset.
+with 409 instead of clobbering the mapped dataset. ``POST /api/load-sample``
+writes both ``query`` and ``annot`` under the same contract, so both arrival
+orders of a sample load racing a mapping are covered too.
 
-The parked-parse / parked-normalization helpers block the synchronous half of
-one request in a worker thread until the test releases it, so the interleaving
-is deterministic rather than timing-dependent (the upload harness is the same
-one used by ``tests/test_upload_event_loop.py``).
+Only ``test_coordinate_semantics_survive_a_successful_mapping`` invokes
+``/api/execute`` and therefore requires the bedtools binary; every
+ordering-only test below runs the parse/mapping/sample-load path, which never
+touches the engine, and carries no engine gate.
+
+The parked-parse / parked-normalization / parked-sample-parse helpers block
+the synchronous half of one request in a worker thread until the test
+releases it, so the interleaving is deterministic rather than
+timing-dependent (the upload harness is the same one used by
+``tests/test_upload_event_loop.py``).
 """
 
 from __future__ import annotations
@@ -102,15 +110,18 @@ def _mapping(tab, **overrides):
 
 
 @contextlib.contextmanager
-def _parking_norm(monkeypatch, park_indices, watchdog_seconds=5.0):
-    """Block the mapping's normalization half on given 1-based call numbers.
+def _parking_call(monkeypatch, attr_name, park_indices, watchdog_seconds=5.0):
+    """Block a named module-level function on given 1-based call numbers.
 
-    ``/api/apply-mapping`` calls the module-level ``normalize_intervals``
-    exactly once, at the end of its (possibly slow) work and before its
-    commit. Parking it holds the request between reserving its arrival-order
-    stamp and committing it. Yields ``(entered, release, watchdog_fired)``.
+    ``/api/apply-mapping`` calls ``normalize_intervals`` once, at the end of
+    its (possibly slow) work and before its commit; ``/api/load-sample``
+    reserves both sides' stamps, then calls ``parse_and_normalize`` once for
+    the sample query and again for its annotation before committing either
+    side. Parking any of these calls holds the request between reserving its
+    arrival-order stamp(s) and committing. Yields
+    ``(entered, release, watchdog_fired)``.
     """
-    real = api_server.normalize_intervals
+    real = getattr(api_server, attr_name)
     entered = threading.Event()
     release = threading.Event()
     watchdog_fired = threading.Event()
@@ -126,7 +137,7 @@ def _parking_norm(monkeypatch, park_indices, watchdog_seconds=5.0):
             release.wait(timeout=watchdog_seconds * 2)
         return real(*args, **kwargs)
 
-    monkeypatch.setattr(api_server, "normalize_intervals", wrapped)
+    monkeypatch.setattr(api_server, attr_name, wrapped)
     watchdog = threading.Timer(watchdog_seconds, lambda: (watchdog_fired.set(), release.set()))
     watchdog.start()
     try:
@@ -146,14 +157,17 @@ def _post_in_thread(target, sink):
 
 
 # ---------------------------------------------------------------------------
-# 1. Earlier slow upload followed by a successful mapping
+# 1. Earlier upload racing a later mapping
 # ---------------------------------------------------------------------------
 
 
-def test_earlier_slow_upload_followed_by_successful_mapping_is_refused(monkeypatch):
-    if not engine_available("bedtools"):
-        pytest.skip("bedtools is not installed")
+def test_upload_parked_in_parse_is_refused_after_a_later_mapping_commits(monkeypatch):
+    """Core arrival-order race (ordering-only; no engine execution).
 
+    An upload arrives first and parks mid-parse while a later-arriving
+    mapping commits the mapped query table; when the upload finishes it is
+    refused with 409 instead of clobbering the mapped table.
+    """
     tab_a = _tab()
     uploaded = _custom_query(tab_a)
     tab_b = _second_tab_of(tab_a)
@@ -193,16 +207,25 @@ def test_earlier_slow_upload_followed_by_successful_mapping_is_refused(monkeypat
 
 
 # ---------------------------------------------------------------------------
-# 2. Mapping followed by a newer upload
+# 2. Earlier mapping racing a newer upload
 # ---------------------------------------------------------------------------
 
 
-def test_mapping_followed_by_a_newer_upload_is_refused(monkeypatch):
+def test_mapping_parked_in_normalization_is_refused_after_a_newer_upload_commits(monkeypatch):
+    """Mapping parked in normalization is refused after a newer upload commits.
+
+    An earlier mapping parks in normalization while a later-arriving upload
+    commits query. When the mapping resumes it is refused with 409 by
+    ``apply_mapping``'s replaced-entry identity guard
+    (``session.data.get("query") is not entry``), which is reached before the
+    arrival-order supersession check, so the newer upload is not overwritten.
+    Ordering-only; no engine execution.
+    """
     tab_a = _tab()
     uploaded = _custom_query(tab_a)
     tab_b = _second_tab_of(tab_a)
 
-    with _parking_norm(monkeypatch, park_indices={1}) as (entered, release, watchdog):
+    with _parking_call(monkeypatch, "normalize_intervals", park_indices={1}) as (entered, release, watchdog):
         mapping: list = []
         typist = _post_in_thread(
             lambda: tab_a.post(
@@ -234,11 +257,19 @@ def test_mapping_followed_by_a_newer_upload_is_refused(monkeypatch):
 
 
 def test_two_concurrent_mappings_only_the_later_started_commits(monkeypatch):
+    """Two concurrent mappings: only the later-started one commits.
+
+    The first mapping parks in normalization; a second mapping starts later
+    and commits. When the parked mapping resumes it is refused with 409 by
+    ``apply_mapping``'s replaced-entry identity guard
+    (``session.data.get("query") is not entry``), which is reached before the
+    arrival-order supersession check. Ordering-only; no engine execution.
+    """
     tab_a = _tab()
     uploaded = _custom_query(tab_a)
     tab_b = _second_tab_of(tab_a)
 
-    with _parking_norm(monkeypatch, park_indices={1}) as (entered, release, watchdog):
+    with _parking_call(monkeypatch, "normalize_intervals", park_indices={1}) as (entered, release, watchdog):
         first: list = []
         first_thread = _post_in_thread(
             lambda: tab_a.post(
@@ -273,6 +304,12 @@ def test_two_concurrent_mappings_only_the_later_started_commits(monkeypatch):
 
 
 def test_failed_mapping_does_not_advance_the_mark_or_supersede_an_upload(monkeypatch):
+    """Committed-mark guard, not a successful-write race.
+
+    A mapping rejected before commit must leave query's committed high-water
+    mark untouched, so an upload parked earlier in parsing still commits even
+    after a later-started failed mapping.
+    """
     tab_a = _tab()
     _custom_query(tab_a)
     session = _session(tab_a)
@@ -312,11 +349,20 @@ def test_failed_mapping_does_not_advance_the_mark_or_supersede_an_upload(monkeyp
 
 
 def test_clear_committed_while_mapping_runs_is_not_resurrected(monkeypatch):
+    """Clear committed while a mapping runs is not resurrected.
+
+    A mapping parks in normalization while a later-started clear removes
+    query. When the mapping resumes it is refused with 409 by
+    ``apply_mapping``'s replaced-entry identity guard
+    (``session.data.get("query") is not entry``), which is reached before the
+    arrival-order supersession check, so the cleared dataset is not
+    resurrected. Ordering-only; no engine execution.
+    """
     tab_a = _tab()
     uploaded = _custom_query(tab_a)
     tab_b = _second_tab_of(tab_a)
 
-    with _parking_norm(monkeypatch, park_indices={1}) as (entered, release, watchdog):
+    with _parking_call(monkeypatch, "normalize_intervals", park_indices={1}) as (entered, release, watchdog):
         mapping: list = []
         typist = _post_in_thread(
             lambda: tab_a.post(
@@ -348,12 +394,18 @@ def test_clear_committed_while_mapping_runs_is_not_resurrected(monkeypatch):
 
 
 def test_mapping_does_not_disturb_independent_annotation_writes(monkeypatch):
+    """Role-isolation guard, not a query-side arrival race.
+
+    While a mapping is parked in query normalization, a later annotation
+    upload commits on the independent annot side; the mapping still commits
+    on query and neither side interferes with the other.
+    """
     tab_a = _tab()
     uploaded = _custom_query(tab_a)
     _upload(tab_a, "annot", ANNOT)
     tab_b = _second_tab_of(tab_a)
 
-    with _parking_norm(monkeypatch, park_indices={1}) as (entered, release, watchdog):
+    with _parking_call(monkeypatch, "normalize_intervals", park_indices={1}) as (entered, release, watchdog):
         mapping: list = []
         typist = _post_in_thread(
             lambda: tab_a.post(
@@ -385,6 +437,14 @@ def test_mapping_does_not_disturb_independent_annotation_writes(monkeypatch):
 
 
 def test_coordinate_semantics_survive_a_successful_mapping():
+    """Execute-dependent scientific contract (requires the bedtools binary).
+
+    The coordinate system declared at mapping time decides the canonical
+    interval: 1-based maps [100, 200] to [99, 200) and matches the annotation
+    at [99, 100); 0-based keeps [100, 200) and matches nothing. Unlike the
+    ordering tests in this module, this calls ``/api/execute`` and is the only
+    test here that keeps the engine gate.
+    """
     if not engine_available("bedtools"):
         pytest.skip("bedtools is not installed")
 
@@ -421,14 +481,18 @@ def test_coordinate_semantics_survive_a_successful_mapping():
 
 
 # ---------------------------------------------------------------------------
-# 8. No stale write can silently replace a newer committed dataset
+# 8. Superseded upload leaves newer mapping and committed mark intact
 # ---------------------------------------------------------------------------
 
 
-def test_no_stale_write_silently_replaces_a_newer_committed_mapping(monkeypatch):
-    if not engine_available("bedtools"):
-        pytest.skip("bedtools is not installed")
+def test_superseded_upload_neither_replaces_a_newer_mapping_nor_advances_the_mark(monkeypatch):
+    """Ordering-only core race and committed-mark guard.
 
+    An upload parks in parsing while a later-arriving mapping commits; when
+    the upload finishes it is refused with 409, the mapped interval remains
+    stored, and the refused upload leaves the committed high-water mark
+    unchanged. No engine execution is involved.
+    """
     tab_a = _tab()
     uploaded = _custom_query(tab_a)
     tab_b = _second_tab_of(tab_a)
@@ -467,3 +531,88 @@ def test_no_stale_write_silently_replaces_a_newer_committed_mapping(monkeypatch)
     assert stored["df"]["end"].tolist() == [200]
     # The refused upload advanced nothing.
     assert _session(tab_a).write_done == committed
+
+
+# ---------------------------------------------------------------------------
+# 9. Sample load racing a mapping (both sides vs query)
+# ---------------------------------------------------------------------------
+
+
+def test_mapping_parked_in_normalization_is_refused_after_a_load_sample_commits(monkeypatch):
+    """Mapping parked in normalization is refused after a load-sample commits.
+
+    An earlier mapping parks in normalization while a later-arriving
+    ``/api/load-sample`` replaces both query and annotation. When the mapping
+    resumes it is refused with 409 by ``apply_mapping``'s replaced-entry
+    identity guard (``session.data.get("query") is not entry``), which is
+    reached before the arrival-order supersession check, so the sample is not
+    overwritten. Ordering-only; no engine execution.
+    """
+    tab_a = _tab()
+    uploaded = _custom_query(tab_a)
+    tab_b = _second_tab_of(tab_a)
+
+    with _parking_call(monkeypatch, "normalize_intervals", park_indices={1}) as (entered, release, watchdog):
+        mapping: list = []
+        mapper = _post_in_thread(
+            lambda: tab_a.post(
+                "/api/apply-mapping",
+                json=dict(MAP_JSON, query_rev=uploaded["revision"]),
+            ),
+            mapping,
+        )
+        assert entered.wait(10.0), "the mapping never reached normalization"
+
+        loaded = tab_b.post("/api/load-sample", data={"sample_id": "gene_overlap"})
+        assert loaded.status_code == 200, loaded.text
+        loaded_body = loaded.json()
+
+        release.set()
+        mapper.join(10.0)
+
+    assert not watchdog.is_set()
+    assert mapping and mapping[0].status_code == 409, mapping and mapping[0].text
+    assert mapping[0].json()["detail"]["code"] == "revision_conflict"
+    session = _session(tab_a)
+    assert session.data["query"]["rev"] == loaded_body["query"]["revision"]
+    assert session.data["query"]["filename"] == "example_coordinates.bed"
+    assert session.data["annot"]["rev"] == loaded_body["annot"]["revision"]
+    assert session.data["annot"]["filename"] == "example_annotations.gff3"
+
+
+def test_load_sample_parked_in_parse_is_refused_after_a_later_mapping_commits(monkeypatch):
+    """Core arrival-order race, symmetric direction (ordering-only).
+
+    An earlier ``/api/load-sample`` reserves both sides' stamps and parks in
+    its query parse while a later mapping commits the query side; when the
+    sample load resumes it is refused with 409 and stores neither side.
+    """
+    tab_a = _tab()
+    uploaded = _custom_query(tab_a)
+    tab_b = _second_tab_of(tab_a)
+
+    with _parking_call(monkeypatch, "parse_and_normalize", park_indices={1}) as (entered, release, watchdog):
+        loader: list = []
+        loader_thread = _post_in_thread(
+            lambda: tab_a.post("/api/load-sample", data={"sample_id": "gene_overlap"}),
+            loader,
+        )
+        assert entered.wait(10.0), "the sample load never reached its parse"
+
+        mapped = tab_b.post(
+            "/api/apply-mapping",
+            json=dict(MAP_JSON, query_rev=uploaded["revision"]),
+        )
+        assert mapped.status_code == 200, mapped.text
+        mapped_rev = mapped.json()["revision"]
+
+        release.set()
+        loader_thread.join(10.0)
+
+    assert not watchdog.is_set()
+    assert loader and loader[0].status_code == 409, loader and loader[0].text
+    assert loader[0].json()["detail"]["code"] == "revision_conflict"
+    session = _session(tab_a)
+    assert session.data["query"]["rev"] == mapped_rev
+    assert session.data["query"]["filename"] == "q.csv"
+    assert "annot" not in session.data
