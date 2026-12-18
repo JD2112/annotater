@@ -143,9 +143,12 @@ Always use an explicit tag.
 
 Then open <http://localhost:8501>. For local Docker execution, uploaded
 files are processed by the AnnotateR container running on the user's own
-machine; SciLifeLab Serve is not involved. The image is `linux/amd64`;
-at the final `v0.1.0` release the immutable `0.1.0` image tag replaces
-the release-candidate tag (image tags and container deployment are
+machine; SciLifeLab Serve is not involved. The published `0.1.0-rc3` image
+is `linux/amd64`; images built from the current source (the React/FastAPI
+generation below) support both `linux/amd64` and `linux/arm64`, and the
+release workflow is configured to publish them as one multi-arch manifest
+per tag. At the final `v0.1.0` release the immutable `0.1.0` image tag
+replaces the release-candidate tag (image tags and container deployment are
 documented in [docs/deployment.md](docs/deployment.md)).
 
 ### Current source build (React/FastAPI; RC4 image published)
@@ -166,10 +169,13 @@ docker compose up --build
 #    health: http://localhost:8000/health
 ```
 
-Or build the production image directly:
+Or build the production image directly. The image is multi-architecture
+(`linux/amd64` and `linux/arm64`); a plain `docker build` builds the
+host-native architecture (arm64 on Apple Silicon, amd64 on x86_64 Linux),
+and `--platform linux/amd64` or `--platform linux/arm64` targets the other:
 
 ```bash
-docker build --platform linux/amd64 -t annotater:dev .
+docker build -t annotater:dev .
 docker run --rm -p 8000:8000 annotater:dev
 ```
 

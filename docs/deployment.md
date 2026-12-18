@@ -28,10 +28,14 @@ locally should read [QUICKSTART.md](https://github.com/pyrevo/annotater/blob/mai
 ## Prerequisites
 
 - **Docker** (Docker Desktop on macOS/Windows, or the Docker Engine on
-  Linux) with build support. On Apple Silicon hosts the image is built for
-  `linux/amd64` (below) and runs under x86 emulation: Docker Desktop uses
-  Rosetta when that option is enabled (the default in recent releases) and
-  QEMU otherwise. The build is slower but functional.
+  Linux) with build support. The production image is multi-architecture
+  (`linux/amd64` and `linux/arm64`, see [Architecture / platform](#architecture-platform)):
+  a plain `docker build` builds the host-native image (arm64 on Apple
+  Silicon), and the release workflow is configured to publish both
+  architectures under one multi-arch manifest per tag. To build the other
+  architecture explicitly, pass `--platform linux/amd64` or
+  `--platform linux/arm64`: Docker Desktop uses Rosetta or QEMU for the
+  target platform's `RUN` steps (slower).
 - For Serve deployment: a Docker Hub account or a GitHub account (for
   GHCR), and a SciLifeLab Serve account.
 - No other system dependencies are needed to *build or run* the image:
@@ -52,7 +56,7 @@ AnnotateR's container has two generations, and this document covers both:
 The **Streamlit** generation is what the published `0.1.0-rc1`–`0.1.0-rc3`
 GHCR images and the current public beta deployment run, and the sections
 below that describe it remain the reference for those images. The
-**React/FastAPI** generation is what the `Dockerfile` on this branch builds
+**React/FastAPI** generation is what the current `Dockerfile` builds
 and what the published `0.1.0-rc4` image contains (source commit
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`).
@@ -65,35 +69,48 @@ React/FastAPI image is live on Serve.
 
 ## Architecture / platform
 
-**The image is built for `linux/amd64` only.**
+**The image builds for `linux/amd64` and `linux/arm64` (multi-architecture).**
 
 - The pinned Polars-Bio release (`polars-bio==0.38.0`) publishes a
-  `manylinux_2_28_aarch64` wheel, so the earlier dependency-resolution
-  blocker for an arm64-native build no longer applies
-  ([references.md](references.md)). The production `Dockerfile` remains
-  pinned to `linux/amd64`; installed-wheel CLI/core and app-import
-  compatibility on Linux arm64 has been verified locally in a native
-  arm64 container, but a built arm64 container image has not been
-  verified (see [cli/compatibility.md](cli/compatibility.md)).
-- The `Dockerfile` pins the platform at the `FROM` level
-  (`ARG PLATFORM=linux/amd64` + `FROM --platform=${PLATFORM}
-  python:3.12-slim`), so `docker build` produces an amd64 image regardless
-  of the host architecture. The build is multi-stage: a Node 22 stage
-  builds the React frontend, and only the built assets (`frontend/dist`)
-  are copied into the runtime image.
-- SciLifeLab Serve's own build guidance likewise uses
-  `docker build --platform linux/amd64 ...`.
-- The Polars-Bio `linux/aarch64` wheel makes revisiting the platform pin
-  possible, but only after the full contract suite and the container
-  build/smoke are revalidated on that platform.
+  `manylinux_2_28_aarch64` wheel, and every package locked in `uv.lock`
+  resolves on both `linux/amd64` and `linux/arm64` (aarch64 or pure-Python
+  wheels), so the same `Dockerfile` builds natively on both architectures
+  ([references.md](references.md), [cli/compatibility.md](cli/compatibility.md)).
+- The `Dockerfile` is arch-neutral: the runtime stage is
+  `FROM python:3.12-slim` with no platform pin, so buildx targets the
+  requested platform (`TARGETPLATFORM`) and a plain `docker build` builds
+  the host-native image. The frontend stage runs on the build host
+  (`FROM --platform=$BUILDPLATFORM node:22-slim`) because `frontend/dist`
+  is portable static output, so cross-target builds do not emulate Node/npm
+  for the target architecture.
+- The build is multi-stage: a Node 22 stage builds the React frontend, and
+  only the built assets (`frontend/dist`) are copied into the runtime image.
+- CI's `docker-smoke` job builds and runs the in-container smokes natively on
+  standard GitHub-hosted runners: `ubuntu-latest` (`linux/amd64`) and
+  `ubuntu-24.04-arm` (`linux/arm64`). The `release-ghcr` workflow is
+  configured to build, smoke-test and merge both architectures into one
+  multi-arch manifest per immutable tag; that publication has not been run
+  yet.
+- SciLifeLab Serve's own build guidance uses
+  `docker build --platform linux/amd64 ...`; an explicit tag or digest on a
+  multi-arch manifest resolves to the platform of the host that pulls it.
+- The previously published `0.1.0-rc1`–`0.1.0-rc4` images remain
+  `linux/amd64`; the multi-arch manifest applies to images built and
+  published by this workflow onwards.
 
 ## Building the container image
 
 From the repository root:
 
 ```bash
-docker build --platform linux/amd64 -t annotater:dev .
+docker build -t annotater:dev .
 ```
+
+A plain `docker build` builds the host-native platform (`linux/arm64` on
+Apple Silicon, `linux/amd64` on x86_64 Linux). To target the other
+architecture explicitly, use `docker build --platform linux/amd64 -t
+annotater:dev .` (or `linux/arm64`); the frontend stage still runs on the
+build host's platform.
 
 Python dependencies are installed from the committed `uv.lock` (see
 [Dependency management](#dependency-management)), so the full resolved
@@ -165,10 +182,14 @@ Release images are published to GitHub Container Registry by the
 (`.github/workflows/release-ghcr.yml`). It runs **only on explicit
 `workflow_dispatch`** (maintainer action, from `main`) with an explicit
 `image_tag` input — it never publishes on every push, and it rejects
-`latest`. Each publication is gated before the push by the same in-container
-smokes CI runs: the scientific core (`scripts/docker_smoke.sh`), the served
-FastAPI/React application (`scripts/docker_smoke_api.sh`), and the
-network-disabled scientific runtime (`scripts/offline_smoke.py`).
+`latest`. Each architecture (`linux/amd64` on `ubuntu-latest`, `linux/arm64`
+on `ubuntu-24.04-arm`) is built natively, pushed by digest, and gated by the
+same in-container smokes CI runs: the scientific core
+(`scripts/docker_smoke.sh`), the served FastAPI/React application
+(`scripts/docker_smoke_api.sh`), and the network-disabled scientific runtime
+(`scripts/offline_smoke.py`). Only after both architectures pass does the
+workflow merge their digests into one multi-arch manifest and create the two
+final tags.
 
 The published `0.1.0-rc1`–`0.1.0-rc3` tags are **Streamlit** images. The
 React/FastAPI image built from commit `dac7f77` is published on
@@ -206,13 +227,17 @@ Conventions:
   settings. Package visibility is independent of the future Serve
   application visibility (which is configured separately in Serve as
   *Project* during the private testing phase).
-- All images are `linux/amd64` (platform pin, see
-  [Architecture / platform](#architecture-platform)).
+- The `0.1.0-rc1`–`0.1.0-rc4` images published so far are `linux/amd64`;
+  the `release-ghcr` workflow now prepares one multi-arch
+  (`linux/amd64` + `linux/arm64`) manifest under the same immutable tag
+  (see [Architecture / platform](#architecture-platform)). No multi-arch
+  image has been published yet; Serve consumes the single tag reference and
+  pulls the manifest member matching its host.
 
 The workflow has no default `image_tag`, and it fails before building if
-`image_tag` (or the `sha-<sha>` tag) already exists in GHCR, so a published
-tag can never be overwritten. A registry error while checking also fails
-the run.
+`image_tag` (or the `sha-<sha>` tag) already exists in GHCR, re-checking
+immediately before creating the manifest tags, so a published tag can never
+be overwritten. A registry error while checking also fails the run.
 
 Example publication (GitHub → Actions → `release-ghcr` → Run workflow):
 
@@ -238,8 +263,8 @@ that same FastAPI process at `/`.
 ## Local container test
 
 ```bash
-# 1. Build
-docker build --platform linux/amd64 -t annotater:dev .
+# 1. Build (host-native: linux/arm64 on Apple Silicon, linux/amd64 on x86_64)
+docker build -t annotater:dev .
 
 # 2. Scientific-core smoke (bedtools, both engines, canonical parity)
 #    --entrypoint bash overrides the image ENTRYPOINT (start-script.sh),
@@ -285,11 +310,14 @@ The served-application and offline smokes can also be run from pytest,
 gated on a built image:
 
 ```bash
-docker build --platform linux/amd64 -t annotater:ci .
+docker build -t annotater:ci .
 ANNOTATER_TEST_IMAGE=annotater:ci pytest tests/test_container_image.py
 ```
 
-A passing `docker build` alone is **not** sufficient verification.
+The build is host-native (`linux/amd64` on x86_64 Linux, `linux/arm64` on
+arm64 hosts); the contained scientific dependencies resolve on both
+architectures. A passing `docker build` alone is **not** sufficient
+verification.
 
 ### Real-browser regression tests (Playwright)
 
@@ -414,7 +442,7 @@ were re-checked on **2026-10-22**; their stated version date is
 
 | Fact | Evidence |
 |---|---|
-| Image is `linux/amd64` | `Dockerfile` pins `PLATFORM=linux/amd64` |
+| Image builds for `linux/amd64` and `linux/arm64` (multi-arch manifest per tag) | `Dockerfile` is arch-neutral; CI `docker-smoke` builds each architecture natively (`ubuntu-latest`, `ubuntu-24.04-arm`); `release-ghcr` merges the per-architecture images into one manifest (publication not yet run; previously published RC images are `linux/amd64`) |
 | Container runs as non-root UID 1000 | `Dockerfile` creates `appuser` with UID 1000 and ends with `USER appuser` |
 | Startup script is in the image working directory | `Dockerfile` sets `WORKDIR /app`, copies `start-script.sh` to `/app/start-script.sh`, makes it executable, and uses `ENTRYPOINT ["./start-script.sh"]` |
 | Web service listens on 8000 with `GET /health` | `start-script.sh` and the FastAPI health route; the Dockerfile health check uses the same endpoint |
@@ -471,6 +499,13 @@ guaranteed to display AnnotateR's own error message.
      docker push <your-dockerhub-username>/annotater:<tag>
      ```
 
+     `--platform linux/amd64` follows SciLifeLab Serve's own build guidance
+     (a plain `docker build` on Apple Silicon would push an arm64-only
+     image). To publish one multi-arch Docker Hub tag instead, use
+     `docker buildx build --platform linux/amd64,linux/arm64
+     -t <your-dockerhub-username>/annotater:<tag> --push .`; Serve consumes
+     the single tag and pulls the manifest member matching its host.
+
    - **GHCR (automated):** the `release-ghcr` workflow publishes from
      GitHub Actions on explicit request (see
      [Published images (GHCR)](#published-images-ghcr)). The package must
@@ -525,7 +560,9 @@ Deployment settings for the published RC4 image:
   `start-script.sh` is copied to `/app/start-script.sh`, and it is the
   `ENTRYPOINT`. No `app.py` is needed for this app type.
 - **Image:** public GHCR image with an explicit, immutable tag; the image
-  runs as UID 1000 and is `linux/amd64`.
+  runs as UID 1000. Serve consumes that single tag/digest reference; a
+  multi-arch manifest resolves to the platform of the host pulling it (the
+  published RC4 image remains `linux/amd64`).
 - **Upload limit:** Serve documents a **100 MB upload limit** for
   other/custom apps but does not establish whether it is per file or per
   request. The image defaults to `MAX_FILE_SIZE_MB=500`; setting
@@ -786,7 +823,7 @@ the React/FastAPI image has not been deployed.
 
 | Symptom | Likely cause / fix |
 |---|---|
-| `docker build` fails in `pip install` on an Apple Silicon host | Building arm64-native. Build with `--platform linux/amd64` (the `Dockerfile` already pins amd64; on Apple Silicon enable amd64 emulation in Docker Desktop — Rosetta when available — for the faster path). |
+| `docker build` fails during dependency install | Confirm the pinned dependencies resolve for the target architecture: both `linux/amd64` and `linux/arm64` are supported (`polars-bio 0.38.0` ships aarch64 and x86_64 wheels). A plain `docker build` builds host-native (arm64 on Apple Silicon); pass `--platform linux/amd64` when the consumer needs the x86_64 image — notably the Serve Docker Hub path above follows Serve's own build guidance, which uses `--platform linux/amd64` (Docker Desktop emulates it via Rosetta/QEMU). Do not work around it with unpinned installs. |
 | Serve keeps serving an old version | Reused an image tag. Publish a **new unique tag** and update the Image field. |
 | Serve app never becomes available | Image tag not pulled (private GHCR package, image deleted, or typo in the Image field). The image must stay publicly available at all times. |
 | Uploads are rejected on Serve | Serve documents a 100 MB upload limit for Streamlit and other/custom apps but does not state whether it is per file or per request. The platform or proxy may reject before AnnotateR, so the response is not guaranteed to be AnnotateR's own error. Setting `MAX_FILE_SIZE_MB=100` is a recommended app-level validation setting, not a verified Serve requirement (see [Upload size](#upload-size)). When running the image yourself, the React/FastAPI limit is `MAX_FILE_SIZE_MB` (default 500 MB). |

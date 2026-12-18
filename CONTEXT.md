@@ -175,3 +175,29 @@ coverage. The compatibility matrix and provenance example are updated;
 historical 0.35.1 notes in `docs/implementation-notes.md` are retained
 with a minimal addendum. The production Docker image remains
 `linux/amd64`.
+
+## Decision: multi-architecture Docker image (2026-12-18)
+
+Maintainer-authorized Docker multi-arch increment (no publication). The
+`polars-bio` 0.38.0 aarch64 wheel removes the earlier dependency blocker,
+and the frozen `uv.lock` resolves on both `linux/amd64` and `linux/arm64`
+(aarch64 or pure-Python wheels). The `Dockerfile` is arch-neutral: the
+runtime stage targets the build's requested platform (no fixed
+`ARG PLATFORM`; a plain `docker build` is host-native) and the frontend
+stage runs on `$BUILDPLATFORM` because `frontend/dist` is portable static
+assets. CI `docker-smoke` is a native matrix on `ubuntu-latest`
+(`linux/amd64`) and `ubuntu-24.04-arm` (`linux/arm64`), running the same
+four smokes on each. `release-ghcr` is prepared to build and smoke each
+architecture natively, push each by digest only, re-check tag absence, then
+merge both into one multi-arch manifest under the same two immutable tags
+(`<image_tag>` and `sha-<shortsha>`) after both arch smoke gates pass.
+Nothing was pushed or published; the release workflow remains untested
+until an authorized `workflow_dispatch` (previously published
+`0.1.0-rc1`–`0.1.0-rc4` images remain `linux/amd64`). Local arm64 native
+build and the four smokes passed; the amd64 cross-build was checked locally
+(CI `ubuntu-latest` covers amd64 natively). CI evidence observed in PR #103
+(run id `50398279396`): `docker-smoke` passed on native `ubuntu-latest`
+(`linux/amd64`, job `155493804597`) and `ubuntu-24.04-arm` (`linux/arm64`,
+job `155493804590`); `packaging-contract` passed with Polars-Bio 0.38.0 on
+`ubuntu-latest` (job `155493804708`), `macos-latest` (job `155493804574`)
+and `macos-26-intel` (job `155493804553`).

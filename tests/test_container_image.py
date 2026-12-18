@@ -4,7 +4,7 @@ These tests run the *built* image end to end.  They are skipped unless the
 ``ANNOTATER_TEST_IMAGE`` environment variable names an image tag and a Docker
 daemon is available, so the default test run stays hermetic:
 
-    docker build --platform linux/amd64 -t annotater:ci .
+    docker build -t annotater:ci .   # host-native linux/amd64 or linux/arm64
     ANNOTATER_TEST_IMAGE=annotater:ci pytest tests/test_container_image.py
 
 The static container contract (Dockerfile/compose/entrypoint invariants) is

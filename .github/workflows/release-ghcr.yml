@@ -8,7 +8,7 @@ name: release-ghcr
 # image corresponds to a commit that a maintainer intentionally verified.
 #
 # The exact dispatched commit is published as two tags that resolve to the
-# same image digest:
+# same multi-arch manifest digest:
 #   ghcr.io/pyrevo/annotater:<image_tag>      (e.g. 0.1.0-rc1)
 #   ghcr.io/pyrevo/annotater:sha-<shortsha>   (per-commit traceability)
 #
@@ -16,13 +16,20 @@ name: release-ghcr
 # be an explicit, immutable tag (see docs/deployment.md).
 #
 # Published tags are immutable: before anything is built, the workflow
-# checks GHCR and refuses to continue if either target tag already exists.
-# The image tag has no default, so a dispatch can never silently re-target a
-# historical release candidate.
+# checks GHCR and refuses to continue if either target tag already exists;
+# it re-checks immediately before creating the manifest tags. The image tag
+# has no default, so a dispatch can never silently re-target a historical
+# release candidate.
 #
-# Platform: linux/amd64 only. The pinned Polars-Bio release publishes
-# manylinux x86_64 wheels only; multi-arch publishing is out of scope until
-# the dependency is revalidated (see docs/deployment.md).
+# Platform: multi-architecture (linux/amd64 + linux/arm64) under one
+# multi-arch manifest per tag. Each architecture is built and smoke-tested
+# natively on a standard GitHub-hosted runner (ubuntu-latest for linux/amd64,
+# ubuntu-24.04-arm for linux/arm64). polars-bio 0.38.0 publishes a
+# manylinux_2_28_aarch64 wheel and every package in the frozen uv.lock
+# resolves on both architectures (aarch64 or pure-Python wheels). The
+# per-architecture image is pushed by digest only (no tag); the final tags
+# are created by merging both architecture digests after both smoke gates
+# pass.
 
 on:
   workflow_dispatch:
@@ -37,15 +44,19 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: release-ghcr
+  cancel-in-progress: false
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
-  publish:
-    name: Build (linux/amd64), smoke, push to GHCR
-    runs-on: ubuntu-latest # x86_64: the amd64 image builds natively (no QEMU)
-    timeout-minutes: 45
+  preflight:
+    name: Preflight (main ref, immutable tag, absent GHCR tags)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -71,14 +82,6 @@ jobs:
               ;;
           esac
           echo "Publishing tag: $IMAGE_TAG"
-
-      - uses: docker/setup-buildx-action@v3
-
-      - uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Refuse to overwrite existing GHCR tags
         # Fails BEFORE build/push if either target tag already exists.
@@ -118,10 +121,38 @@ jobs:
             esac
           done
 
+  build:
+    name: Build + smoke (${{ matrix.platform }})
+    needs: preflight
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            platform: linux/amd64
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            platform: linux/arm64
+            arch: arm64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - id: meta
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          # Only the labels are used by the per-architecture build; the final
+          # tags are applied by the `publish` job to the merged manifest.
           tags: |
             type=raw,value=${{ inputs.image_tag }}
             type=raw,value=sha-{{sha}}
@@ -135,32 +166,154 @@ jobs:
             org.opencontainers.image.title=AnnotateR
             org.opencontainers.image.description=Graphical interface to annotate genomic coordinates (Bedtools / Polars-Bio parity)
 
-      - name: Build image (linux/amd64, local only)
+      - name: Build and push per-architecture image by digest
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
-          platforms: linux/amd64
-          push: false
-          load: true
-          tags: ${{ steps.meta.outputs.tags }}
+          platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
+          # No tag is created here: a content-addressed per-architecture
+          # manifest is pushed by digest and smoke-tested; the immutable
+          # multi-arch tags are created only after both architectures pass.
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
+
+      - name: Pull the exact per-architecture digest for smoke gates
+        env:
+          IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+        run: docker pull "$IMAGE_REF"
 
       - name: In-container smoke (bedtools, engines, canonical parity)
-        # Pre-push gate: the candidate image must pass the same smoke CI
-        # runs (scripts/docker_smoke.sh) before anything reaches the
-        # registry. --entrypoint bash overrides the FastAPI server ENTRYPOINT.
-        run: docker run --rm --entrypoint bash ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-$(git rev-parse --short HEAD) /app/scripts/docker_smoke.sh
+        # Pre-tag gate: the candidate image must pass the same smoke CI
+        # runs (scripts/docker_smoke.sh) before any final tag is created.
+        # --entrypoint bash overrides the FastAPI server ENTRYPOINT.
+        env:
+          IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+        run: docker run --rm --entrypoint bash "$IMAGE_REF" /app/scripts/docker_smoke.sh
 
       - name: Served-application smoke (startup, health, routes, sessions, export)
-        # Pre-push gate for the served FastAPI/React application, so a broken
+        # Pre-tag gate for the served FastAPI/React application, so a broken
         # route or session model can never be published to GHCR.
-        run: docker run --rm --entrypoint bash ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-$(git rev-parse --short HEAD) /app/scripts/docker_smoke_api.sh
+        env:
+          IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+        run: docker run --rm --entrypoint bash "$IMAGE_REF" /app/scripts/docker_smoke_api.sh
 
       - name: Offline scientific-runtime smoke (no network)
-        # Pre-push gate proving the scientific runtime is self-contained.
-        run: docker run --rm --network none --entrypoint python ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-$(git rev-parse --short HEAD) /app/scripts/offline_smoke.py
+        # Pre-tag gate proving the scientific runtime is self-contained.
+        env:
+          IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+        run: docker run --rm --network none --entrypoint python "$IMAGE_REF" /app/scripts/offline_smoke.py
 
-      - name: Push both tags
+      - name: Record per-architecture digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ inputs.image_tag }}
-          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-$(git rev-parse --short HEAD)
+          set -euo pipefail
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::invalid digest '$DIGEST' (expected sha256:<64 lowercase hex>)."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/digests"
+          printf '%s\n' "$DIGEST" > "$RUNNER_TEMP/digests/digest.txt"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/digest.txt
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Assemble multi-arch manifest and publish both immutable tags
+    needs:
+      - preflight
+      - build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Re-check target tags are still absent before publication
+        # Re-run the immutable-tag check after the per-architecture smoke
+        # gates, immediately before creating either final tag, so a tag
+        # created while builds ran cannot be overwritten. Only HTTP 404
+        # means absent; any other outcome fails safely.
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          short=$(git rev-parse --short HEAD)
+          registry_token=$(curl --silent --show-error --fail \
+            --user "${ACTOR}:${GH_TOKEN}" \
+            "https://ghcr.io/token?service=ghcr.io&scope=repository:${REPO}:pull" \
+            | python3 -c 'import sys, json; print(json.load(sys.stdin)["token"])')
+          for tag in "$IMAGE_TAG" "sha-${short}"; do
+            status=$(curl --silent --show-error --output /dev/null --head \
+              --write-out '%{http_code}' \
+              --header "Authorization: Bearer ${registry_token}" \
+              --header "Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+              "https://ghcr.io/v2/${REPO}/manifests/${tag}")
+            case "$status" in
+              200)
+                echo "::error::Refusing to overwrite existing immutable GHCR tag: ${tag}"
+                exit 1
+                ;;
+              404)
+                echo "Tag ${tag} does not exist in GHCR; safe to publish."
+                ;;
+              *)
+                echo "::error::Unable to verify whether GHCR tag ${tag} exists (HTTP ${status}); refusing to publish."
+                exit 1
+                ;;
+            esac
+          done
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: digest-*
+          path: ${{ runner.temp }}/digests
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create multi-arch manifest for both immutable tags
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          set -euo pipefail
+          short=$(git rev-parse --short HEAD)
+          sources=()
+          for file in "$RUNNER_TEMP"/digests/digest-*/*.txt; do
+            if [ ! -f "$file" ]; then
+              echo "::error::missing per-architecture digest (expected linux/amd64 and linux/arm64)."
+              exit 1
+            fi
+            digest=$(tr -d '[:space:]' < "$file")
+            if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "::error::invalid digest '$digest' in $file."
+              exit 1
+            fi
+            sources+=("${REGISTRY}/${IMAGE_NAME}@${digest}")
+          done
+          if [ "${#sources[@]}" -ne 2 ]; then
+            echo "::error::expected exactly 2 per-architecture digests, got ${#sources[@]}."
+            exit 1
+          fi
+          docker buildx imagetools create \
+            --tag "${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}" \
+            --tag "${REGISTRY}/${IMAGE_NAME}:sha-${short}" \
+            --annotation "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+            --annotation "org.opencontainers.image.revision=${{ github.sha }}" \
+            --annotation "org.opencontainers.image.version=${IMAGE_TAG}" \
+            --annotation "org.opencontainers.image.licenses=BSD-3-Clause" \
+            --annotation "org.opencontainers.image.title=AnnotateR" \
+            --annotation "org.opencontainers.image.description=Graphical interface to annotate genomic coordinates (Bedtools / Polars-Bio parity)" \
+            "${sources[@]}"

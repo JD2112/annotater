@@ -4,13 +4,18 @@
 # Stage 1: Build the modern React frontend with Node 22
 # Stage 2: Production Python image with FastAPI backend, bedtools, and Polars-Bio
 #
-# Platform: pinned to linux/amd64 by default (ARG PLATFORM). The pinned
-# polars-bio release provides manylinux x86_64 wheels only (no
-# linux/aarch64 wheel).
-ARG PLATFORM=linux/amd64
+# Platform: multi-arch (linux/amd64 and linux/arm64). The runtime image
+# targets the build's requested platform (TARGETPLATFORM); a plain
+# `docker build` builds the host-native image. polars-bio 0.38.0 publishes
+# a manylinux_2_28_aarch64 wheel, and the frozen uv.lock resolves on both
+# architectures (aarch64 or pure-Python wheels).
+#
+# The frontend stage runs on the builder's platform ($BUILDPLATFORM): its
+# output is portable static assets, so cross-target builds avoid emulating
+# Node/npm for the target architecture.
 
 # --- Stage 1: Frontend Build ---
-FROM node:22-slim AS frontend-builder
+FROM --platform=$BUILDPLATFORM node:22-slim AS frontend-builder
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
@@ -18,7 +23,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # --- Stage 2: Production Python Image ---
-FROM --platform=${PLATFORM} python:3.12-slim
+FROM python:3.12-slim
 
 # System dependencies:
 #   bedtools - required by BedtoolsEngine (2.31.1 in Debian)

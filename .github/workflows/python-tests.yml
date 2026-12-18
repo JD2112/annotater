@@ -194,9 +194,12 @@ jobs:
           retention-days: 7
 
   docker-smoke:
-    name: docker build + in-container smoke + benchmark smoke (linux/amd64)
-    # ubuntu-latest is x86_64, so the amd64 image builds natively (no QEMU).
-    # The macOS runner has no Docker daemon, so this job is Linux-only.
+    name: docker build + in-container smoke + benchmark smoke (${{ matrix.arch }})
+    # Native multi-architecture matrix on standard GitHub-hosted runners:
+    # ubuntu-latest is x86_64 (linux/amd64) and ubuntu-24.04-arm is arm64
+    # (linux/arm64). Each runner builds its own architecture natively (no
+    # --platform flag, no QEMU). The macOS runner has no Docker daemon, so
+    # this job is Linux-only.
     # This job verifies the production image end-to-end without a registry:
     #   * scientific core (scripts/docker_smoke.sh: bedtools, engines, parity);
     #   * the served FastAPI/React app (scripts/docker_smoke_api.sh: startup,
@@ -208,13 +211,21 @@ jobs:
     # The FULL benchmark (docs/benchmark.md) is deliberately NOT a CI gate:
     # performance numbers are reporting data, not pass/fail criteria, and
     # timing thresholds would be flaky on shared runners.
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: linux/amd64
+          - runner: ubuntu-24.04-arm
+            arch: linux/arm64
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build image (linux/amd64)
-        run: docker build --platform linux/amd64 -t annotater:ci .
+      - name: Build image natively (${{ matrix.arch }})
+        run: docker build -t annotater:ci .
 
       - name: Scientific-core smoke (bedtools, engines, canonical parity)
         # NOTE: --entrypoint bash is required — the image ENTRYPOINT is the

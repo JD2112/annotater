@@ -149,7 +149,7 @@ stated reason for deferring Linux aarch64 no longer applies: the pinned
 scientific dependency set installs from binary wheels on Linux aarch64 and the
 installed-wheel CLI/core smoke (both engines + provenance) was verified in a
 native Linux aarch64 container. The current verified/deferred/supported matrix
-and its evidence classification (local native-container evidence, not CI
-coverage; no aarch64 container image built) live in
+and its evidence classification (at the time of this addendum: local
+native-container evidence, not CI coverage; no aarch64 container image built) live in
 `docs/cli/compatibility.md`. This addendum supersedes only the Linux aarch64
-row's reason and status; the rest of the decision stands.
+row's reason and status; the rest of the decision stands. A later multi-architecture Docker increment builds a native arm64 image (verified locally with the container smokes) and configures a native arm64 `docker-smoke` CI row; see `docs/deployment.md` and `docs/cli/compatibility.md` for the current state.
