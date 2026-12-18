@@ -195,4 +195,9 @@ Nothing was pushed or published; the release workflow remains untested
 until an authorized `workflow_dispatch` (previously published
 `0.1.0-rc1`–`0.1.0-rc4` images remain `linux/amd64`). Local arm64 native
 build and the four smokes passed; the amd64 cross-build was checked locally
-(CI `ubuntu-latest` covers amd64 natively).
+(CI `ubuntu-latest` covers amd64 natively). CI evidence observed in PR #103
+(run id `50398279396`): `docker-smoke` passed on native `ubuntu-latest`
+(`linux/amd64`, job `155493804597`) and `ubuntu-24.04-arm` (`linux/arm64`,
+job `155493804590`); `packaging-contract` passed with Polars-Bio 0.38.0 on
+`ubuntu-latest` (job `155493804708`), `macos-latest` (job `155493804574`)
+and `macos-26-intel` (job `155493804553`).
