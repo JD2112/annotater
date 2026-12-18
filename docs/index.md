@@ -52,19 +52,25 @@ deterministic walkthroughs.
 
 ## Documentation
 
-This site is the user manual for the upcoming AnnotateR v0.1.0 release
-(currently in beta testing; the latest formally published pre-release
-image is `0.1.0-rc3`, and these pages describe the current `main`, which
-may be ahead of it). The `0.1.0-rc4` software version is the React/FastAPI
-generation; the legacy Streamlit generation remains runnable from source,
-and the published `0.1.0-rc1`–`0.1.0-rc3` images use it. The RC4 container
-image is published on GHCR as `ghcr.io/pyrevo/annotater:0.1.0-rc4` (also
+This site is the user manual for AnnotateR v0.1.0, the current stable
+release line (the latest formally published pre-release image is
+`0.1.0-rc3`, and these pages describe the current `main`, which may be
+ahead of the latest tag). The `0.1.0` release and its `0.1.0-rc4` candidate
+use the React/FastAPI generation; the legacy Streamlit generation remains
+runnable from source, and the published `0.1.0-rc1`–`0.1.0-rc3` images use
+it. The `0.1.0-rc4` candidate remains an image-only release candidate on
+GHCR as `ghcr.io/pyrevo/annotater:0.1.0-rc4` (also
 `ghcr.io/pyrevo/annotater:sha-dac7f77`; source commit
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`),
-but its `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, and SciLifeLab
-Serve deployment do not exist yet. `0.1.0-rc3` remains the latest
-formally published pre-release.
+never tagged or released. `0.1.0-rc3` remains the latest formally published
+pre-release. The v0.1.0 stable release is published from the frozen release
+commit as a multi-architecture (`linux/amd64` and `linux/arm64`) container
+image with tags `0.1.0` and `sha-<shortsha>`, a `v0.1.0` git tag, a
+non-prerelease GitHub Release and a Zenodo archival version in the existing
+concept; its verified identifiers are recorded in the release plan and the
+GitHub Release. No v0.1.0 image has been deployed to SciLifeLab Serve, and
+Windows is not supported natively (nor verified under Docker).
 Technical and developer material (architecture, engine contract,
 benchmark, deployment) lives in the
 [Technical Reference](technical/scientific-contract.md) section and in
@@ -75,8 +81,9 @@ interface is documented in the [CLI overview](cli/overview.md),
 [verified compatibility matrix](cli/compatibility.md). No AnnotateR
 package is published on PyPI, and the name `annotater` there is currently
 occupied by an unrelated project, so `pip install annotater` would not
-install AnnotateR; install the local wheel until a release-identity
-decision establishes the distribution name.
+install AnnotateR; PyPI publication is not authorized — install from the
+repository or the wheel/sdist release artifacts attached to the GitHub
+Release.
 
 ## Citing AnnotateR
 
@@ -87,10 +94,15 @@ release:
 > Das, J., & Volpe, M. (2026). AnnotateR [Computer software]. Zenodo.
 > <https://doi.org/10.5281/zenodo.23415801>
 
-To cite the current release candidate specifically, use the version DOI
-`10.5281/zenodo.23415802`
+To cite one specific version, use a version DOI; the newest
+version-specific citation recorded in this repository identifies the
+pre-release `v0.1.0-rc3` with version DOI `10.5281/zenodo.23415802`
 (<https://doi.org/10.5281/zenodo.23415802>). The in-app **Cite
-AnnotateR** button copies the Concept DOI form. The built-in citation
-continues to identify RC3 until a version DOI is assigned to RC4; the
-Concept DOI is unaffected. Machine-readable metadata is maintained in
-[`CITATION.cff`](https://github.com/pyrevo/annotater/blob/main/CITATION.cff).
+AnnotateR** button copies the Concept DOI form. The `v0.1.0` release is
+archived on Zenodo inside the same concept; its verified version DOI is
+recorded in the repository release plan in a reviewed post-publication
+update, which also updates the built-in citation. The Concept DOI is
+unaffected. Machine-readable metadata is maintained in
+[`CITATION.cff`](https://github.com/pyrevo/annotater/blob/main/CITATION.cff),
+which identifies the `v0.1.0` stable release and keeps release DOIs out of
+the CFF.

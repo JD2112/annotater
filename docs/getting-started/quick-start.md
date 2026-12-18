@@ -12,8 +12,9 @@ in the repository instead.
 > [CLI command reference](../cli/command-reference.md). No AnnotateR
 > package is published on PyPI, and the name `annotater` there is
 > currently occupied by an unrelated project, so `pip install annotater`
-> would not install AnnotateR; install the local wheel until a release
-> exists under its final distribution name.
+> would not install AnnotateR; PyPI publication is not authorized — install
+> from the repository or the wheel/sdist release artifacts attached to the
+> GitHub Release.
 
 ## Step 1 — Upload two example files
 

@@ -5,7 +5,78 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0] - 2026-12-19
+
+AnnotateR v0.1.0 is the first stable release; it is cumulative over the
+formally published `0.1.0-rc1`–`0.1.0-rc3` pre-releases and the
+unreleased `0.1.0-rc4` draft.
+
+- Canonical coordinate contract and shared scientific core: every input is
+  normalized to 0-based half-open intervals at parse time, and every
+  operation and export uses the canonical `coord_`/`annot_` result schema.
+- Interchangeable Bedtools and Polars-Bio 0.38.0 execution engines with
+  test-enforced scientific parity for overlap, contains, within and
+  closest, including `min_overlap`, strand-aware matching, and left/inner
+  join behavior.
+- Assembly-aware chromosome normalization: 64 genome assemblies across 46
+  species bundled offline from pinned registries, custom chromosome
+  mappings for other assemblies, and VCF `##contig` normalization.
+- CSV, TSV and XLSX result export, plus annotated VCF export for VCF
+  queries.
+- React/FastAPI web interface with interactive statistics, gene frequency
+  charting, data previews and downloads.
+- The `annotater` command-line interface: explicit engine selection
+  (`--engine`, no default, no fallback), output-safety defaults (no
+  overwrite without `--force`, alias refusal), and coordinated
+  output-plus-provenance publication with rollback.
+- Scientific provenance JSON record v1 (`--provenance`): versioned JSON
+  Schema (`annotater-run-record/1`), SHA-256 digests of the bytes actually
+  consumed and emitted, declared and applied coordinate systems, requested
+  and effective parameters, and recorded runtime versions. Provenance is a
+  versioned record of the actual versions, digests and parameters of a run;
+  it is not a guarantee of absolute reproducibility.
+- Native `linux/amd64` and `linux/arm64` container images published as one
+  multi-arch manifest under the same immutable tags (`0.1.0` and
+  `sha-<shortsha>`); no floating `latest` tag.
+- Verified compatibility matrix: Linux x86_64, Linux arm64 (native
+  container), macOS arm64 and macOS x86_64, on Python 3.12 (the only
+  verified Python version).
+- Scientific parity and regression evidence: differential parity harness,
+  test-only brute-force oracle, executable semantic examples, and a
+  deterministic benchmark harness.
+- Zensical documentation site published at
+  <https://pyrevo.github.io/annotater/>.
+
+### Known limitations / not included
+
+- **No PyPI publication.** No AnnotateR package is published on PyPI: the
+  name `annotater` there is an unrelated project, so `pip install
+  annotater` would not install AnnotateR. PyPI publication and its
+  distribution name are not authorized; install from the tagged source,
+  the local wheel, or the wheel/sdist release artifacts attached to the
+  GitHub Release.
+- **Windows is not supported** natively, and Windows Docker execution has
+  not been verified.
+- **SciLifeLab Serve deployment is not performed for v0.1.0.** The public
+  beta deployment continues to run the Streamlit-generation `0.1.0-rc2`
+  image; `0.1.0-rc4` remains an image-only release candidate that is never
+  tagged, released or archived.
+- **Python 3.12 only** is verified and supported.
+- Experimental and legacy notes in the documentation remain accurate: the
+  legacy Streamlit generation is preserved only for the published
+  `0.1.0-rc1`–`0.1.0-rc3` images, and the scientific provenance record is
+  a record of the actual run, not a guarantee of absolute reproducibility.
+
+Detailed entries: sections below.
+
 ## [0.1.0-rc4] - Unreleased (not published)
+
+> **Superseded by `0.1.0` (maintainer decision 2026-12-18).** `0.1.0-rc4`
+> will not be tagged, released or archived; it remains an image-only
+> release candidate whose published image identity is preserved. Entries
+> added after the RC4 image's source commit `dac7f77` (CLI, provenance,
+> dependency upgrades, multi-arch container) are in `0.1.0`, not in the
+> `0.1.0-rc4` image.
 
 > **Draft release notes — `0.1.0-rc4` is not formally published.** The RC4
 > container image **is published on GHCR** as

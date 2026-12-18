@@ -130,7 +130,8 @@ def test_release_plan_does_not_present_rc3_as_the_final_release():
     normalized = _normalized(_read("docs/release-plan-0.1.0.md"))
     assert "RC3 is the latest published pre-release" in normalized
     assert "not the final `v0.1.0`" in normalized
-    assert "has not been released" in normalized
+    assert "This is a pre-release archive" in normalized
+    assert "final `v0.1.0` has not been released" not in normalized
 
 
 def test_release_plan_keeps_serve_on_rc2():
@@ -150,10 +151,17 @@ def test_citation_cff_authors_and_type():
     assert cff.index("family-names: Das") < cff.index("family-names: Volpe")
 
 
-def test_citation_cff_is_version_independent():
+def test_citation_cff_records_the_stable_release_version_and_date():
+    import tomllib
+
     cff = _read("CITATION.cff")
-    assert not re.search(r"(?m)^version:", cff)
-    assert not re.search(r"(?m)^date-released:", cff)
+    project_version = tomllib.loads(_read("pyproject.toml"))["project"]["version"]
+    match = re.search(r'(?m)^version:\s*"([^"]+)"\s*$', cff)
+    assert match, "CITATION.cff must record a version"
+    version = match.group(1)
+    assert version == "v0.1.0"
+    assert version in (project_version, f"v{project_version}")
+    assert re.search(r'(?m)^date-released:\s*"2026-12-19"\s*$', cff)
     assert not re.search(r"(?m)^doi:", cff)
 
 
