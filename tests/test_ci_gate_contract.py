@@ -35,6 +35,7 @@ REQUIRED_JOBS = {
     "frontend-tests",
     "browser-regression",
     "docker-smoke",
+    "packaging-contract",
 }
 GATE_COMMAND = ("python", "scripts/ci_gate.py")
 GATE_CONDITION = "always()"
