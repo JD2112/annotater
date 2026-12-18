@@ -102,12 +102,15 @@ def test_dev_extra_self_references_the_app_extra():
     assert "annotater[app]" in optional["dev"]
 
 
-def test_no_console_entry_point_is_declared():
+def test_console_entry_point_is_exactly_the_single_annotater_cli():
     project = _pyproject()["project"]
-    assert "scripts" not in project, (
-        "M3.3b must not publish a console entry point before the CLI exists"
-    )
+    assert project.get("scripts") == {
+        "annotater": "streamlit_app.cli:main"
+    }, "M3.3d publishes exactly one console script: annotater = streamlit_app.cli:main"
     assert "gui-scripts" not in project
+    entry_points = project.get("entry-points", {})
+    assert "console_scripts" not in entry_points
+    assert "gui_scripts" not in entry_points
 
 
 def test_sdist_target_is_configured_minimally():
