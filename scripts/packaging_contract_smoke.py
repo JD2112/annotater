@@ -21,9 +21,12 @@ matrix and the container smoke).
 ``cli`` runs in the same clean virtualenv (no ``app`` extra, outside the
 checkout, empty ``PYTHONPATH``) and executes the real installed
 ``annotater`` console script: ``--version``, ``annotate --help``, a small
-real annotation with ``polars-bio``, the stdout textual path, and a
-usage-error exit code. It also confirms importing and running the CLI
-module never pulls in the web stack.
+real annotation with ``polars-bio``, the stdout textual path, a real
+annotation with ``--provenance run.json`` (verifying both files, the
+shipped ``annotater-run-record/1`` schema resource, schema conformance
+without extra dependencies, independent input/output SHA-256 digests and
+engine/version metadata), and a usage-error exit code. It also confirms
+importing and running the CLI module never pulls in the web stack.
 
 ``app`` runs after ``annotater[app]`` is installed and asserts the FastAPI
 application module imports cleanly from the virtualenv.
@@ -32,11 +35,16 @@ application module imports cleanly from the virtualenv.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib
 import importlib.metadata
+import importlib.resources
 import importlib.util
 import io
+import json
 import os
+import platform
+import re
 import subprocess
 import sys
 import tempfile
@@ -54,6 +62,8 @@ SMOKE_ANNOT = (
     b"##gff-version 3\n"
     b"chr1\tsrc\tgene\t150\t250\t.\t+\t.\tID=g1\n"
 )
+PROVENANCE_SCHEMA_ID = "annotater-run-record/1"
+PROVENANCE_SCHEMA_RESOURCE = "annotater_run_record_v1.schema.json"
 
 
 def _fail(message: str) -> None:
@@ -86,6 +96,102 @@ def _import_from_venv(module_name: str):
             f"{resolved} is not under {prefix}"
         )
     return module, resolved
+
+
+def _schema_type_matches(value, expected: str) -> bool:
+    if expected == "null":
+        return value is None
+    if expected == "string":
+        return isinstance(value, str)
+    if expected == "boolean":
+        return isinstance(value, bool)
+    if expected == "object":
+        return isinstance(value, dict)
+    if expected == "array":
+        return isinstance(value, list)
+    if expected == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if expected == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    return False
+
+
+def _validate_against_schema(instance, schema, root=None, path: str = "$") -> None:
+    """Dependency-free validator for the JSON Schema subset the record uses.
+
+    The clean no-extra wheel environment does not install ``jsonschema``; the
+    test suite validates with ``jsonschema`` (Draft 2020-12), while this
+    smoke checks the shipped schema resource itself with the subset of
+    keywords it uses: ``$ref`` (local ``#/$defs/...``), ``type``, ``const``,
+    ``enum``, ``required``, ``properties``, ``additionalProperties``,
+    ``items``, ``pattern``, ``minLength`` and ``minimum``.
+    """
+    if root is None:
+        root = schema
+    if "$ref" in schema:
+        reference = schema["$ref"]
+        if not reference.startswith("#/"):
+            raise ValueError(f"{path}: unsupported schema $ref {reference!r}")
+        target = root
+        for part in reference[2:].split("/"):
+            target = target[part]
+        _validate_against_schema(instance, target, root, path)
+        return
+    if "const" in schema and instance != schema["const"]:
+        raise ValueError(
+            f"{path}: expected {schema['const']!r}, got {instance!r}"
+        )
+    if "enum" in schema and instance not in schema["enum"]:
+        raise ValueError(
+            f"{path}: value {instance!r} is not one of {schema['enum']!r}"
+        )
+    if "type" in schema:
+        expected_types = schema["type"]
+        if isinstance(expected_types, str):
+            expected_types = [expected_types]
+        if not any(_schema_type_matches(instance, t) for t in expected_types):
+            raise ValueError(
+                f"{path}: expected type {expected_types!r}, got "
+                f"{type(instance).__name__} ({instance!r})"
+            )
+    if isinstance(instance, dict):
+        for required in schema.get("required", []):
+            if required not in instance:
+                raise ValueError(f"{path}: missing required key {required!r}")
+        properties = schema.get("properties", {})
+        additional = schema.get("additionalProperties", True)
+        for key, item in instance.items():
+            if key in properties:
+                _validate_against_schema(
+                    item, properties[key], root, f"{path}.{key}"
+                )
+            elif additional is False:
+                raise ValueError(f"{path}: unexpected key {key!r}")
+            elif isinstance(additional, dict):
+                _validate_against_schema(
+                    item, additional, root, f"{path}.{key}"
+                )
+    if isinstance(instance, list) and "items" in schema:
+        for index, item in enumerate(instance):
+            _validate_against_schema(
+                item, schema["items"], root, f"{path}[{index}]"
+            )
+    if isinstance(instance, str):
+        if "minLength" in schema and len(instance) < schema["minLength"]:
+            raise ValueError(f"{path}: string shorter than {schema['minLength']}")
+        if "pattern" in schema and re.search(schema["pattern"], instance) is None:
+            raise ValueError(
+                f"{path}: {instance!r} does not match {schema['pattern']!r}"
+            )
+    if (
+        isinstance(instance, (int, float))
+        and not isinstance(instance, bool)
+        and "minimum" in schema
+        and instance < schema["minimum"]
+    ):
+        raise ValueError(
+            f"{path}: {instance!r} is below minimum {schema['minimum']}"
+        )
 
 
 def run_core_smoke() -> None:
@@ -265,11 +371,10 @@ def run_cli_smoke() -> None:
                 f"`annotater annotate --help` exited {help_result.returncode}: "
                 f"{help_result.stdout}{help_result.stderr}"
             )
-        for flag in ("--query", "--annotation", "--engine", "--output"):
+        for flag in ("--query", "--annotation", "--engine", "--output",
+                     "--provenance"):
             if flag not in help_result.stdout:
                 _fail(f"`annotater annotate --help` missing {flag}")
-        if "--provenance" in help_result.stdout:
-            _fail("`annotater annotate --help` exposes reserved --provenance")
         if help_result.stderr != "":
             _fail(f"`annotater annotate --help` wrote to stderr: {help_result.stderr!r}")
 
@@ -340,6 +445,135 @@ def run_cli_smoke() -> None:
             _fail("CLI stdout output differs from the equivalent file output")
         if stdout_run.stderr != "":
             _fail(f"CLI stdout run wrote to stderr: {stdout_run.stderr!r}")
+
+        # Provenance record: real annotation with --provenance, both files,
+        # shipped schema resource, schema conformance (dependency-free
+        # validation), independent digests and version/engine metadata.
+        provenance_output = workdir / "with_provenance.tsv"
+        provenance_path = workdir / "run.json"
+        provenance_run = _run_console_script(
+            script,
+            [
+                *common,
+                "--output",
+                str(provenance_output),
+                "--provenance",
+                str(provenance_path),
+            ],
+            cwd=workdir,
+            env=environment,
+            timeout=300,
+        )
+        if provenance_run.returncode != 0:
+            _fail(
+                f"`annotater annotate --provenance` exited "
+                f"{provenance_run.returncode}: "
+                f"{provenance_run.stdout}{provenance_run.stderr}"
+            )
+        if provenance_run.stdout != "" or provenance_run.stderr != "":
+            _fail(
+                "`annotater annotate --provenance` must keep stdout and "
+                f"stderr clean, got stdout={provenance_run.stdout!r} "
+                f"stderr={provenance_run.stderr!r}"
+            )
+        if not provenance_output.is_file() or not provenance_path.is_file():
+            _fail("`--provenance` did not publish both files")
+        if provenance_output.read_text("utf-8") != output.read_text("utf-8"):
+            _fail("provenance run output differs from the plain CLI output")
+
+        core_module, core_path = _import_from_venv("streamlit_app.core")
+        schema_resource = importlib.resources.files(core_module).joinpath(
+            PROVENANCE_SCHEMA_RESOURCE
+        )
+        if not schema_resource.is_file():
+            _fail(
+                f"shipped provenance schema {PROVENANCE_SCHEMA_RESOURCE} is "
+                f"not present in the installed package ({core_path})"
+            )
+        schema = json.loads(schema_resource.read_text("utf-8"))
+        if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
+            _fail("shipped provenance schema is not JSON Schema draft 2020-12")
+        if schema.get("$id") != PROVENANCE_SCHEMA_ID:
+            _fail(
+                f"shipped provenance schema id is {schema.get('$id')!r}, "
+                f"expected {PROVENANCE_SCHEMA_ID!r}"
+            )
+        record = json.loads(provenance_path.read_text("utf-8"))
+        try:
+            _validate_against_schema(record, schema)
+        except ValueError as exc:
+            _fail(f"provenance record violates the shipped schema: {exc}")
+        if record.get("schema") != PROVENANCE_SCHEMA_ID:
+            _fail(f"unexpected record schema: {record.get('schema')!r}")
+
+        expected_version = importlib.metadata.version("annotater")
+        if record["annotater"] != {
+            "version": expected_version,
+            "version_source": "installed-metadata",
+        }:
+            _fail(
+                f"provenance annotater metadata mismatch: "
+                f"{record['annotater']!r} (expected {expected_version!r} "
+                "from installed metadata)"
+            )
+        if record["engine"]["requested"] != SMOKE_ENGINE:
+            _fail(f"unexpected requested engine: {record['engine']['requested']!r}")
+        if record["engine"]["executed"] != SMOKE_ENGINE:
+            _fail(f"unexpected executed engine: {record['engine']['executed']!r}")
+        if record["runtime"]["python_version"] != platform.python_version():
+            _fail(
+                f"unexpected python version in record: "
+                f"{record['runtime']['python_version']!r}"
+            )
+        expected_engine_package = importlib.metadata.version(SMOKE_ENGINE)
+        if (
+            record["runtime"]["engine_packages"].get(SMOKE_ENGINE)
+            != expected_engine_package
+        ):
+            _fail(
+                f"unexpected {SMOKE_ENGINE} package version in record: "
+                f"{record['runtime']['engine_packages'].get(SMOKE_ENGINE)!r} "
+                f"(expected {expected_engine_package!r})"
+            )
+        query_bytes = query.read_bytes()
+        annot_bytes = annotation.read_bytes()
+        query_digest = hashlib.sha256(query_bytes).hexdigest()
+        annot_digest = hashlib.sha256(annot_bytes).hexdigest()
+        if record["inputs"]["query"]["sha256"] != query_digest:
+            _fail("provenance query digest does not match the input bytes")
+        if record["inputs"]["annotation"]["sha256"] != annot_digest:
+            _fail("provenance annotation digest does not match the input bytes")
+        if record["inputs"]["query"]["coordinate_system"] != {
+            "declared": "auto",
+            "applied": "0-based",
+            "applied_reason": None,
+        }:
+            _fail(
+                "unexpected query coordinate provenance: "
+                f"{record['inputs']['query']['coordinate_system']!r}"
+            )
+        if record["inputs"]["annotation"]["coordinate_system"] != {
+            "declared": "auto",
+            "applied": "1-based",
+            "applied_reason": None,
+        }:
+            _fail(
+                "unexpected annotation coordinate provenance: "
+                f"{record['inputs']['annotation']['coordinate_system']!r}"
+            )
+        published_output_bytes = provenance_output.read_bytes()
+        if record["output"]["destination"] != str(provenance_output):
+            _fail(
+                f"unexpected output destination: "
+                f"{record['output']['destination']!r}"
+            )
+        if record["output"]["format"] != "tsv" or record["output"]["filter"] != "all":
+            _fail(f"unexpected output metadata: {record['output']!r}")
+        output_digest = hashlib.sha256(published_output_bytes).hexdigest()
+        if record["output"]["sha256"] != output_digest:
+            _fail("provenance output digest does not match the published bytes")
+        if record["output"]["bytes"] != len(published_output_bytes):
+            _fail("provenance output byte count does not match the published bytes")
 
         missing_engine_output = workdir / "missing_engine.tsv"
         usage_error = _run_console_script(

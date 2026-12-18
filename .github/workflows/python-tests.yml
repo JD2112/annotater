@@ -261,6 +261,18 @@ jobs:
           python -m pip install "uv==0.11.8"
           uv build --wheel --out-dir "$RUNNER_TEMP/dist"
           ls -l "$RUNNER_TEMP/dist"
+          python - <<'PY'
+          import glob
+          import os
+          import zipfile
+          wheels = glob.glob(os.path.join(os.environ["RUNNER_TEMP"], "dist", "annotater-*.whl"))
+          assert len(wheels) == 1, wheels
+          expected = "streamlit_app/core/annotater_run_record_v1.schema.json"
+          with zipfile.ZipFile(wheels[0]) as archive:
+              names = archive.namelist()
+          assert expected in names, f"{expected} missing from wheel: {names}"
+          print(f"packaging-contract: wheel ships {expected}")
+          PY
 
       - name: Create clean virtualenv and install the wheel (NO extras)
         run: |
