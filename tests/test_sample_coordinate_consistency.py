@@ -114,33 +114,59 @@ def test_declared_systems_match_the_normalization_precedence(client):
 # ---------------------------------------------------------------------------
 
 
-def test_reported_annotation_system_is_the_parsers_applied_decision(
-    client, monkeypatch
+@pytest.mark.parametrize(
+    "side,mutated_extension,mutated_system,expected_interval",
+    [
+        pytest.param(
+            "annot",
+            ".gff3",
+            "0-based",
+            ("chr1", 50000, 150000),
+            id="annotation-mutated-to-zero-based",
+        ),
+        pytest.param(
+            "query",
+            ".bed",
+            "1-based",
+            ("chr1", 99999, 100500),
+            id="query-mutated-to-one-based",
+        ),
+    ],
+)
+def test_reported_source_system_is_the_parsers_applied_decision(
+    client,
+    monkeypatch,
+    side,
+    mutated_extension,
+    mutated_system,
+    expected_interval,
 ):
     """The sample response reports the system the parser applied, not a recomputation.
 
     Mutation test (issue #68): make the parser's own coordinate-system
-    resolution apply 0-based to the ``.gff3`` annotation. The parser then
-    leaves the first gene interval unshifted. The API must report ``0-based``
-    -- the value the parser actually applied -- alongside the unshifted data.
-    A separately derived catalog/API value reports ``1-based`` while the
-    stored data is unshifted: the drift this test discriminates. No expected
-    value here is recomputed with ``coordinate_system_for``.
+    resolution apply ``mutated_system`` to the sample file with
+    ``mutated_extension``. The parser then stores the correspondingly
+    converted first interval. The API must report ``mutated_system`` -- the
+    value the parser actually applied -- alongside that converted data. A
+    separately derived catalog/API value reports the declared system while
+    the stored data reflects the parser mutation: the drift this test
+    discriminates. No expected value here is recomputed with
+    ``coordinate_system_for``.
     """
     real = normalization.coordinate_system_for
 
     def mutated(format_name, declared_system=None, extension=None):
-        if (extension or "").lower() == ".gff3":
-            return "0-based"
+        if (extension or "").lower() == mutated_extension:
+            return mutated_system
         return real(format_name, declared_system, extension=extension)
 
     monkeypatch.setattr(normalization, "coordinate_system_for", mutated)
 
     body = _load(client, "gene_overlap")
-    assert body["annot"]["coordinate_system"] == "0-based"
-    a_df = _session(client).data["annot"]["df"]
-    first = a_df.iloc[0]
-    assert (first["chr"], first["start"], first["end"]) == ("chr1", 50000, 150000)
+    assert body[side]["coordinate_system"] == mutated_system
+    df = _session(client).data[side]["df"]
+    first = df.iloc[0]
+    assert (first["chr"], first["start"], first["end"]) == expected_interval
 
 
 def test_load_sample_fails_loudly_when_parser_reports_no_source_system(
@@ -155,7 +181,7 @@ def test_load_sample_fails_loudly_when_parser_reports_no_source_system(
         return df
 
     monkeypatch.setattr(api_server, "parse_and_normalize", drop_source_system)
-    with pytest.raises(KeyError):
+    with pytest.raises(KeyError, match="source_coordinate_system"):
         client.post("/api/load-sample", data={"sample_id": "gene_overlap"})
 
 
