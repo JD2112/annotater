@@ -676,8 +676,15 @@ def _publish_files_with_rollback(artifacts) -> None:
     first artifact is published. A failure at any publication step triggers a
     best-effort rollback: previous destinations are restored by renaming the
     backups back and newly published destinations without a backup are
-    removed. On success the backups are deleted. If rollback itself fails the
-    backup paths are preserved and named in the error message.
+    removed. On success the backups are deleted; if deleting a backup fails
+    after both destinations were published, the new destinations stay
+    published (exit 0), the undeleted backup survives beside them with the
+    previous destination bytes, and a best-effort warning names each preserved
+    backup. That warning emission happens after publication is definitively
+    complete and outside the rollback guard: a failure to write the warning is
+    suppressed and never rolls back, unlinks or fails a completed publication.
+    If rollback itself fails the backup paths are preserved and named in the
+    error message.
 
     Honest crash window (ADR 0003, non-transactional): separate filesystem
     steps (backup renames, output rename, provenance rename, backup deletion)
@@ -694,6 +701,7 @@ def _publish_files_with_rollback(artifacts) -> None:
     destinations = [path for _label, path, _temp in artifacts]
     backups: Dict[str, str] = {}
     published: List[str] = []
+    cleanup_problems: List[str] = []
     try:
         for label, path, _temp in artifacts:
             if os.path.lexists(path):
@@ -707,18 +715,11 @@ def _publish_files_with_rollback(artifacts) -> None:
                     f"failed to publish {label} {path!r}: {exc}",
                 ) from None
             published.append(path)
-        cleanup_problems = []
         for _path, backup_path in list(backups.items()):
             try:
                 os.unlink(backup_path)
             except OSError as exc:
                 cleanup_problems.append(f"{backup_path!r}: {exc}")
-        backups.clear()
-        for problem in cleanup_problems:
-            _emit_warning(
-                f"published files but could not remove backup file "
-                f"{problem}; remove it manually"
-            )
     except Exception as exc:
         original_message = (
             exc.message if isinstance(exc, _CommandError) else str(exc)
@@ -736,6 +737,17 @@ def _publish_files_with_rollback(artifacts) -> None:
             f"{original_message}; rollback complete: pre-publication state "
             "restored",
         ) from None
+    # Publication is complete; warning emission is best-effort diagnostics
+    # outside the rollback guard and cannot undo a finished publication.
+    for problem in cleanup_problems:
+        try:
+            _emit_warning(
+                f"published files but could not remove backup file "
+                f"{problem}; remove it manually"
+            )
+        except Exception:
+            pass
+    backups.clear()
 
 
 def _publish_two_files(
