@@ -175,7 +175,7 @@ own interval-relation predicates (Task 6A review decision; the
 `-f` is NOT used for `min_overlap` (bedtools rejects `-f 0.0` — its
 range is `(0.0, 1.0]` — and backend options must not define the
 parameter), and no fraction flag is forwarded anywhere on the overlap
-path. Pinned polars-bio 0.35.1 `overlap` exposes
+path. Pinned polars-bio 0.38.0 `overlap` exposes
 no fraction mechanism, so the Polars-Bio engine enforces the same
 shared predicate explicitly. The parameter is validated once in the
 shared `AnnotationEngine` constructor via `validate_min_overlap`.
@@ -190,7 +190,7 @@ AnnotateR's `use_strand` has one normative, backend-independent meaning (SPEC 8.
 Missing/unknown strand (canonical missing, or an absent strand column on either input) is NOT a wildcard and NOT a strand — no stranded match is possible for such a row, including unknown-vs-unknown. This is identical for both engines by construction: the predicate lives at the contract level as `streamlit_app/core/annotator.py::strand_keep_mask` and is applied as a **shared canonical post-filter** over ordinary backend overlap pairs — after backend matching, before left-mode reconstruction — by BOTH engines (the same architecture as the Task 6A `min_overlap` predicate).
 
 - Bedtools does NOT use native `-s` for the overlap path: bedtools' stranded behavior (its undocumented treatment of `.` and its column-6 dependency) must not define the AnnotateR contract. Task 6E removed the native `-s` forwarding from the closest path as well: both engines now apply the shared strand predicate to the closest candidate set BEFORE nearest selection (SPEC 8.6).
-- Pinned polars-bio 0.35.1 `overlap` exposes no strand option, so the shared predicate is applied post-hoc there as well.
+- Pinned polars-bio 0.38.0 `overlap` exposes no strand option, so the shared predicate is applied post-hoc there as well.
 
 In left mode, a query whose geometrical overlaps all fail the strand predicate appears exactly once, unmatched (SPEC 7.2); a query with at least one qualifying match emits only its qualifying matches. The predicate composes with `min_overlap` by logical AND (no precedence). Canonical strand values other than `+`/`-`/missing are rejected by `validate_canonical_interval_table`, which both engines invoke before any backend execution.
 
@@ -231,7 +231,7 @@ removes every non-qualifying row.
   Bedtools `-f` is a fraction of A (the query) and is a different,
   version-coupled, backend-defined predicate, so it must not define the
   AnnotateR contract; the old `-f 1.0` placeholder mapping is removed.
-- Pinned polars-bio 0.35.1 exposes no query-contains-annotation
+- Pinned polars-bio 0.38.0 exposes no query-contains-annotation
   primitive (verified against the installed package), so the shared
   predicate is applied post-hoc there as well.
 
@@ -281,9 +281,11 @@ non-qualifying row.
   preserved: a backend-defined fraction flag must not define an
   AnnotateR relation. The overlap path now forwards no `-f`/`-F`/`-r`/`-e`
   at all.
-- Pinned polars-bio 0.35.1 exposes no containment primitive in either
-  direction (verified against the installed package: only
-  `overlap`/`nearest`/coverage/count operations exist), so the shared
+- Pinned polars-bio 0.38.0 exposes no containment primitive in either
+  direction (verified against the installed package: its interval
+  operations remain `overlap`/`nearest`/`count_overlaps`/`coverage`/
+  `depth`/`merge`/`cluster`/`complement`/`subtract`; 0.38.0 adds
+  sequence operations and additional readers), so the shared
   predicate is applied post-hoc there as well; the historical
   plain-overlap-plus-no-op behaviour is gone.
 
@@ -335,7 +337,7 @@ the distance are identical by construction.
   first extra column carried through the canonicalization layer.
 - **Native distances are non-normative and never surface.** Bedtools
   2.31.1 `closest -d` reports gap + 1 for separated pairs (76 where the
-  canonical gap is 75; 1 for touching pairs) and polars-bio 0.35.1
+  canonical gap is 75; 1 for touching pairs) and polars-bio 0.38.0
   `nearest.distance` reports the gap itself (75; 0 for overlapping and
   touching) — the Task 5 documented 76-vs-75 discrepancy. The canonical
   gap (75) is returned on both engines; the regression is pinned in

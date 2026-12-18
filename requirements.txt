@@ -21,9 +21,11 @@ click==8.5.0
     # via
     #   streamlit
     #   uvicorn
+cloudpickle==3.1.3
+    # via datafusion
 colorama==0.4.6 ; sys_platform == 'win32'
     # via tqdm
-datafusion==53.0.0
+datafusion==55.0.0
     # via polars-bio
 et-xmlfile==2.0.0
     # via openpyxl
@@ -82,10 +84,8 @@ polars==1.44.2
     # via
     #   annotater
     #   polars-bio
-polars-bio==0.35.1
+polars-bio==0.38.0
     # via annotater
-polars-config-meta==0.3.4
-    # via polars-bio
 polars-runtime-32==1.44.2
     # via polars
 protobuf==7.36.2

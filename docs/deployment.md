@@ -67,11 +67,14 @@ React/FastAPI image is live on Serve.
 
 **The image is built for `linux/amd64` only.**
 
-- The pinned Polars-Bio release (`polars-bio==0.35.1`) publishes
-  manylinux `x86_64` wheels only — there is no `linux/aarch64` wheel, so
-  an arm64-native build cannot resolve the pinned dependencies. This was
-  re-verified against PyPI during Task 8 (see
-  [references.md](references.md)).
+- The pinned Polars-Bio release (`polars-bio==0.38.0`) publishes a
+  `manylinux_2_28_aarch64` wheel, so the earlier dependency-resolution
+  blocker for an arm64-native build no longer applies
+  ([references.md](references.md)). The production `Dockerfile` remains
+  pinned to `linux/amd64`; installed-wheel CLI/core and app-import
+  compatibility on Linux arm64 has been verified locally in a native
+  arm64 container, but a built arm64 container image has not been
+  verified (see [cli/compatibility.md](cli/compatibility.md)).
 - The `Dockerfile` pins the platform at the `FROM` level
   (`ARG PLATFORM=linux/amd64` + `FROM --platform=${PLATFORM}
   python:3.12-slim`), so `docker build` produces an amd64 image regardless
@@ -80,9 +83,9 @@ React/FastAPI image is live on Serve.
   are copied into the runtime image.
 - SciLifeLab Serve's own build guidance likewise uses
   `docker build --platform linux/amd64 ...`.
-- If a future Polars-Bio release ships `linux/aarch64` wheels, the
-  platform pin can be relaxed — but only after the full contract suite is
-  revalidated on the new platform.
+- The Polars-Bio `linux/aarch64` wheel makes revisiting the platform pin
+  possible, but only after the full contract suite and the container
+  build/smoke are revalidated on that platform.
 
 ## Building the container image
 

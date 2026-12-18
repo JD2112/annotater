@@ -1872,3 +1872,16 @@ was reverted).
 This procedure was rehearsed in an isolated clone: a merge of the cutover into
 the pre-cutover baseline, reverted with `git revert -m 1`, produced a tree
 identical to the baseline, and the restored workflow and contract tests passed.
+
+## Polars-Bio 0.38.0 upgrade addendum (2026-12-18)
+
+The pinned `polars-bio` release advanced from 0.35.1 to 0.38.0 in a
+targeted maintainer-authorized dependency upgrade (separate from the
+closed M3.3). Resolver changes: `datafusion` 53.0.0 → 55.0.0,
+`cloudpickle` 3.1.3 added (dependency of `datafusion`),
+`polars-config-meta` 0.3.4 removed (no longer a `polars-bio` dependency);
+all other pinned versions unchanged. The upgrade provides the official
+`cp311-abi3-manylinux_2_28_aarch64` wheel. Historical entries above were
+recorded with 0.35.1 and are retained unchanged as the audit record of
+the time; validation of the 0.38.0 pin is recorded in `CONTEXT.md` and
+`docs/cli/compatibility.md`.

@@ -1,6 +1,7 @@
 # External References and Manuals
 
-**Last checked:** 2026-09-25 (general); SciLifeLab Serve pages re-checked
+**Last checked:** 2026-09-25 (general); Polars-Bio section re-checked
+2026-12-18 for the 0.38.0 upgrade; SciLifeLab Serve pages re-checked
 2026-10-22.
 
 This file is the reference index for version-sensitive implementation decisions. Prefer primary project documentation and specifications. Agents changing interval semantics MUST consult the relevant reference rather than relying on memory or inferred backend behavior.
@@ -39,8 +40,8 @@ Empirical observation (Task 8): pybedtools' Cython iterator packs record positio
 - **Genomic operations guide:** https://biodatageeks.org/polars-bio/features/operations/
 - **DataFrame support:** https://biodatageeks.org/polars-bio/features/dataframes/
 - **GitHub:** https://github.com/biodatageeks/polars-bio
-- **PyPI (pinned release):** https://pypi.org/project/polars-bio/0.35.1/
-- **PyPI JSON (wheel metadata, machine-readable):** https://pypi.org/pypi/polars-bio/0.35.1/json
+- **PyPI (pinned release):** https://pypi.org/project/polars-bio/0.38.0/
+- **PyPI JSON (wheel metadata, machine-readable):** https://pypi.org/pypi/polars-bio/0.38.0/json
 
 Important current-API observations:
 
@@ -48,10 +49,10 @@ Important current-API observations:
 - Current documented default suffixes are `("_1", "_2")`, not `_right`.
 - `overlap_output="join"` returns joined overlapping pairs.
 - `overlap_output="left"` returns df1 rows that overlap at least one df2 row; it is not, by itself, equivalent to bedtools `-loj` because non-overlapping df1 rows are absent.
-- The pinned 0.35.1 package exposes no containment primitive in either direction (its interval operations are `overlap`, `nearest`, `count_overlaps`, `coverage`, `depth`, `merge`, `cluster`, `complement`, `subtract`); AnnotateR therefore derives `contains` and `within` from ordinary `overlap` candidates plus a shared canonical predicate (SPEC 8.4 / 8.5).
+- The pinned 0.38.0 package still exposes no containment primitive in either direction (its interval operations remain `overlap`, `nearest`, `count_overlaps`, `coverage`, `depth`, `merge`, `cluster`, `complement`, `subtract`; 0.38.0 adds sequence operations); AnnotateR therefore derives `contains` and `within` from ordinary `overlap` candidates plus a shared canonical predicate (SPEC 8.4 / 8.5).
 - **`nearest` distance is the raw gap (0 for overlapping AND touching pairs), and `k` selects ONE row per query:** unlike bedtools `closest -d` (gap + 1 for separated pairs, 1 for touching), polars-bio `nearest.distance` reports 75 for `[15,25)` vs `[100,200)` and 0 for a touching pair, and its one-row-per-query selection is a backend-defined tie break. All of this is NON-NORMATIVE for AnnotateR: since Task 6E, `mode="closest"` never calls `nearest` and uses the shared canonical selection and distance (SPEC 8.6).
 - coordinate metadata can be used by Polars-Bio I/O paths, but AnnotateR must still own and test its canonical application coordinate semantics.
-- **Wheel availability (re-verified 2026-09-25 from the PyPI JSON above):** the pinned 0.35.1 release publishes a `manylinux_2_17_x86_64` wheel and macOS/Windows wheels, but **no `linux/aarch64` wheel**. This is why the production Docker image is pinned to `linux/amd64` (see `docs/deployment.md`); an arm64-native build cannot resolve the pinned dependency set.
+- **Wheel availability (re-verified 2026-12-18 from the PyPI JSON above):** the pinned 0.38.0 release publishes `cp311-abi3` binary wheels for `manylinux_2_28_aarch64` (Linux arm64), `manylinux2014_x86_64`/`manylinux_2_17_x86_64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64` and `win_amd64`, plus the sdist. The `manylinux_2_28_aarch64` wheel removes the earlier source-build blocker for Linux arm64; the production Docker image remains pinned to `linux/amd64` (see `docs/deployment.md`), and installed-wheel Linux arm64 verification is recorded in `docs/cli/compatibility.md`.
 
 
 ## File-format semantics
