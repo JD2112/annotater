@@ -83,9 +83,11 @@ Serve deployment do not exist yet.
   (`--provenance`). See the [CLI overview](docs/cli/overview.md),
   [command reference](docs/cli/command-reference.md),
   [provenance record](docs/cli/provenance.md) and
-  [verified compatibility matrix](docs/cli/compatibility.md). PyPI
-  publication is pending a release-identity decision; install the local
-  wheel built from the repository until a release exists.
+  [verified compatibility matrix](docs/cli/compatibility.md). No
+  AnnotateR package is published on PyPI: the name `annotater` there is
+  currently an unrelated project, so `pip install annotater` would not
+  install AnnotateR. Install the local wheel until a release-identity
+  decision sets the distribution name.
 
 ## Relation modes and modifiers
 
@@ -112,8 +114,8 @@ The normative definition of each mode is in
 AnnotateR can be used in four ways: the hosted SciLifeLab Serve
 deployment (currently a project-restricted pre-release beta), a local
 Docker container on your own machine, the `annotater` command-line
-interface (local wheel until a PyPI release exists), or from source for
-development.
+interface (local wheel; PyPI release pending a release-identity decision),
+or from source for development.
 
 ### Latest formally published pre-release image (Streamlit generation)
 
@@ -178,10 +180,13 @@ the source commit above and has not been deployed to SciLifeLab Serve.
 
 The base distribution contains the `annotater` CLI and the scientific
 runtime only; the web stack is the optional `annotater[app]` extra.
-**No PyPI distribution is published yet** — do not use `pip install
-annotater` as an installation route. Until a release-identity decision is
-made and a release is published, build and install the local wheel in an
-isolated environment:
+**No AnnotateR package is published on PyPI.** A PyPI release and its
+distribution name/version are an open maintainer release-identity
+decision. The name `annotater` is currently occupied on PyPI by an
+unrelated project, so `pip install annotater`, `pipx install annotater`
+and `uv tool install annotater` would **not** install AnnotateR — do not
+use them. Until AnnotateR itself has a published release, build and
+install the local wheel in an isolated environment:
 
 ```bash
 uv build
@@ -189,6 +194,10 @@ python -m venv .venv-cli
 .venv-cli/bin/python -m pip install dist/annotater-*.whl
 .venv-cli/bin/annotater --version
 ```
+
+Once a release exists under its final distribution name, install it in an
+isolated environment (`pipx` / `uv tool` recommended because dependencies
+are exact-pinned) using that release's documented distribution name.
 
 The `bedtools` engine requires a `bedtools` binary on `PATH`; the
 `polars-bio` engine needs no external binary. Python 3.12 is the only

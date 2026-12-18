@@ -72,9 +72,11 @@ the [repository](https://github.com/pyrevo/annotater). The command-line
 interface is documented in the [CLI overview](cli/overview.md),
 [command reference](cli/command-reference.md),
 [provenance record](cli/provenance.md) and
-[verified compatibility matrix](cli/compatibility.md); the PyPI
-distribution is not published yet, so install the local wheel until a
-release exists.
+[verified compatibility matrix](cli/compatibility.md). No AnnotateR
+package is published on PyPI, and the name `annotater` there is currently
+occupied by an unrelated project, so `pip install annotater` would not
+install AnnotateR; install the local wheel until a release-identity
+decision establishes the distribution name.
 
 ## Citing AnnotateR
 

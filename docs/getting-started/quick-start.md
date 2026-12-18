@@ -9,9 +9,11 @@ in the repository instead.
 > **Prefer the command line?** The `annotater` CLI runs the same
 > scientific core without a browser. See the
 > [CLI overview and quick start](../cli/overview.md) and the
-> [CLI command reference](../cli/command-reference.md). Until a PyPI
-> release is published, install the local wheel; `pip install annotater`
-> is not yet an available installation route.
+> [CLI command reference](../cli/command-reference.md). No AnnotateR
+> package is published on PyPI, and the name `annotater` there is
+> currently occupied by an unrelated project, so `pip install annotater`
+> would not install AnnotateR; install the local wheel until a release
+> exists under its final distribution name.
 
 ## Step 1 — Upload two example files
 
