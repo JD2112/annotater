@@ -29,7 +29,7 @@ from fastapi.testclient import TestClient
 from streamlit_app import api_server
 from streamlit_app.api_server import SAMPLE_DATASETS, app
 from streamlit_app.api_sessions import SESSION_COOKIE_NAME, SessionStore
-from streamlit_app.core import FormatDetector, GFFParser, parse_and_normalize
+from streamlit_app.core import FormatDetector, GFFParser, normalization, parse_and_normalize
 from streamlit_app.core.engine_registry import engine_available
 from streamlit_app.core.normalization import coordinate_system_for, normalize_intervals
 from streamlit_app.utils import get_example_data_path
@@ -107,6 +107,56 @@ def test_declared_systems_match_the_normalization_precedence(client):
         body = _load(client, sample_id)
         assert body["query"]["coordinate_system"] == sample["query_coord_system"]
         assert body["annot"]["coordinate_system"] == sample["annot_coord_system"]
+
+
+# ---------------------------------------------------------------------------
+# Issue #68: reported provenance is the parser's actual applied decision
+# ---------------------------------------------------------------------------
+
+
+def test_reported_annotation_system_is_the_parsers_applied_decision(
+    client, monkeypatch
+):
+    """The sample response reports the system the parser applied, not a recomputation.
+
+    Mutation test (issue #68): make the parser's own coordinate-system
+    resolution apply 0-based to the ``.gff3`` annotation. The parser then
+    leaves the first gene interval unshifted. The API must report ``0-based``
+    -- the value the parser actually applied -- alongside the unshifted data.
+    A separately derived catalog/API value reports ``1-based`` while the
+    stored data is unshifted: the drift this test discriminates. No expected
+    value here is recomputed with ``coordinate_system_for``.
+    """
+    real = normalization.coordinate_system_for
+
+    def mutated(format_name, declared_system=None, extension=None):
+        if (extension or "").lower() == ".gff3":
+            return "0-based"
+        return real(format_name, declared_system, extension=extension)
+
+    monkeypatch.setattr(normalization, "coordinate_system_for", mutated)
+
+    body = _load(client, "gene_overlap")
+    assert body["annot"]["coordinate_system"] == "0-based"
+    a_df = _session(client).data["annot"]["df"]
+    first = a_df.iloc[0]
+    assert (first["chr"], first["start"], first["end"]) == ("chr1", 50000, 150000)
+
+
+def test_load_sample_fails_loudly_when_parser_reports_no_source_system(
+    client, monkeypatch
+):
+    """Strict provenance reading: absence of the attrs key raises, never falls back."""
+    real = api_server.parse_and_normalize
+
+    def drop_source_system(filepath, **kwargs):
+        df = real(filepath, **kwargs)
+        df.attrs.pop("source_coordinate_system", None)
+        return df
+
+    monkeypatch.setattr(api_server, "parse_and_normalize", drop_source_system)
+    with pytest.raises(KeyError):
+        client.post("/api/load-sample", data={"sample_id": "gene_overlap"})
 
 
 # ---------------------------------------------------------------------------
