@@ -243,8 +243,8 @@ and `macos-26-intel` (job `155493804553`).
   `date-released: "2026-12-19"` (the effective UTC publication date chosen
   by the maintainers) and no DOI (`doi:`/`identifiers:` keys are absent): the
   deposit metadata must not claim its own not-yet-minted DOI. The
-  release-specific Zenodo DOI is recorded in the repository release
-  documentation and GitHub Release after publication.
+  release-specific Zenodo DOI will be recorded in the repository release
+  documentation on `main` after publication.
 - **Release workflow:** `release-ghcr` must be dispatched from `main` at the
   frozen commit with `image_tag: 0.1.0`; it builds and smokes each
   architecture natively, pushes each by digest, re-checks tag absence, and

@@ -20,8 +20,9 @@ floating `latest` tag is published. Excluded / not authorized: PyPI
 publication and the PyPI distribution name, SciLifeLab Serve deployment,
 Windows verification. Frozen-commit rule: every statement in the frozen
 release tree must remain true in the tagged archive, so publication
-identifiers are recorded only after verification in a reviewed follow-up
-change. Plan and record: `docs/release-plan-0.1.0.md`; decisions:
+identifiers will be recorded only after verification in a reviewed
+follow-up change on `main`. Plan and record: `docs/release-plan-0.1.0.md`;
+decisions:
 `CONTEXT.md` (`## Decision: v0.1.0 stable release (2026-12-18)`).
 
 ## Completed task — M3.3: AnnotateR CLI and PyPI distribution (design frozen 2026-12-18)

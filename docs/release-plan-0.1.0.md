@@ -15,8 +15,8 @@
   authorized for v0.1.0.** The verified release identifiers (frozen commit
   SHA, tags, manifest and per-architecture digests, workflow run id,
   tag/release URLs, asset SHA-256 checksums, publication date, Zenodo
-  version DOI, smoke evidence) are recorded in this plan and the GitHub
-  Release once verified; see
+  version DOI, smoke evidence) will be recorded in this plan in a
+  post-publication update on `main` once verified; see
   [Post-publication citation and release-metadata updates](#post-publication-citation-and-release-metadata-updates).
 - **RC1 was published:** the immutable image `0.1.0-rc1` exists in GHCR
   (see [Release-candidate publications](#release-candidate-publications)
@@ -76,8 +76,8 @@
   Version metadata is aligned to `0.1.0`; the final `v0.1.0` release is
   published from the frozen release commit with its own git tag,
   non-prerelease GitHub Release, multi-arch `0.1.0` image and Zenodo
-  archival in the same concept, and its verified identifiers are recorded
-  here and in the GitHub Release once verified.
+  archival in the same concept, and its verified identifiers will be
+  recorded here in a post-publication update on `main` once verified.
 
 **License: RESOLVED (2026-09-28).** The maintainers selected
 BSD-3-Clause as the canonical license for the current AnnotateR
@@ -107,8 +107,8 @@ The preparation change is merged to `main` before publication; its tree is
 the frozen release commit and becomes the `v0.1.0` tag, the GitHub Release
 source, the Zenodo snapshot and the Docker image source. Every statement
 in that tree must remain true in the tagged archive forever, so release
-identifiers are recorded only after they are verified from the actual
-publication (see
+identifiers will be recorded only after they are verified from the actual
+publication, in a post-publication update on `main` (see
 [Post-publication citation and release-metadata updates](#post-publication-citation-and-release-metadata-updates)).
 
 1. **GHCR multi-arch image:** dispatch `release-ghcr` from `main` at the
@@ -228,8 +228,8 @@ via `release-ghcr` as one multi-arch manifest (see
 
 `CITATION.cff` in the frozen release tree carries `version: "v0.1.0"` and
 `date-released: "2026-12-19"` and no DOI. `version` and `date-released`
-identify the v0.1.0 stable release; release-specific identifiers are
-recorded here and in the GitHub Release, not in the CFF.
+identify the v0.1.0 stable release; release-specific identifiers will be
+recorded here in a post-publication update on `main`, not in the CFF.
 
 The built-in citation (`frontend/src/citation.js` and its test) and the
 README and docs version-specific citations continue to identify the latest

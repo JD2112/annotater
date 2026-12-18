@@ -51,7 +51,7 @@ AnnotateR's container has two generations, and this document covers both:
 | Entry point | Streamlit server, port **8501** | `start-script.sh` → Uvicorn, port **8000** |
 | Health path | `GET /_stcore/health` | `GET /health` |
 | State | Streamlit session state | in-memory API session store (single worker; see [Single-worker requirement](#single-worker-requirement)) |
-| Published tags | `0.1.0-rc3` (and `0.1.0-rc2`, running on the public beta) | `ghcr.io/pyrevo/annotater:0.1.0`, `ghcr.io/pyrevo/annotater:sha-<shortsha>` (v0.1.0 stable release, one multi-arch manifest with `linux/amd64` and `linux/arm64`; digests recorded in the release plan once verified), plus the image-only candidate `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (source `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`) |
+| Published tags | `0.1.0-rc3` (and `0.1.0-rc2`, running on the public beta) | `ghcr.io/pyrevo/annotater:0.1.0`, `ghcr.io/pyrevo/annotater:sha-<shortsha>` (v0.1.0 stable release, one multi-arch manifest with `linux/amd64` and `linux/arm64`; digests will be recorded in the release plan on `main` after publication, once verified), plus the image-only candidate `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (source `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`) |
 
 The **Streamlit** generation is what the published `0.1.0-rc1`–`0.1.0-rc3`
 GHCR images and the current public beta deployment run, and the sections
@@ -197,9 +197,10 @@ The published `0.1.0-rc1`–`0.1.0-rc3` tags are **Streamlit** images. The
 stable `v0.1.0` release is published from the frozen release commit as one
 multi-arch (`linux/amd64` + `linux/arm64`) manifest under the immutable
 tags `0.1.0` and `sha-<shortsha>`; its manifest digest, per-architecture
-digests and workflow run are recorded in
+digests and workflow run will be recorded in
 [release-plan-0.1.0.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.0.md)
-once verified. The earlier `0.1.0-rc4` React/FastAPI candidate image built
+on `main` after publication, once verified. The earlier `0.1.0-rc4`
+React/FastAPI candidate image built
 from commit `dac7f77` remains on GHCR as `0.1.0-rc4` (also `sha-dac7f77`;
 source commit `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)

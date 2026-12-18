@@ -63,20 +63,27 @@ unreleased `0.1.0-rc4` draft.
   tagged, released or archived.
 - **Python 3.12 only** is verified and supported.
 - Experimental and legacy notes in the documentation remain accurate: the
-  legacy Streamlit generation is preserved only for the published
-  `0.1.0-rc1`–`0.1.0-rc3` images, and the scientific provenance record is
-  a record of the actual run, not a guarantee of absolute reproducibility.
+  legacy Streamlit generation remains runnable from source and is what the
+  published `0.1.0-rc1`–`0.1.0-rc3` images use, and the scientific
+  provenance record is a record of the actual run, not a guarantee of
+  absolute reproducibility.
 
-Detailed entries: sections below.
+The sections below preserve the detailed pre-release entries (the RC4
+draft and earlier releases); this v0.1.0 summary is the cumulative release
+record, including changes made after the `0.1.0-rc4` image source commit
+(`dac7f77`).
 
 ## [0.1.0-rc4] - Unreleased (not published)
 
 > **Superseded by `0.1.0` (maintainer decision 2026-12-18).** `0.1.0-rc4`
 > will not be tagged, released or archived; it remains an image-only
-> release candidate whose published image identity is preserved. Entries
-> added after the RC4 image's source commit `dac7f77` (CLI, provenance,
-> dependency upgrades, multi-arch container) are in `0.1.0`, not in the
-> `0.1.0-rc4` image.
+> release candidate whose published image identity is preserved. This
+> section is retained word-for-word as the historical draft; some of its
+> entries post-date the RC4 image's source commit `dac7f77` (for example
+> the documentation-site tooling change). The `0.1.0` summary above is the
+> release record for all changes after that image, including the CLI,
+> scientific provenance, dependency upgrades and multi-arch container
+> support.
 
 > **Draft release notes — `0.1.0-rc4` is not formally published.** The RC4
 > container image **is published on GHCR** as

@@ -33,6 +33,6 @@ keywords:
 license: BSD-3-Clause
 
 # `version` and `date-released` identify the v0.1.0 stable release. The
-# release-specific Zenodo DOI is recorded in the repository release
-# documentation (docs/release-plan-0.1.0.md and the GitHub Release), not in
-# this file.
+# release-specific Zenodo DOI will be recorded after publication in the
+# repository release documentation (docs/release-plan-0.1.0.md on `main`),
+# not in this file.

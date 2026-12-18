@@ -68,8 +68,9 @@ pre-release. The v0.1.0 stable release is published from the frozen release
 commit as a multi-architecture (`linux/amd64` and `linux/arm64`) container
 image with tags `0.1.0` and `sha-<shortsha>`, a `v0.1.0` git tag, a
 non-prerelease GitHub Release and a Zenodo archival version in the existing
-concept; its verified identifiers are recorded in the release plan and the
-GitHub Release. No v0.1.0 image has been deployed to SciLifeLab Serve, and
+concept; its verified identifiers will be recorded in the release plan on
+`main` after publication, in a follow-up update once verified. No v0.1.0
+image has been deployed to SciLifeLab Serve, and
 Windows is not supported natively (nor verified under Docker).
 Technical and developer material (architecture, engine contract,
 benchmark, deployment) lives in the
@@ -99,9 +100,10 @@ version-specific citation recorded in this repository identifies the
 pre-release `v0.1.0-rc3` with version DOI `10.5281/zenodo.23415802`
 (<https://doi.org/10.5281/zenodo.23415802>). The in-app **Cite
 AnnotateR** button copies the Concept DOI form. The `v0.1.0` release is
-archived on Zenodo inside the same concept; its verified version DOI is
-recorded in the repository release plan in a reviewed post-publication
-update, which also updates the built-in citation. The Concept DOI is
+archived on Zenodo inside the same concept; its verified version DOI will
+be recorded in the repository release plan on `main` after publication in a
+reviewed post-publication update, which also updates the built-in citation.
+The Concept DOI is
 unaffected. Machine-readable metadata is maintained in
 [`CITATION.cff`](https://github.com/pyrevo/annotater/blob/main/CITATION.cff),
 which identifies the `v0.1.0` stable release and keeps release DOIs out of

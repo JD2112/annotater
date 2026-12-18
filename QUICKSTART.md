@@ -30,8 +30,9 @@ This builds the current React/FastAPI application from this checkout. The
 stable `v0.1.0` release is published from the frozen release commit as one
 multi-architecture (`linux/amd64` and `linux/arm64`) container image with
 tags `0.1.0` and `sha-<shortsha>` (no floating `latest` tag); its verified
-digest and release identifiers are recorded in the release plan and the
-GitHub Release. The earlier `0.1.0-rc4` candidate image remains on GHCR as
+digest and release identifiers will be recorded in the release plan on
+`main` after publication, in a follow-up update once verified. The earlier
+`0.1.0-rc4` candidate image remains on GHCR as
 `ghcr.io/pyrevo/annotater:0.1.0-rc4` and
 `ghcr.io/pyrevo/annotater:sha-dac7f77` (source commit
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, manifest digest

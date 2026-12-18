@@ -47,8 +47,9 @@ as an image-only release candidate that is never tagged or released. The
 v0.1.0 release is published from the frozen release commit via
 `release-ghcr` (multi-arch tags `0.1.0` and `sha-<shortsha>`, git tag
 `v0.1.0`, non-prerelease GitHub Release, Zenodo archival in the existing
-concept); its verified identifiers are recorded in the release plan and
-the GitHub Release. There is no floating `latest` tag, no PyPI package
+concept); its verified identifiers will be recorded in the release plan on
+`main` after publication, in a follow-up update once verified. There is no
+floating `latest` tag, no PyPI package
 (PyPI publication is not authorized), and no SciLifeLab Serve deployment of
 v0.1.0.
 
@@ -148,8 +149,9 @@ generation, not the React/FastAPI application described on this branch.
 `main` may contain changes made after it, and there is no `latest` tag.
 The stable `v0.1.0` release is published from the frozen release commit as
 a multi-arch `0.1.0` image (tags `0.1.0` and `sha-<shortsha>`); its
-verified identifiers are recorded in the release plan and the GitHub
-Release. The earlier `0.1.0-rc1` and `0.1.0-rc2` remain published as
+verified identifiers will be recorded in the release plan on `main` after
+publication, in a follow-up update once verified. The earlier `0.1.0-rc1`
+and `0.1.0-rc2` remain published as
 historical release candidates. Always use an explicit tag.
 
 Then open <http://localhost:8501>. For local Docker execution, uploaded
@@ -174,9 +176,10 @@ release is published from the frozen release commit as a multi-architecture
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)
 as an image-only release candidate that is never tagged or released; the
-verified v0.1.0 image digests, tag/Release URLs and Zenodo version DOI are
-recorded in the release plan and the GitHub Release. Build and run it
-locally with Docker Compose:
+verified v0.1.0 image digests, tag/Release URLs and Zenodo version DOI will
+be recorded in the release plan on `main` after publication, in a
+follow-up update once verified. Build and run it locally with Docker
+Compose:
 
 ```bash
 docker compose up --build
@@ -343,13 +346,14 @@ pre-release `v0.1.0-rc3` with version DOI `10.5281/zenodo.23415802`:
 
 The in-app **Cite AnnotateR** button copies the Concept DOI form. The
 `v0.1.0` release is archived on Zenodo inside the same concept; its
-verified version DOI is recorded together with the other release
-identifiers in the repository release plan in a reviewed post-publication
-update, which also updates the built-in citation (`frontend/src/citation.js`)
-and this version-specific citation. The Concept DOI is unaffected.
-Machine-readable metadata is maintained in [CITATION.cff](CITATION.cff):
-it identifies the `v0.1.0` stable release via `version` and
-`date-released`, and release DOIs are recorded in the repository release
+verified version DOI will be recorded together with the other release
+identifiers in the repository release plan on `main` in a reviewed
+post-publication update, which also updates the built-in citation
+(`frontend/src/citation.js`) and this version-specific citation. The
+Concept DOI is unaffected. Machine-readable metadata is maintained in
+[CITATION.cff](CITATION.cff): it identifies the `v0.1.0` stable release
+via `version` and `date-released`, and release DOIs will be recorded in a
+post-publication follow-up update on `main` in the repository release
 documentation rather than in the CFF.
 
 ## License
