@@ -53,6 +53,11 @@ nav:
       - What is AnnotateR?: getting-started/what-is-annotater.md
       - Quick start: getting-started/quick-start.md
       - The AnnotateR workflow: getting-started/workflow.md
+  - Command-line interface:
+      - CLI overview and installation: cli/overview.md
+      - CLI command reference: cli/command-reference.md
+      - Provenance record: cli/provenance.md
+      - Verified compatibility matrix: cli/compatibility.md
   - Preparing Your Data:
       - Query coordinates vs annotation features: preparing-your-data/query-vs-annotation.md
       - "Supported file formats (BED, GFF3, GTF, VCF, CSV/TSV)": preparing-your-data/supported-formats.md

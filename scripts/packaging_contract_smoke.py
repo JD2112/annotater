@@ -10,23 +10,30 @@ virtualenv's site-packages:
     <venv>/bin/python packaging_contract_smoke.py cli
     <venv>/bin/python packaging_contract_smoke.py app
 
+Every mode prints the observed runtime identity (system, machine, Python
+version and the ``WHEEL`` tags of the installed binary dependencies) so a
+CI log records the architecture that actually executed instead of
+inferring it from a runner label.
+
 ``core`` runs in a virtualenv where the wheel was installed WITHOUT the
 ``app`` extra. It asserts the web application stack is not importable,
 imports the scientific core from the virtualenv, loads the bundled
 chromosome registry, and runs one small real annotation through
 ``streamlit_app.core.execution`` (engine: ``polars-bio``, a PyPI
-dependency available on both CI runners; bedtools is covered by the test
-matrix and the container smoke).
+dependency available on both CI runners).
 
 ``cli`` runs in the same clean virtualenv (no ``app`` extra, outside the
 checkout, empty ``PYTHONPATH``) and executes the real installed
-``annotater`` console script: ``--version``, ``annotate --help``, a small
-real annotation with ``polars-bio``, the stdout textual path, a real
-annotation with ``--provenance run.json`` (verifying both files, the
-shipped ``annotater-run-record/1`` schema resource, schema conformance
-without extra dependencies, independent input/output SHA-256 digests and
-engine/version metadata), and a usage-error exit code. It also confirms
-importing and running the CLI module never pulls in the web stack.
+``annotater`` console script: ``--version``, ``annotate --help``, small
+real annotations with BOTH engines (``polars-bio`` and ``bedtools``), the
+stdout textual path, real annotations with ``--provenance run.json``
+(verifying both files, the shipped ``annotater-run-record/1`` schema
+resource, schema conformance without extra dependencies, independent
+input/output SHA-256 digests, engine metadata and — for Bedtools — the
+actual ``bedtools --version`` output, with ``engine.executed == "bedtools"``
+proving no silent fallback to Polars-Bio), and a usage-error exit code. It
+also confirms importing and running the CLI module never pulls in the web
+stack.
 
 ``app`` runs after ``annotater[app]`` is installed and asserts the FastAPI
 application module imports cleanly from the virtualenv.
@@ -45,6 +52,7 @@ import json
 import os
 import platform
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -57,6 +65,8 @@ FORBIDDEN_IN_CLI = FORBIDDEN_IN_CORE + (
     "streamlit_app.api_registry",
 )
 SMOKE_ENGINE = "polars-bio"
+SMOKE_BEDTOOLS_ENGINE = "bedtools"
+RUNTIME_WHEEL_DISTRIBUTIONS = ("polars-bio", "pybedtools", "pysam")
 SMOKE_QUERY = b"chr1\t100\t200\tq1\n"
 SMOKE_ANNOT = (
     b"##gff-version 3\n"
@@ -96,6 +106,52 @@ def _import_from_venv(module_name: str):
             f"{resolved} is not under {prefix}"
         )
     return module, resolved
+
+
+def _wheel_tags(distribution: str) -> list[str]:
+    """WHEEL tags recorded for an installed dependency (the wheel pip used)."""
+    try:
+        wheel = importlib.metadata.distribution(distribution).read_text("WHEEL")
+    except (importlib.metadata.PackageNotFoundError, OSError):
+        return []
+    if not wheel:
+        return []
+    return [
+        line.split(":", 1)[1].strip()
+        for line in wheel.splitlines()
+        if line.startswith("Tag:")
+    ]
+
+
+def _runtime_identity() -> dict:
+    """Observed runtime architecture, recorded from the actual execution."""
+    return {
+        "system": platform.system(),
+        "release": platform.release(),
+        "machine": platform.machine(),
+        "python_version": platform.python_version(),
+        "python_implementation": platform.python_implementation(),
+        "wheel_tags": {
+            name: _wheel_tags(name) for name in RUNTIME_WHEEL_DISTRIBUTIONS
+        },
+    }
+
+
+def _record_runtime_identity() -> dict:
+    identity = _runtime_identity()
+    if not identity["machine"]:
+        _fail("platform.machine() returned an empty architecture")
+    for name in ("polars-bio", "pybedtools"):
+        if not identity["wheel_tags"].get(name):
+            _fail(
+                f"no installed WHEEL tag recorded for {name}; cannot record "
+                "the architecture of the wheel pip downloaded"
+            )
+    print(
+        "packaging-contract smoke: runtime "
+        + json.dumps(identity, sort_keys=True)
+    )
+    return identity
 
 
 def _schema_type_matches(value, expected: str) -> bool:
@@ -195,6 +251,7 @@ def _validate_against_schema(instance, schema, root=None, path: str = "$") -> No
 
 
 def run_core_smoke() -> None:
+    _record_runtime_identity()
     for name in FORBIDDEN_IN_CORE:
         _assert_not_importable(name)
 
@@ -331,6 +388,7 @@ def _run_console_script(
 
 
 def run_cli_smoke() -> None:
+    _record_runtime_identity()
     script = Path(sys.executable).with_name("annotater")
     if not script.is_file():
         _fail(f"installed console script not found beside interpreter: {script}")
@@ -575,6 +633,140 @@ def run_cli_smoke() -> None:
         if record["output"]["bytes"] != len(published_output_bytes):
             _fail("provenance output byte count does not match the published bytes")
 
+        # Bedtools engine from the installed wheel: real annotation with
+        # --provenance, actual bedtools --version output, canonical output
+        # content, digests, and engine.executed == "bedtools" (no fallback).
+        bedtools_binary = shutil.which("bedtools")
+        if bedtools_binary is None:
+            _fail(
+                "bedtools binary not found on PATH; the installed-wheel "
+                "Bedtools smoke requires it"
+            )
+        bedtools_probe = subprocess.run(
+            [bedtools_binary, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        actual_bedtools_version = bedtools_probe.stdout.strip()
+        if bedtools_probe.returncode != 0 or not actual_bedtools_version:
+            _fail(
+                f"`bedtools --version` failed ({bedtools_probe.returncode}): "
+                f"{bedtools_probe.stdout}{bedtools_probe.stderr}"
+            )
+
+        bedtools_output = workdir / "with_provenance_bedtools.tsv"
+        bedtools_provenance = workdir / "run_bedtools.json"
+        bedtools_run = _run_console_script(
+            script,
+            [
+                "annotate",
+                "--query",
+                str(query),
+                "--annotation",
+                str(annotation),
+                "--engine",
+                SMOKE_BEDTOOLS_ENGINE,
+                "--output",
+                str(bedtools_output),
+                "--provenance",
+                str(bedtools_provenance),
+            ],
+            cwd=workdir,
+            env=environment,
+            timeout=300,
+        )
+        if bedtools_run.returncode != 0:
+            _fail(
+                f"`annotater annotate --engine bedtools --provenance` exited "
+                f"{bedtools_run.returncode}: "
+                f"{bedtools_run.stdout}{bedtools_run.stderr}"
+            )
+        if bedtools_run.stdout != "" or bedtools_run.stderr != "":
+            _fail(
+                "`annotater annotate --engine bedtools --provenance` must keep "
+                "stdout and stderr clean, got "
+                f"stdout={bedtools_run.stdout!r} stderr={bedtools_run.stderr!r}"
+            )
+        if not bedtools_output.is_file() or not bedtools_provenance.is_file():
+            _fail("Bedtools run with --provenance did not publish both files")
+        bedtools_output_bytes = bedtools_output.read_bytes()
+        if bedtools_output_bytes != output.read_bytes():
+            _fail(
+                "Bedtools canonical TSV output differs from the Polars-Bio "
+                "canonical output"
+            )
+        bedtools_lines = bedtools_output_bytes.decode("utf-8").splitlines()
+        if len(bedtools_lines) != 2:
+            _fail(
+                f"unexpected Bedtools CLI result line count: {len(bedtools_lines)}"
+            )
+        bedtools_header = bedtools_lines[0].split("\t")
+        bedtools_row = dict(zip(bedtools_header, bedtools_lines[1].split("\t")))
+        for key, value in expected_cells.items():
+            if bedtools_row.get(key) != value:
+                _fail(
+                    f"unexpected Bedtools CLI result cell {key}: "
+                    f"{bedtools_row.get(key)!r} != {value!r}"
+                )
+
+        bedtools_record = json.loads(bedtools_provenance.read_text("utf-8"))
+        try:
+            _validate_against_schema(bedtools_record, schema)
+        except ValueError as exc:
+            _fail(
+                "Bedtools provenance record violates the shipped schema: "
+                f"{exc}"
+            )
+        if bedtools_record.get("schema") != PROVENANCE_SCHEMA_ID:
+            _fail(
+                f"unexpected Bedtools record schema: "
+                f"{bedtools_record.get('schema')!r}"
+            )
+        if bedtools_record["engine"] != {
+            "requested": SMOKE_BEDTOOLS_ENGINE,
+            "executed": SMOKE_BEDTOOLS_ENGINE,
+            "label": "Bedtools",
+        }:
+            _fail(
+                "Bedtools provenance engine metadata mismatch (a silent "
+                f"fallback or wrong engine): {bedtools_record['engine']!r}"
+            )
+        if bedtools_record["runtime"]["bedtools"] != {
+            "version_output": actual_bedtools_version,
+            "unavailable_reason": None,
+        }:
+            _fail(
+                "Bedtools provenance version metadata mismatch: "
+                f"{bedtools_record['runtime']['bedtools']!r} "
+                f"(actual `bedtools --version` {actual_bedtools_version!r})"
+            )
+        if bedtools_record["runtime"]["engine_packages"].get(
+            "pybedtools"
+        ) != importlib.metadata.version("pybedtools"):
+            _fail(
+                "Bedtools provenance pybedtools package version mismatch: "
+                f"{bedtools_record['runtime']['engine_packages'].get('pybedtools')!r}"
+            )
+        if bedtools_record["inputs"]["query"]["sha256"] != query_digest:
+            _fail("Bedtools provenance query digest does not match input bytes")
+        if bedtools_record["inputs"]["annotation"]["sha256"] != annot_digest:
+            _fail(
+                "Bedtools provenance annotation digest does not match input bytes"
+            )
+        bedtools_output_digest = hashlib.sha256(bedtools_output_bytes).hexdigest()
+        if bedtools_record["output"]["sha256"] != bedtools_output_digest:
+            _fail(
+                "Bedtools provenance output digest does not match the "
+                "published bytes"
+            )
+        if bedtools_record["output"]["bytes"] != len(bedtools_output_bytes):
+            _fail(
+                "Bedtools provenance output byte count does not match the "
+                "published bytes"
+            )
+
         missing_engine_output = workdir / "missing_engine.tsv"
         usage_error = _run_console_script(
             script,
@@ -621,11 +813,13 @@ def run_cli_smoke() -> None:
         _assert_not_importable(name)
     print(
         "packaging-contract smoke: cli OK "
-        f"(engine={SMOKE_ENGINE}, script={script}, cli={cli_path})"
+        f"(engines={SMOKE_ENGINE}+{SMOKE_BEDTOOLS_ENGINE}, "
+        f"script={script}, cli={cli_path})"
     )
 
 
 def run_app_smoke() -> None:
+    _record_runtime_identity()
     api_server, api_path = _import_from_venv("streamlit_app.api_server")
     _import_from_venv("streamlit")
     _import_from_venv("fastapi")

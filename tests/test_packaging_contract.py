@@ -10,11 +10,16 @@ premature console entry point, or loosens the sdist file set.
 
 from __future__ import annotations
 
+import importlib.util
 import tomllib
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 PYPROJECT = ROOT / "pyproject.toml"
+WORKFLOW = ROOT / ".github" / "workflows" / "python-tests.yml"
+SMOKE = ROOT / "scripts" / "packaging_contract_smoke.py"
 
 #: The scientific base runtime: exact pins, every version unchanged by the split.
 SCIENTIFIC_BASE = {
@@ -100,6 +105,56 @@ def test_dev_extra_self_references_the_app_extra():
     assert len(optional["dev"]) == len(set(optional["dev"]))
     assert set(optional["dev"]) == DEV_EXTRA
     assert "annotater[app]" in optional["dev"]
+
+
+def test_python_metadata_claims_only_the_verified_312_runtime():
+    project = _pyproject()["project"]
+    assert project["requires-python"] == ">=3.12,<3.15"
+    classifiers = project.get("classifiers", [])
+    assert "Programming Language :: Python :: 3.12" in classifiers
+    for unverified in ("3.13", "3.14", "3.15", "3 :: Only"):
+        assert not any(
+            classifier.startswith("Programming Language :: Python") and
+            unverified in classifier
+            for classifier in classifiers
+        ), (unverified, classifiers)
+    # No blanket "Python :: 3" claim either: only the verified minor version.
+    assert "Programming Language :: Python :: 3" not in classifiers
+
+
+def test_packaging_contract_job_verifies_both_engines_on_all_matrix_runners():
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    job = workflow["jobs"]["packaging-contract"]
+    assert job["strategy"]["matrix"]["os"] == [
+        "ubuntu-latest",
+        "macos-latest",
+        "macos-26-intel",
+    ]
+    steps = job["steps"]
+    linux = [s for s in steps if "apt-get install -y bedtools" in str(s.get("run", ""))]
+    macos = [s for s in steps if "brew install bedtools" in str(s.get("run", ""))]
+    assert len(linux) == 1 and linux[0].get("if") == "runner.os == 'Linux'"
+    assert len(macos) == 1 and macos[0].get("if") == "runner.os == 'macOS'"
+    assert any("packaging_contract_smoke.py" in str(s.get("run", "")) and " cli" in str(s.get("run", "")) for s in steps)
+    smoke = SMOKE.read_text(encoding="utf-8")
+    assert 'SMOKE_BEDTOOLS_ENGINE = "bedtools"' in smoke
+    assert "engine.executed" in smoke or '"executed"' in smoke
+    assert '"version_output"' in smoke
+
+
+def test_runtime_identity_records_actual_machine_and_installed_wheel_tags():
+    spec = importlib.util.spec_from_file_location("packaging_contract_smoke", SMOKE)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    identity = module._runtime_identity()
+    import platform
+
+    assert identity["machine"] == platform.machine()
+    assert identity["system"] == platform.system()
+    assert identity["python_version"] == platform.python_version()
+    assert set(identity["wheel_tags"]) == {"polars-bio", "pybedtools", "pysam"}
+    assert identity["wheel_tags"]["polars-bio"], "installed polars-bio WHEEL tag missing"
+    assert identity["wheel_tags"]["pybedtools"], "installed pybedtools WHEEL tag missing"
 
 
 def test_console_entry_point_is_exactly_the_single_annotater_cli():

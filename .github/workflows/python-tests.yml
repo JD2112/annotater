@@ -239,15 +239,22 @@ jobs:
     # Build the wheel, install it into a fresh virtualenv with no extras,
     # and run the core-only smoke from OUTSIDE the checkout with no
     # PYTHONPATH pointing at it, so a repository import cannot produce a
-    # false positive. Then install `annotater[app]` into the same venv and
-    # assert the FastAPI application module imports cleanly.
-    # Engine choice: the smoke runs Polars-Bio, a PyPI dependency available
-    # on both runners (no external binary needed); bedtools is covered by
-    # the `tests` matrix and the container smoke.
+    # false positive. The CLI smoke runs both engines from that installed
+    # wheel: Polars-Bio (a PyPI dependency available on both runners) and
+    # Bedtools (installed below on both runners; the smoke verifies the
+    # actual `bedtools --version` output, canonical output content and the
+    # provenance record, proving no silent fallback). Every smoke mode
+    # records the executed runtime architecture (`platform.machine()` plus
+    # the installed dependency WHEEL tags) in its log.
+    # Matrix: ubuntu-latest (Linux x86_64), macos-latest (macOS arm64) and
+    # macos-26-intel (macOS x86_64 candidate verification row; standard
+    # GitHub-hosted Intel runner, free for public repositories).
+    # Then install `annotater[app]` into the same venv and assert the
+    # FastAPI application module imports cleanly.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, macos-26-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -255,6 +262,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      # System dependency for the installed-wheel Bedtools smoke: the same
+      # package install as the `tests` job on each runner OS.
+      - name: Install bedtools (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bedtools
+          bedtools --version
+
+      - name: Install bedtools (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install bedtools
+          bedtools --version
 
       - name: Build the wheel
         run: |
@@ -288,7 +310,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/package-venv/bin/python" "$RUNNER_TEMP/packaging_contract_smoke.py" core
 
-      - name: CLI smoke with the installed console script (outside the checkout, no app extra)
+      - name: CLI smoke with the installed console script (outside the checkout, no app extra, both engines)
         env:
           PYTHONPATH: ""
         working-directory: ${{ runner.temp }}

@@ -110,3 +110,44 @@ and Windows deferred. PyPI name may be verified, never registered or
 published without separate approval; the first PyPI version is
 deliberately undecided to avoid a second version sequence ahead of the
 RC4 release identity. Full contracts: `docs/adr/0001-0003`.
+
+## Decision: M3.3f — integration and release readiness (2026-12-18)
+
+- **Compatibility matrix policy:** support claims are backed by executed
+  installed-wheel verification, and the runtime architecture is recorded
+  from the actual execution (`platform.machine()` plus the installed
+  dependency wheels' `WHEEL` tags), never inferred from a runner label.
+  The primary targets Linux x86_64 and macOS arm64 were verified with the
+  local candidate wheel (clean venv, no `app` extra; both engines,
+  including Bedtools with provenance) in this increment; the
+  `packaging-contract` CI matrix adds the standard Intel runner
+  `macos-26-intel` for the conditional macOS x86_64 candidate (its result
+  is recorded by CI; not claimed as verified locally). Linux arm64 stays
+  deferred (no `polars-bio` aarch64 wheel) and Windows x86_64 unsupported
+  (`pysam` wheels). Python 3.12 is the only verified version; package
+  classifiers claim only 3.12 while `requires-python` stays
+  `>=3.12,<3.15`. Public matrix: `docs/cli/compatibility.md`.
+- **PyPI name verification (2026-12-18, PyPI JSON API):** the intended
+  distribution name `annotater` returns HTTP 200 — an **unrelated
+  package exists**: Rufus Pollock (Open Knowledge Foundation), "Inline
+  web annotation application and middleware using javascript and WSGI",
+  releases 0.1 (2007-10-01) and 0.2 (2009-08-02), MIT. `annotator` also
+  returns 200 (unrelated 2009–2015 package); `annotate-r`,
+  `annotater-cli`, `pyannotater`, `gff-annotater` and
+  `annotater_genomic` return 404. No registration, publication, rename
+  or contact was performed. The `annotater` name collision and the
+  release-identity options (GitHub tag/release, PyPI distribution
+  name/version, GHCR image identity, Zenodo DOI, relationship to the
+  published RC4 image `ghcr.io/pyrevo/annotater:0.1.0-rc4` from source
+  `dac7f77` with digest
+  `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`,
+  not tagged/released) are flagged in the M3.3f release-identity decision
+  report/brief; an alternative distribution name would require changing
+  distribution metadata and every `importlib.metadata.version("annotater")`
+  lookup in `cli.py`/tests — a maintainer decision not implemented here.
+- **Documentation/evidence:** public CLI manual (`docs/cli/overview.md`,
+  `command-reference.md`, `provenance.md`, `compatibility.md`), README
+  and navigation updates, shipped provenance schema referenced from the
+  provenance page, and installed-wheel verification for both engines on
+  Linux x86_64 and macOS arm64; candidate wheel/sdist inspection recorded
+  in the M3.3f report (no publication).
