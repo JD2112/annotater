@@ -24,7 +24,7 @@ annotater --version
 annotater annotate [options]
 ```
 
-One subcommand. All examples below are normative for M3.3d acceptance.
+One subcommand. All examples below are normative for M3.3d acceptance, with one exception: `--provenance` is implemented and accepted in M3.3e. M3.3d publishes the output file only; the two-file publication and rollback contract below applies from M3.3e.
 
 ```text
 annotater annotate \
@@ -33,8 +33,7 @@ annotater annotate \
   --engine polars-bio \
   --mode overlap --join left \
   --feature-type gene \
-  --output results.tsv \
-  --provenance run.json
+  --output results.tsv
 ```
 
 | Argument | Contract |
@@ -72,27 +71,36 @@ or biology claims differ).
 | Destination does not exist | Write normally (atomic temp-then-rename). |
 | Destination exists (no `--force`) | **Refuse, exit 2.** No automatic overwrite of scientific results. |
 | Destination exists with `--force` | Atomic overwrite (temp file, then rename). |
-| Execution fails at any stage | Previous output preserved; no output or provenance file is created or modified. |
-| Output/provenance path aliases an input, the other destination, or itself (including symlink aliases, compared on resolved real paths) | **Refuse, exit 2 — even with `--force`.** |
+| Execution fails before publication | No output or provenance file is created or modified; previous destinations untouched. |
+| Publication fails after the output was published (`--force` in effect) | The overwritten destination is restored from its pre-publish backup; the crash window below is the documented exception. |
+| Output/provenance path aliases an input or the other destination (including symlink aliases, compared on resolved real paths) | **Refuse, exit 2 — even with `--force`.** |
 
 ### Two-file publication semantics (honest, non-transactional)
 
 Both the output bytes and the provenance bytes are **fully prepared
-before either is published**. Publication order: output first, then
-provenance. If provenance publication fails after the output was
-published, the CLI performs a **best-effort rollback** (unlink the freshly
-published output) and exits 1 with a precise message.
+before either is published**, each as a temporary file in its own
+destination directory (same filesystem, so the final rename is atomic).
+
+Publication order: output first, then provenance. Under `--force` the
+existing destination is renamed to a temporary backup beside it *before*
+the new output is published. If provenance publication fails after the
+output was published, the CLI performs a **best-effort rollback**: the
+backup is restored (renamed back), so the previous output survives, and
+the CLI exits 1 with a precise message. On success the backup is deleted.
+Without `--force` there was no previous destination, so rollback simply
+removes the freshly published output.
 
 What is explicitly **not** promised: no filesystem transaction spans the
-two renames; a crash between them can leave the output published without
-the provenance record. The window is minimal and documented rather than
-hidden. Two separate renames are not an atomic transaction and this
-contract does not claim they are.
+two renames; a crash between them can leave the new output published
+without the provenance record and without the restored backup. The
+window is minimal and documented rather than hidden. Two separate
+renames are not an atomic transaction and this contract does not claim
+they are.
 
 ### stdout semantics
 
 Bytes already written to stdout cannot be retracted; a broken pipe
-terminates with the appropriate signal/exit. The provenance record for a
+terminates with the appropriate signal/exit, and the run is a failure: the provenance record is not published for an incomplete publication. The provenance record for a
 stdout run still records the SHA-256 of the exact byte stream emitted,
 with `"path": "-"` as the sentinel. `--provenance` is never written to
 stdout.
@@ -115,7 +123,9 @@ stdout.
 - Exit codes: `0` success · `2` usage, validation, and `AnnotationError`
   (including warning-severity `no_feature_match`, mirroring the server's
   HTTP 400) and **engine-unavailable** (actionable message) · `1`
-  `AnnotationExecutionError` and backend failures. Stable across
+  `AnnotationExecutionError`, backend failures, and environment/I/O
+  failures (unreadable input, unwritable destination, failed publication
+  or failed rollback), each with an actionable message. Stable across
   releases; noninteractive by default (Snakemake/Nextflow-safe).
 
 ## Scientific parity contract (three distinct properties)
@@ -145,7 +155,7 @@ min_overlap (incl. 0) × chromosome source (none/assembly/custom) ×
 export filter. Error parity by class: HTTP 400 ↔ exit 2; HTTP 5xx ↔
 exit 1. Engine absent → explicit skip with reason. Interface-specific
 thin suites: argparse, exit codes, atomic writes, alias refusal,
-rollback.
+rollback (the rollback suite lands with M3.3e).
 
 ## Reproducibility record (`--provenance run.json`)
 
@@ -191,10 +201,11 @@ free of scientific behavior.
 - **M3.3c — Shared internal I/O:** module per ADR 0002 + mechanical
   `api_server` refactor; API parity verified before any CLI exists.
 - **M3.3d — CLI implementation:** `streamlit_app/cli.py`, console entry
-  point, full grammar above, output safety, exit codes, streams; parity
-  harness adapter.
+  point, full grammar above, exit codes, streams; single-file output
+  safety only (`--provenance` excluded); parity harness CLI adapter.
 - **M3.3e — Reproducibility record:** `--provenance` + JSON Schema +
-  version/digest acquisition logic + validation tests.
+  version/digest acquisition logic + validation tests, plus the two-file
+  publication/backup/rollback contract with its tests.
 - **M3.3f — Integration and release readiness:** full parity matrix,
   installed-wheel verification on the primary platforms, public CLI
   documentation, PyPI name verification only, sdist/wheel inspection.

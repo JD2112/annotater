@@ -25,8 +25,10 @@ functions — no HTTP, no sessions, no Streamlit:
 
 Logic that moves there today lives in the HTTP layer:
 `api_server._detect_parse_and_normalize`, the mapping application inside
-`apply_mapping`, `_declared_coordinate_system`, the registry-XOR-assembly
-refusal and the `export_results` serialization.
+`apply_mapping`, `_declared_coordinate_system` and the `export_results`
+serialization. The registry-XOR-assembly refusal is deliberately NOT
+moved: it is request validation and stays in each interface layer
+(argparse in the CLI, request validation in the API).
 
 ### Binding constraints
 
@@ -44,15 +46,16 @@ refusal and the `export_results` serialization.
 - **Legacy Streamlit untouched:** `streamlit_app/streamlit_app.py` keeps
   its own copy; it is a legacy generation and out of scope.
 - **No scientific algorithm changes:** the module moves logic, it never
-  redefines it. The end-from-start single-base rule and the
-  registry-XOR-assembly refusal are scientific/contract semantics that
-  currently live at the interface layer; moving them into the internal
-  module is a relocation, not a semantics change, and must be covered by
-  tests that pin the behavior both before and after the move.
+  redefines it. The end-from-start single-base rule is scientific/contract
+  semantics that currently lives at the interface layer; moving it into
+  the internal module is a relocation, not a semantics change, and must
+  be covered by tests that pin the behavior both before and after the
+  move.
 - **Core silently preferring `registry` over `assembly` when both are
   given is not inherited:** the explicit refusal stays in the interface
   layer (argparse in the CLI, request validation in the API), which is
-  the correct place for it.
+  the correct place for it — consistent with the enumeration above, which
+  deliberately does not move it.
 
 ## Rationale
 
@@ -75,9 +78,14 @@ enforces it.
 
 ## Verification hooks
 
-- M3.3c: API parity harness (adapter over the refactored server) must be
-  byte/semantics identical to the pre-refactor server on the case matrix
-  of ADR 0003, before any CLI work starts.
-- The packaging contract job (ADR 0001) additionally asserts that
-  importing the CLI module never imports `api_server` or the Streamlit
-  app.
+- M3.3c owns building the parity harness's core and API adapters, and
+  captures the **pre-refactor server's observable behavior** (response
+  bodies, status codes, export bytes on the ADR 0003 case matrix) as the
+  baseline BEFORE the refactor; the refactored server must match that
+  baseline exactly. Comparing the refactored API to the core alone could
+  not catch an error shared by both. The CLI adapter is added in M3.3d
+  and the full matrix completes in M3.3f; no CLI work starts before
+  M3.3c passes.
+- The packaging contract job (ADR 0001) asserts from M3.3d — when the
+  CLI module exists — that importing it never imports `api_server` or the
+  Streamlit app.

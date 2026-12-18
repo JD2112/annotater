@@ -66,9 +66,13 @@ When M3.3b implements this decision, the same increment must:
    annotater `requires-dist` / optional-dependency metadata changes and
    **zero package version changes**.
 5. Add a CI "packaging contract" job: build the wheel, install it into a
-   clean virtualenv **without** the `app` extra, run a real invocation,
-   and assert `streamlit`, `fastapi` and `anyio` are **not** importable and
-   that the CLI module never imports `api_server` or the Streamlit app.
+   clean virtualenv **without** the `app` extra, and run a **core-only
+   smoke** — import the scientific core and run one small annotation
+   in-process; assert `streamlit`, `fastapi` and `anyio` are **not**
+   importable. (In M3.3b there is deliberately no CLI module and no
+   entry point; the job's CLI assertions — the console script runs, and
+   the CLI module never imports `api_server` or the Streamlit app — are
+   added in M3.3d.)
 6. Configure `[tool.hatch.build.targets.sdist]` (currently absent: the
    sdist would ship tests, frontend, `site/`, benchmarks and audits).
 
@@ -132,6 +136,6 @@ execution have been verified:
 ## Verification hooks for later increments
 
 - Packaging contract CI job (M3.3b) — wheel installed in a clean venv,
-  no web imports, real invocation.
+  no web imports, core-only smoke (the CLI assertions join in M3.3d).
 - Wheel/sdist file-list inspection before any release (M3.3f).
 - Container contract tests must remain green through the split.

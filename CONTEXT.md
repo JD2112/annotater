@@ -98,7 +98,7 @@ refactor is its own increment before any CLI code. The CLI requires an
 explicit `--engine` (no default, no fallback), refuses existing output
 destinations without `--force`, rejects output/provenance paths aliasing
 inputs (realpath, incl. symlinks) even with `--force`, prepares both
-files before publishing either, and documents (never overclaims) the
+files before publishing either (restoring the pre-publish backup when rollback is needed), and documents (never overclaims) the
 residual non-transactional window and the unretractable stdout bytes.
 `--provenance run.json` is approved: a versioned JSON record + JSON
 Schema recording actual (never hardcoded) versions, digests of the
