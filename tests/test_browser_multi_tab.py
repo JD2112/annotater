@@ -461,8 +461,8 @@ def test_sample_load_shows_provenance_without_hijacking_the_declaration(new_cont
     page.wait_for_selector("text=example_coordinates.bed")
 
     # Applied convention is displayed as provenance...
-    assert page.locator("text=Coordinates: 0-based (BED)").count() >= 1
-    assert page.locator("text=Coordinates: 1-based (GFF/GTF/VCF)").count() >= 1
+    assert page.locator("text=Applied coordinates: 0-based (BED)").count() >= 1
+    assert page.locator("text=Applied coordinates: 1-based (GFF/GTF/VCF)").count() >= 1
     # ...and the selectors stay at the default for the next upload.
     assert coord.nth(0).input_value() == "Auto-detect"
     assert coord.nth(1).input_value() == "Auto-detect"
