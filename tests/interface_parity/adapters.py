@@ -6,9 +6,12 @@ API suite uses).  The core adapter runs the same scientific pipeline
 in-process through the framework-free core building blocks only
 (``FormatDetector`` / ``CustomParser`` / ``parse_and_normalize`` /
 ``normalize_intervals`` / ``execute_annotation`` / ``build_annotated_vcf``).
-It intentionally does not import ``api_server`` and does not depend on the
-shared internal module introduced by M3.3c, so the API-vs-core comparison
-stays independent of the module both interface layers will share.
+The core path (``run_core_case``) intentionally does not call or route
+through ``api_server`` or the shared internal module introduced by M3.3c,
+so the API-vs-core comparison stays independent of the module both
+interface layers will share.  (The module-level ``api_server`` import is
+used only by the API adapter's provenance read; the core path never
+touches it.)
 
 Neither adapter applies any presentation transformation: the baseline
 comparison uses raw response JSON modulo the documented volatile fields,
