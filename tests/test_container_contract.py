@@ -80,9 +80,18 @@ def test_image_runs_as_the_non_root_serve_user(dockerfile):
     assert re.search(r"^USER\s+root", dockerfile, re.MULTILINE) is None
 
 
-def test_image_pins_the_amd64_runtime_platform(dockerfile):
-    assert "ARG PLATFORM=linux/amd64" in dockerfile
-    assert "FROM --platform=${PLATFORM} python:3.12-slim" in dockerfile
+def test_image_builds_for_the_requested_platform(dockerfile):
+    # The runtime stage is arch-neutral: no fixed ARG PLATFORM, so a plain
+    # `docker build` is host-native and buildx targets TARGETPLATFORM.
+    assert "ARG PLATFORM=" not in dockerfile
+    assert "--platform=${PLATFORM}" not in dockerfile
+    assert re.search(r"^FROM\s+python:3\.12-slim\s*$", dockerfile, re.MULTILINE)
+    # The frontend stage builds on the builder's platform; its static assets
+    # are architecture-independent, so cross-target builds do not emulate npm.
+    assert (
+        "FROM --platform=$BUILDPLATFORM node:22-slim AS frontend-builder"
+        in dockerfile
+    )
 
 
 # --- serving / healthcheck ------------------------------------------------
