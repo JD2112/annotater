@@ -8,9 +8,8 @@
 
 ## Active task — M3.3: AnnotateR CLI and PyPI distribution (design frozen 2026-12-18)
 
-Status: **M3.3a-M3.3d complete and merged; M3.3e (provenance JSON
-v1) implemented, pending maintainer merge; M3.3f not yet
-authorized.** The
+Status: **M3.3a-M3.3e complete and merged; M3.3f (integration and
+release readiness) implemented, pending maintainer merge.** The
 maintainer approved the architecture on 2026-12-18 with binding
 corrections. Normative decisions live in the ADRs; this section is the
 plan of record for sequencing and authorization.
