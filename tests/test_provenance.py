@@ -1587,6 +1587,44 @@ def test_staging_failure_leaves_existing_destinations_untouched(
     _assert_no_temp_files(directory)
 
 
+def test_output_backup_creation_failure_leaves_destinations_untouched(
+    files, capsys, monkeypatch
+):
+    directory, query, annot = files
+    output = directory / "out.tsv"
+    provenance = directory / "run.json"
+    output.write_bytes(b"old output\n")
+    provenance.write_bytes(b"old provenance\n")
+    output_abs = str(output.resolve())
+
+    def fail_output_backup(src, dst):
+        return (
+            os.path.abspath(src) == output_abs
+            and os.path.basename(dst).startswith(".annotater-backup-")
+        )
+
+    fake, _calls = _fail_replace_on(fail_output_backup)
+    monkeypatch.setattr(cli.os, "replace", fake)
+    code, stdout, stderr = _run(
+        capsys,
+        _argv(
+            query,
+            annot,
+            output,
+            "--provenance",
+            str(provenance),
+            "--force",
+        ),
+    )
+    assert code == 1
+    assert stdout == ""
+    assert "failed to back up" in stderr
+    assert "rollback" in stderr
+    assert output.read_bytes() == b"old output\n"
+    assert provenance.read_bytes() == b"old provenance\n"
+    _assert_no_temp_files(directory)
+
+
 def test_backup_creation_failure_restores_earlier_backup(
     files, capsys, monkeypatch
 ):
