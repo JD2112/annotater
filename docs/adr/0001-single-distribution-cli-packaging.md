@@ -139,3 +139,17 @@ execution have been verified:
   no web imports, core-only smoke (the CLI assertions join in M3.3d).
 - Wheel/sdist file-list inspection before any release (M3.3f).
 - Container contract tests must remain green through the split.
+
+## Addendum (2026-12-18) — Linux aarch64 status after the Polars-Bio 0.38.0 upgrade
+
+The platform table above records the first-release stance at the time of the
+decision. After the maintainer-authorized upgrade of the pinned `polars-bio`
+from 0.35.1 to 0.38.0 (which publishes a `manylinux_2_28_aarch64` wheel), the
+stated reason for deferring Linux aarch64 no longer applies: the pinned
+scientific dependency set installs from binary wheels on Linux aarch64 and the
+installed-wheel CLI/core smoke (both engines + provenance) was verified in a
+native Linux aarch64 container. The current verified/deferred/supported matrix
+and its evidence classification (local native-container evidence, not CI
+coverage; no aarch64 container image built) live in
+`docs/cli/compatibility.md`. This addendum supersedes only the Linux aarch64
+row's reason and status; the rest of the decision stands.
