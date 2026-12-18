@@ -1,0 +1,815 @@
+{
+  "cases": {
+    "apply_mapping_duplicate_roles": {
+      "steps": {
+        "apply_mapping": {
+          "body": {
+            "detail": "Column mapping failed: The same column cannot be mapped to multiple canonical roles (chr/start/end); pick a different column."
+          },
+          "status": 400
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "Chromosome",
+              "Start",
+              "End",
+              "Strand",
+              "Name"
+            ],
+            "filename": "q.csv",
+            "format": "custom",
+            "needs_mapping": true,
+            "preview": [
+              {
+                "Chromosome": "chr1",
+                "End": "200",
+                "Name": "q1",
+                "Start": "100",
+                "Strand": "+"
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "apply_mapping_invalid_start_value": {
+      "steps": {
+        "apply_mapping": {
+          "body": {
+            "detail": "Column mapping failed: 'start' must be integer-valued; invalid value at row(s) [0]"
+          },
+          "status": 400
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chrom",
+              "pos"
+            ],
+            "filename": "q.tsv",
+            "format": "custom",
+            "needs_mapping": true,
+            "preview": [
+              {
+                "chrom": "chr1",
+                "pos": "notanumber"
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "apply_mapping_missing_column": {
+      "steps": {
+        "apply_mapping": {
+          "body": {
+            "detail": "chr_col 'Nope' is not a column of the query file"
+          },
+          "status": 400
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "Chromosome",
+              "Start",
+              "End",
+              "Strand",
+              "Name"
+            ],
+            "filename": "q.csv",
+            "format": "custom",
+            "needs_mapping": true,
+            "preview": [
+              {
+                "Chromosome": "chr1",
+                "End": "200",
+                "Name": "q1",
+                "Start": "100",
+                "Strand": "+"
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "apply_mapping_no_query_loaded": {
+      "steps": {
+        "apply_mapping": {
+          "body": {
+            "detail": "No query dataset loaded"
+          },
+          "status": 400
+        }
+      }
+    },
+    "custom_annotation_without_canonical_columns_execute": {
+      "steps": {
+        "execute": {
+          "body": {
+            "detail": "Annotation file is not valid: Missing required columns: chr, start, end"
+          },
+          "status": 400
+        },
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "Chromosome",
+              "Start",
+              "End"
+            ],
+            "filename": "a.csv",
+            "format": "custom",
+            "needs_mapping": true,
+            "preview": [
+              {
+                "Chromosome": "chr1",
+                "End": "20",
+                "Start": "10"
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "q.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 20,
+                "start": 10
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "custom_query_without_mapping_execute": {
+      "steps": {
+        "execute": {
+          "body": {
+            "detail": "Query coordinate file is not valid: Missing required columns: chr, start, end"
+          },
+          "status": 400
+        },
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "a.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 25,
+                "start": 15
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "Chromosome",
+              "Start",
+              "End",
+              "Strand",
+              "Name"
+            ],
+            "filename": "q.csv",
+            "format": "custom",
+            "needs_mapping": true,
+            "preview": [
+              {
+                "Chromosome": "chr1",
+                "End": "200",
+                "Name": "q1",
+                "Start": "100",
+                "Strand": "+"
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "execute_invalid_engine": {
+      "steps": {
+        "execute": {
+          "body": {
+            "detail": "Invalid option: Unknown engine key: 'nope'; expected one of ['bedtools', 'polars-bio']"
+          },
+          "status": 400
+        },
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "a.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 25,
+                "start": 15
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "q.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 20,
+                "start": 10
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "execute_invalid_join": {
+      "steps": {
+        "execute": {
+          "body": {
+            "detail": "Invalid join 'outer'; choose one of ['inner', 'left']."
+          },
+          "status": 400
+        },
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "a.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 25,
+                "start": 15
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "q.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 20,
+                "start": 10
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "execute_invalid_mode": {
+      "steps": {
+        "execute": {
+          "body": {
+            "detail": "Invalid operation 'sideways'; choose one of ['closest', 'contains', 'overlap', 'within']."
+          },
+          "status": 400
+        },
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "a.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 25,
+                "start": 15
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "q.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 20,
+                "start": 10
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "export_unsupported_format": {
+      "steps": {
+        "execute": {
+          "body": {
+            "annot_revision": "<revision>",
+            "charts": {
+              "chromosome_distribution": [
+                {
+                  "chromosome": "chr1",
+                  "intervals": 1
+                }
+              ],
+              "distance_distribution": [],
+              "feature_distribution": [],
+              "match_ratio": [
+                {
+                  "name": "Matched",
+                  "value": 1
+                },
+                {
+                  "name": "Unmatched",
+                  "value": 0
+                }
+              ]
+            },
+            "chromosome_normalization": null,
+            "columns": [
+              "coord_chr",
+              "coord_start",
+              "coord_end",
+              "annot_chr",
+              "annot_start",
+              "annot_end",
+              "has_overlap"
+            ],
+            "feature_filter": null,
+            "gene_list": {
+              "gene_column": null,
+              "genes": [],
+              "top10": []
+            },
+            "preview": [
+              {
+                "annot_chr": "chr1",
+                "annot_end": 25,
+                "annot_start": 15,
+                "coord_chr": "chr1",
+                "coord_end": 20,
+                "coord_start": 10,
+                "has_overlap": true
+              }
+            ],
+            "query_revision": "<revision>",
+            "registry": {
+              "assembly": null,
+              "digest": null,
+              "name": null,
+              "revision": null,
+              "row_count": null,
+              "source": "none"
+            },
+            "result_revision": "<revision>",
+            "stats": {
+              "elapsed_seconds": "<elapsed_seconds>",
+              "engine": "bedtools",
+              "join": "left",
+              "match_rate": 100.0,
+              "matched_count": 1,
+              "matched_query_count": 1,
+              "mode": "overlap",
+              "query_count": 1,
+              "result_count": 1,
+              "unmatched_count": 0,
+              "unmatched_query_count": 0
+            },
+            "status": "success",
+            "total_rows": 1,
+            "warnings": []
+          },
+          "status": 200
+        },
+        "export_parquet": {
+          "body": {
+            "detail": "Unsupported format parquet"
+          },
+          "status": 400
+        },
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "a.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 25,
+                "start": 15
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "q.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 20,
+                "start": 10
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "export_vcf_without_vcf_query": {
+      "steps": {
+        "execute": {
+          "body": {
+            "annot_revision": "<revision>",
+            "charts": {
+              "chromosome_distribution": [
+                {
+                  "chromosome": "chr1",
+                  "intervals": 1
+                }
+              ],
+              "distance_distribution": [],
+              "feature_distribution": [],
+              "match_ratio": [
+                {
+                  "name": "Matched",
+                  "value": 1
+                },
+                {
+                  "name": "Unmatched",
+                  "value": 0
+                }
+              ]
+            },
+            "chromosome_normalization": null,
+            "columns": [
+              "coord_chr",
+              "coord_start",
+              "coord_end",
+              "annot_chr",
+              "annot_start",
+              "annot_end",
+              "has_overlap"
+            ],
+            "feature_filter": null,
+            "gene_list": {
+              "gene_column": null,
+              "genes": [],
+              "top10": []
+            },
+            "preview": [
+              {
+                "annot_chr": "chr1",
+                "annot_end": 25,
+                "annot_start": 15,
+                "coord_chr": "chr1",
+                "coord_end": 20,
+                "coord_start": 10,
+                "has_overlap": true
+              }
+            ],
+            "query_revision": "<revision>",
+            "registry": {
+              "assembly": null,
+              "digest": null,
+              "name": null,
+              "revision": null,
+              "row_count": null,
+              "source": "none"
+            },
+            "result_revision": "<revision>",
+            "stats": {
+              "elapsed_seconds": "<elapsed_seconds>",
+              "engine": "bedtools",
+              "join": "left",
+              "match_rate": 100.0,
+              "matched_count": 1,
+              "matched_query_count": 1,
+              "mode": "overlap",
+              "query_count": 1,
+              "result_count": 1,
+              "unmatched_count": 0,
+              "unmatched_query_count": 0
+            },
+            "status": "success",
+            "total_rows": 1,
+            "warnings": []
+          },
+          "status": 200
+        },
+        "export_vcf": {
+          "body": {
+            "detail": "VCF export is only available when the query input is a VCF file; this result was produced from bed input. Export as CSV, TSV or Excel instead."
+          },
+          "status": 400
+        },
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "a.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 25,
+                "start": 15
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "q.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 20,
+                "start": 10
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "registry_source_conflict": {
+      "steps": {
+        "execute": {
+          "body": {
+            "detail": {
+              "code": "registry_source_conflict",
+              "message": "Choose one chromosome source for this run: a custom chromosome mapping (registry_rev) or a bundled genome assembly (assembly), not both.",
+              "stale": []
+            }
+          },
+          "status": 400
+        },
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "a.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 25,
+                "start": 15
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "q.bed",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 20,
+                "start": 10
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        },
+        "upload_registry": {
+          "body": {
+            "registry": {
+              "assembly": null,
+              "digest": "f7fc1bfbe07933b1a9d1b4a26c5027e271c2cd691aa414fc2d832a99757bf194",
+              "name": "Custom chromosome mapping",
+              "revision": "<revision>",
+              "row_count": 4,
+              "source": "custom"
+            },
+            "reused": false,
+            "status": "success"
+          },
+          "status": 200
+        }
+      }
+    },
+    "upload_bed_inverted_coordinates": {
+      "steps": {
+        "upload_query": {
+          "body": {
+            "detail": "canonical intervals require end > start; violated at row(s) [0]"
+          },
+          "status": 400
+        }
+      }
+    },
+    "upload_bed_non_numeric_start": {
+      "steps": {
+        "upload_query": {
+          "body": {
+            "detail": "line 1: start/end must be integers, got 'notnum'/'20'"
+          },
+          "status": 400
+        }
+      }
+    },
+    "upload_gff_wrong_field_count": {
+      "steps": {
+        "upload_query": {
+          "body": {
+            "detail": "line 1: expected 9 tab-separated GFF/GTF columns, got 3"
+          },
+          "status": 400
+        }
+      }
+    },
+    "upload_vcf_bad_pos": {
+      "steps": {
+        "upload_query": {
+          "body": {
+            "detail": "line 3: POS must be an integer, got 'notnum'"
+          },
+          "status": 400
+        }
+      }
+    }
+  },
+  "schema": 1,
+  "volatile_fields": [
+    "revision",
+    "query_revision",
+    "annot_revision",
+    "result_revision",
+    "elapsed_seconds"
+  ]
+}

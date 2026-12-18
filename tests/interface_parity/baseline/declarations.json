@@ -1,0 +1,328 @@
+{
+  "cases": {
+    "custom_annotation_canonical_auto_detect": {
+      "provenance": {
+        "annot_source_coordinate_system": {
+          "present": false,
+          "value": null
+        }
+      },
+      "steps": {
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end",
+              "strand",
+              "feature"
+            ],
+            "filename": "a.csv",
+            "format": "custom",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 220,
+                "feature": "gene",
+                "start": 80,
+                "strand": "+"
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "custom_annotation_canonical_one_based": {
+      "provenance": {
+        "annot_source_coordinate_system": {
+          "present": false,
+          "value": null
+        }
+      },
+      "steps": {
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end",
+              "strand",
+              "feature"
+            ],
+            "filename": "a.csv",
+            "format": "custom",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 220,
+                "feature": "gene",
+                "start": 79,
+                "strand": "+"
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "custom_mapping_single_position_auto_detect": {
+      "provenance": {
+        "query_source_coordinate_system": {
+          "present": false,
+          "value": null
+        }
+      },
+      "steps": {
+        "apply_mapping": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "preview": [
+              {
+                "chr": "chr2",
+                "end": 51,
+                "start": 50
+              }
+            ],
+            "revision": "<revision>",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chrom",
+              "pos"
+            ],
+            "filename": "s.tsv",
+            "format": "custom",
+            "needs_mapping": true,
+            "preview": [
+              {
+                "chrom": "chr2",
+                "pos": "50"
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "custom_mapping_single_position_one_based": {
+      "provenance": {
+        "query_source_coordinate_system": {
+          "present": false,
+          "value": null
+        }
+      },
+      "steps": {
+        "apply_mapping": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "preview": [
+              {
+                "chr": "chr2",
+                "end": 50,
+                "start": 49
+              }
+            ],
+            "revision": "<revision>",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        },
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chrom",
+              "pos"
+            ],
+            "filename": "s.tsv",
+            "format": "custom",
+            "needs_mapping": true,
+            "preview": [
+              {
+                "chrom": "chr2",
+                "pos": "50"
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "tsv_annot_auto_detect": {
+      "provenance": {
+        "annot_source_coordinate_system": {
+          "present": true,
+          "value": "0-based"
+        }
+      },
+      "steps": {
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "a.tsv",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 200,
+                "start": 100
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "tsv_annot_declared_one_based": {
+      "provenance": {
+        "annot_source_coordinate_system": {
+          "present": true,
+          "value": "1-based"
+        }
+      },
+      "steps": {
+        "upload_annot": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "a.tsv",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 200,
+                "start": 99
+              }
+            ],
+            "revision": "<revision>",
+            "role": "annot",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "tsv_query_auto_detect": {
+      "provenance": {
+        "query_source_coordinate_system": {
+          "present": true,
+          "value": "0-based"
+        }
+      },
+      "steps": {
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "q.tsv",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 200,
+                "start": 100
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    },
+    "tsv_query_declared_one_based": {
+      "provenance": {
+        "query_source_coordinate_system": {
+          "present": true,
+          "value": "1-based"
+        }
+      },
+      "steps": {
+        "upload_query": {
+          "body": {
+            "columns": [
+              "chr",
+              "start",
+              "end"
+            ],
+            "filename": "q.tsv",
+            "format": "bed",
+            "needs_mapping": false,
+            "preview": [
+              {
+                "chr": "chr1",
+                "end": 200,
+                "start": 99
+              }
+            ],
+            "revision": "<revision>",
+            "role": "query",
+            "status": "success",
+            "total_rows": 1
+          },
+          "status": 200
+        }
+      }
+    }
+  },
+  "schema": 1,
+  "volatile_fields": [
+    "revision",
+    "query_revision",
+    "annot_revision",
+    "result_revision",
+    "elapsed_seconds"
+  ]
+}
