@@ -26,9 +26,15 @@ docker compose up --build
 # Press Ctrl+C
 ```
 
-This builds the current React/FastAPI application from this checkout. Its
-planned `0.1.0-rc4` image is **not yet published**; the published
-`0.1.0-rc1`–`0.1.0-rc3` images are the legacy Streamlit generation.
+This builds the current React/FastAPI application from this checkout. The
+`0.1.0-rc4` image is published on GHCR as
+`ghcr.io/pyrevo/annotater:0.1.0-rc4` and
+`ghcr.io/pyrevo/annotater:sha-dac7f77` (source commit
+`dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, manifest digest
+`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`);
+its `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, and Serve deployment
+do not exist yet. The `0.1.0-rc1`–`0.1.0-rc3` images are the legacy
+Streamlit generation.
 
 Note: `docker-compose.yml` maps port `8000` and mounts your local
 `streamlit_app/` and `data/` directories into the container. Python changes
@@ -68,8 +74,8 @@ start Vite from `frontend/` with `npm ci && npm run dev`; open
 
 ### Option 3: Legacy Streamlit generation (published RC1–RC3)
 
-The latest published image and the hosted beta use the Streamlit
-generation. To run that generation from source:
+The latest formally released pre-release image (`0.1.0-rc3`) and the
+hosted beta use the Streamlit generation. To run that generation from source:
 
 ```bash
 pip install -r requirements.txt

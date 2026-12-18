@@ -4,7 +4,13 @@ The **Filter by feature type** multiselect (subheader "Feature filter")
 limits which features of a **GFF/GTF annotation file** participate in
 the annotation run.
 
-## What it does — and when
+## When to use it
+
+Use the feature filter when you want an annotation run to consider only
+selected feature types of a **GFF/GTF annotation file**; leave the
+selection empty to include all features.
+
+## Defaults and behavior
 
 - Applies **only to GFF3/GTF annotation files**, because only they
   carry a feature type column.
@@ -23,8 +29,25 @@ the annotation run.
 - **Empty selection = all features.** Selecting no feature types shows
   the caption "No feature types selected — all features will be
   included" and the full annotation is used.
+- If the filter leaves **no** annotation features at all, the run stops
+  with a warning: "No annotations match the selected feature types
+  (filtered N features). Adjust the feature filter and run again."
+- Feature filtering composes with everything downstream by simple
+  reduction: the operation, strand rule, and join all see only the
+  surviving features.
 
-## Available feature types
+## A practical example
+
+With the default `gene`-only filter, exons in your annotation are
+simply not part of the run — queries overlapping only an exon (not the
+gene record) will not match. Adding `exon` to the selection can
+*increase* matches because more annotation intervals exist
+([Example 1, Part B](../examples/bed-vs-gff3.md) shows the row-count
+effect concretely).
+
+## Technical details and edge cases
+
+### Available feature types
 
 `gene`, `transcript`, `exon`, `CDS`, `5' UTR`, `3' UTR`, `start_codon`,
 `stop_codon`.
@@ -91,24 +114,7 @@ uses unusual type names (e.g. `mrna`, `lnc_RNA`, `match`) will have nothing
 selected by the default filter — in that case, either unselect all
 types (all features) or make sure the file uses the listed type names.
 
-## How to read the effect
-
-With the default `gene`-only filter, exons in your annotation are
-simply not part of the run — queries overlapping only an exon (not the
-gene record) will not match. Adding `exon` to the selection can
-*increase* matches because more annotation intervals exist
-([Example 1, Part B](../examples/bed-vs-gff3.md) shows the row-count
-effect concretely).
-
-If the filter leaves **no** annotation features at all, the run stops
-with a warning: "No annotations match the selected feature types
-(filtered N features). Adjust the feature filter and run again."
-
-Feature filtering composes with everything downstream by simple
-reduction: the operation, strand rule, and join all see only the
-surviving features.
-
-## Notes
+### Notes
 
 - Filtering the *query* file is not a thing — the filter belongs to the
   annotation role. (There is no query-side type column in any supported

@@ -41,22 +41,27 @@ locally should read [QUICKSTART.md](https://github.com/pyrevo/annotater/blob/mai
 
 AnnotateR's container has two generations, and this document covers both:
 
-| | **Streamlit image** — published | **React/FastAPI image** — planned RC4 |
+| | **Streamlit image** — published | **React/FastAPI image** — RC4 image published, formal release pending |
 |---|---|---|
 | Web layer | Streamlit, script `app.py` | React SPA (`frontend/dist`) + FastAPI (`streamlit_app/api_server.py`) |
 | Entry point | Streamlit server, port **8501** | `start-script.sh` → Uvicorn, port **8000** |
 | Health path | `GET /_stcore/health` | `GET /health` |
 | State | Streamlit session state | in-memory API session store (single worker; see [Single-worker requirement](#single-worker-requirement)) |
-| Published tags | `0.1.0-rc3` (and `0.1.0-rc2`, running on the public beta) | **none yet**; `0.1.0-rc4` is planned, not published |
+| Published tags | `0.1.0-rc3` (and `0.1.0-rc2`, running on the public beta) | `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (source `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`) |
 
-The **Streamlit** generation is what the published GHCR images and the current
-public beta deployment run, and the sections below that describe it remain the
-reference for those images. The **React/FastAPI** generation is what the
-`Dockerfile` on this branch builds and what the planned `0.1.0-rc4` image will
-contain. It is **not yet published to GHCR and not yet deployed to SciLifeLab
-Serve**: its deployment steps below are the documented plan, not a completed
-publication. Do not read this document as a claim that the React/FastAPI image
-is live anywhere.
+The **Streamlit** generation is what the published `0.1.0-rc1`–`0.1.0-rc3`
+GHCR images and the current public beta deployment run, and the sections
+below that describe it remain the reference for those images. The
+**React/FastAPI** generation is what the `Dockerfile` on this branch builds
+and what the published `0.1.0-rc4` image contains (source commit
+`dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
+`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`).
+That image is **published to GHCR but not yet deployed to SciLifeLab
+Serve**; its `v0.1.0-rc4` Git tag, GitHub Release, and Zenodo DOI do not
+exist yet, and `0.1.0-rc3` remains the latest formally published
+pre-release. Its Serve deployment steps below are the documented plan, not
+a completed publication. Do not read this document as a claim that the
+React/FastAPI image is live on Serve.
 
 ## Architecture / platform
 
@@ -122,13 +127,18 @@ the SciLifeLab Serve standard).
 
 ## Dependency management
 
-- `pyproject.toml` declares the direct dependencies (runtime
-  `dependencies`, test/lint tools in the `dev` extra).
+- `pyproject.toml` declares the direct dependencies: the scientific
+  runtime in `dependencies`, the web-application stack in the `app`
+  extra, and test/lint tools in the `dev` extra (which also installs the
+  `app` extra).
 - `uv.lock` is the exact resolved graph and the single source of truth.
-- The `Dockerfile` runs `uv export --frozen --no-dev` on the lock and
-  installs the result with `uv pip install --require-hashes --no-deps`:
-  no re-resolution, hash-verified, runtime dependencies only. `uv` is
-  pinned (`UV_VERSION` build arg) and removed after the install.
+- The `Dockerfile` runs `uv export --frozen --no-dev --extra app` on the
+  lock and installs the result with `uv pip install --require-hashes
+  --no-deps`: no re-resolution, hash-verified, runtime dependencies
+  only — the `app` extra carries the web-application dependencies
+  (FastAPI server, Streamlit legacy support, Plotly) alongside the
+  scientific runtime. `uv` is pinned (`UV_VERSION` build arg) and removed
+  after the install.
 - CI runs `uv sync --frozen --extra dev` (same lock, plus dev tools) and a
   `lock-consistency` job running `scripts/export_requirements.sh --check`,
   which fails if `uv.lock` is out of sync with `pyproject.toml` or the
@@ -157,11 +167,16 @@ smokes CI runs: the scientific core (`scripts/docker_smoke.sh`), the served
 FastAPI/React application (`scripts/docker_smoke_api.sh`), and the
 network-disabled scientific runtime (`scripts/offline_smoke.py`).
 
-The published tags so far (`0.1.0-rc1`…`0.1.0-rc3`) are **Streamlit**
-images. The React/FastAPI image built from this branch is planned for
-`0.1.0-rc4`; that image has **not** been published, tagged, released, or
-deployed. Keep using the explicit published RC tag for any current local or
-Serve deployment.
+The published `0.1.0-rc1`–`0.1.0-rc3` tags are **Streamlit** images. The
+React/FastAPI image built from commit `dac7f77` is published on
+GHCR as
+`0.1.0-rc4` (also `sha-dac7f77`; source commit
+`dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
+`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`),
+but its `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, and Serve
+deployment do not exist yet. `0.1.0-rc3` remains the latest formally
+published pre-release. Keep using the explicit published tag (or digest)
+for any current local or Serve deployment.
 
 Every published image is immutable and is tagged twice with the **same
 digest**:
@@ -487,16 +502,17 @@ guaranteed to display AnnotateR's own error message.
 4. **Update**: publish a new image tag, then in the app *Settings* change
    the Image tag and press *Update*.
 
-#### Deploying the React/FastAPI image (planned RC4)
+#### Deploying the React/FastAPI image (RC4 image published; Serve deployment pending)
 
 The steps above use Serve's *Streamlit App* type, which is what the published
-`0.1.0-rc1`–`0.1.0-rc3` images use. The planned RC4 React/FastAPI image is a
+`0.1.0-rc1`–`0.1.0-rc3` images use. The published RC4 React/FastAPI image is a
 plain Docker web service (`start-script.sh` → Uvicorn), so it should be
 created as a **separate Other/Custom app**, not by changing the existing
 Streamlit beta app. The existing beta remains on RC2 until an RC4 deployment
-has been validated.
+has been validated. RC4 Serve validation was awaiting collaborator feedback
+as of the last recorded state.
 
-Deployment settings for the planned image:
+Deployment settings for the published RC4 image:
 
 - **App type:** Other/Custom app (Docker image), not Streamlit.
 - **Port:** `8000` (the Streamlit type's `8501` does not apply).
@@ -533,8 +549,8 @@ After deployment, verify `GET /health`, an upload/run/export with both
 engines, the application-level upload limit, the HTTPS session cookie, and
 what Serve itself returns for an upload above its platform limit. That
 platform response may come from Serve rather than AnnotateR. This
-deployment has **not been performed**: no RC4 image is published and no RC4
-Serve app exists. Confirm the exact Serve app type, platform limit scope,
+deployment has **not been performed**: no RC4 Serve app exists. Confirm
+the exact Serve app type, platform limit scope,
 and proxy/replica behavior against the current Serve documentation and the
 authenticated Serve UI at deployment time (see [References](#references)).
 

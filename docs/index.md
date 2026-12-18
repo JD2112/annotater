@@ -48,11 +48,18 @@ deterministic walkthroughs.
 ## Documentation
 
 This site is the user manual for the upcoming AnnotateR v0.1.0 release
-(currently in beta testing; the latest published pre-release image is
-`0.1.0-rc3`, and these pages describe the current `main`, which may be
-ahead of it). The planned `0.1.0-rc4` image is the React/FastAPI
-generation and has **not** been published or deployed; the latest
-published image remains `0.1.0-rc3`.
+(currently in beta testing; the latest formally published pre-release
+image is `0.1.0-rc3`, and these pages describe the current `main`, which
+may be ahead of it). The `0.1.0-rc4` software version is the React/FastAPI
+generation; the legacy Streamlit generation remains runnable from source,
+and the published `0.1.0-rc1`–`0.1.0-rc3` images use it. The RC4 container
+image is published on GHCR as `ghcr.io/pyrevo/annotater:0.1.0-rc4` (also
+`ghcr.io/pyrevo/annotater:sha-dac7f77`; source commit
+`dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
+`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`),
+but its `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, and SciLifeLab
+Serve deployment do not exist yet. `0.1.0-rc3` remains the latest
+formally published pre-release.
 Technical and developer material (architecture, engine contract,
 benchmark, deployment) lives in the
 [Technical Reference](technical/scientific-contract.md) section and in

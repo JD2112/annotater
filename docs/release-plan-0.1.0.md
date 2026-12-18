@@ -26,17 +26,24 @@
   <https://annotater.serve.scilifelab.se> was updated from RC1 to RC2 by
   changing only the container image reference; the deployment is healthy.
   RC3 has **not** been deployed to Serve.
-- **RC4 is planned, not published:** the next candidate is `0.1.0-rc4`,
-  the first React/FastAPI generation image (`linux/amd64`, port **8000**,
-  health at `/health`). No RC4 image, `sha-<sha>` tag, Git tag, GitHub
-  Release, Zenodo DOI, or Serve deployment exists yet. The source commit,
-  publication date, digest and workflow run must be recorded here only
-  after an approved `release-ghcr` run.
+- **RC4 image is published; formal release pending:** `0.1.0-rc4` is the
+  first React/FastAPI generation image (`linux/amd64`, port **8000**,
+  health at `/health`), published on GHCR as
+  `ghcr.io/pyrevo/annotater:0.1.0-rc4` and
+  `ghcr.io/pyrevo/annotater:sha-dac7f77` from source commit
+  `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac` with manifest digest
+  `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`.
+  No `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, or Serve deployment
+  exists yet; RC4 Serve validation was awaiting collaborator feedback as of
+  the last recorded state. The workflow run, publication date, Git tag,
+  GitHub Release, Zenodo DOI, and Serve verification are recorded here only
+  after they are verified from the actual publication. The latest formally
+  published pre-release remains `0.1.0-rc3`.
 - **`main` may be ahead of RC3:** RC2 contains only the source at
   `4edb362`, which predates the assembly-aware chromosome normalization
   that first shipped in RC3 (`7592b9d`). Current `main` also contains the
-  React/FastAPI interface and the RC4 documentation preparation, none of
-  which is in a published image.
+  React/FastAPI interface, whose RC4 image was built from source commit
+  `dac7f77`; changes on `main` after `dac7f77` are not in that image.
 - **A pre-release is tagged, released and archived on Zenodo; final
   `v0.1.0` has not been released:** the `v0.1.0-rc3` git tag, its GitHub
   Release and the Zenodo archive exist (Zenodo version DOI
@@ -98,16 +105,19 @@ Remaining release gate (in order):
     Zenodo (version DOI `10.5281/zenodo.23415802`; Concept DOI
     `10.5281/zenodo.23415801`). RC3 has not been deployed to Serve. The
     final-release steps below (6-9) remain pending.
-5d. **RC4 (planned, not published):** build the first React/FastAPI
-    release candidate from the approved commit, verify it with the full
-    suite, the container smokes and a separate Serve Other/Custom app, then
-    publish `0.1.0-rc4` plus its `sha-<sha>` tag through `release-ghcr`.
-    Setting the Serve app's `MAX_FILE_SIZE_MB=100` is recommended for
-    validation, not a verified Serve requirement, and the app should keep
-    one replica. Only after the image is published should this section
-    record the source commit, digest, workflow run, publication date, and
-    Serve verification. RC4 has no Git tag, GitHub Release, Zenodo DOI, or
-    Serve deployment yet.
+5d. **RC4 (image published; formal release pending):** the first
+    React/FastAPI release candidate image is published on GHCR as
+    `0.1.0-rc4` plus `sha-dac7f77` from source commit
+    `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac` (digest
+    `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`).
+    Verify it with the full suite, the container smokes and a separate Serve
+    Other/Custom app. Setting the Serve app's `MAX_FILE_SIZE_MB=100` is
+    recommended for validation, not a verified Serve requirement, and the app
+    should keep one replica. RC4 has no Git tag, GitHub Release, Zenodo DOI,
+    or Serve deployment yet; Serve validation was awaiting collaborator
+    feedback as of the last recorded state. The workflow run, publication
+    date, and Serve verification are recorded here only after they are
+    verified from the actual publication.
 6. Tag `v0.1.0` on the release commit.
 7. Create the GitHub Release from the tag, including the first-release
    summary (canonical coordinate contract; Bedtools and Polars-Bio
@@ -130,7 +140,7 @@ Immutable GHCR images published before the final `v0.1.0` release
 | 0.1.0-rc1 (historical) | `7269b47cdade3511cd317634c304ebadf3d10345` (main) | `ghcr.io/pyrevo/annotater:0.1.0-rc1`, `ghcr.io/pyrevo/annotater:sha-7269b47` | `sha256:76b5574bb506abfa2d9a0fdeea51f0d5bca941e155d8e26e62cb1fcd73f10d91` (both tags, verified from the GHCR push receipts) | 2026-09-29 (release-ghcr workflow run #1: [actions/runs/36564727227](https://github.com/pyrevo/annotater/actions/runs/36564727227), platform `linux/amd64`) |
 | 0.1.0-rc2 (historical) | `4edb362e9143286754a41dabeb81f58034f2debc` (main) | `ghcr.io/pyrevo/annotater:0.1.0-rc2`, `ghcr.io/pyrevo/annotater:sha-4edb362` | `sha256:a0b1b7e8941f0660208d90876a6e0aa3cd73ca9ec5e9704fdb2746c659d1f3f9` (both tags verified to resolve to it) | 2026-10-01 (release-ghcr workflow run: [actions/runs/36862770914](https://github.com/pyrevo/annotater/actions/runs/36862770914), platform `linux/amd64`) |
 | 0.1.0-rc3 (latest published pre-release) | `7592b9de803ea19cc10042c2a10515c350d4fbfc` (main) | `ghcr.io/pyrevo/annotater:0.1.0-rc3`, `ghcr.io/pyrevo/annotater:sha-7592b9d` | `sha256:d4ea46ae879c60c34f98fcabd3545e04281dea40ab56f432c0aa2a10a021f661` (both tags verified to resolve to it) | 2026-10-03 (release-ghcr workflow run: [actions/runs/37112430397](https://github.com/pyrevo/annotater/actions/runs/37112430397), platform `linux/amd64`) |
-| 0.1.0-rc4 (planned — not published) | pending approved React/FastAPI commit | `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-<sha>` (planned) | pending | not published |
+| 0.1.0-rc4 (image published; formal release pending) | `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac` | `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (same digest) | `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc` | image published on GHCR; no `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, or Serve deployment |
 
 Serve deployment history: the project-restricted beta app at
 <https://annotater.serve.scilifelab.se> ran RC1 first and now runs RC2
@@ -166,14 +176,16 @@ have been approved.
 
 ### Post-publication citation and release-metadata updates
 
-RC4 is not published, so the citation and release facts remain RC3 until it
-is. The built-in citation may continue to identify RC3 after the RC4 image
-is published, until a new RC4 version DOI exists. That is expected and is
-not a release blocker. The Concept DOI (`10.5281/zenodo.23415801`) stays
-unchanged and remains the general, version-independent citation.
+RC4 is not formally published (its image is on GHCR, but no Git tag, GitHub
+Release, or Zenodo DOI exists yet), so the citation and release facts remain
+RC3 until those exist. The built-in citation may continue to identify RC3
+after the RC4 image is published, until a new RC4 version DOI exists. That
+is expected and is not a release blocker. The Concept DOI
+(`10.5281/zenodo.23415801`) stays unchanged and remains the general,
+version-independent citation.
 
-After the RC4 image and its immutable Git tag/GitHub Release/Zenodo record
-actually exist, verify and update in one reviewed change:
+After the RC4 Git tag, GitHub Release, and Zenodo record actually exist,
+verify and update in one reviewed change:
 
 1. Open the RC4 Zenodo record and confirm the new version DOI. Do not invent
    one.

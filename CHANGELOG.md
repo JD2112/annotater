@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.0-rc4] - Unreleased (not published)
 
-> **Draft release notes — `0.1.0-rc4` is not published.** No RC4 image,
-> Git tag, GitHub Release, Zenodo DOI, or Serve deployment exists yet. Do
-> not treat this section as a publication announcement; recorded dates and
-> identifiers must come from the actual publication.
+> **Draft release notes — `0.1.0-rc4` is not formally published.** The RC4
+> container image **is published on GHCR** as
+> `ghcr.io/pyrevo/annotater:0.1.0-rc4` and
+> `ghcr.io/pyrevo/annotater:sha-dac7f77` (source commit
+> `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, manifest digest
+> `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`).
+> No `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, or Serve deployment
+> exists yet; `0.1.0-rc3` remains the latest formally published
+> pre-release. Do not treat this section as a publication announcement;
+> recorded dates and identifiers must come from the actual publication.
 
 ### Added
 - All three bundled sample datasets are now reachable from the React interface. The sample selector is populated from `GET /api/sample-datasets`, so the ids, names and declared operations have exactly one source (the server's catalog) and the frontend no longer hard-codes one of them. Loading a sample also applies the operation the catalog declares for it, so the closest-proximity sample is run as a closest search.
@@ -31,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The documentation site is now built with Zensical (Classic variant, pinned to 0.0.73) instead of Material for MkDocs, and published through the same GitHub Pages deployment, which now deploys only for pushes to `main` (tag pushes build and verify but no longer deploy). Page paths, directory-style URLs, navigation, canonical URLs and content are unchanged; the site is verified against a Material reference build and in a real browser (including search) before it is uploaded. Intentional differences and the rollback procedure are in `docs/implementation-notes.md`.
-- Repository documentation now describes the React/FastAPI application as the current generation and the `0.1.0-rc4` image as planned and unpublished, while keeping `0.1.0-rc3` as the latest published pre-release. Local instructions use port 8000 and `/health`; the legacy Streamlit instructions remain for the published RC1–RC3 images. The Serve guide records the documented 100 MB other/custom app upload limit without asserting whether it is per file or per request, treats `MAX_FILE_SIZE_MB=100` as a recommended validation setting, and keeps one replica because sessions are in memory.
+- Repository documentation now describes the React/FastAPI application as the current generation, records the `0.1.0-rc4` image as published on GHCR while its Git tag, GitHub Release, and Zenodo DOI remain pending, and keeps `0.1.0-rc3` as the latest formally published pre-release. Local instructions use port 8000 and `/health`; the legacy Streamlit instructions remain for the published RC1–RC3 images. The Serve guide records the documented 100 MB other/custom app upload limit without asserting whether it is per file or per request, treats `MAX_FILE_SIZE_MB=100` as a recommended validation setting, and keeps one replica because sessions are in memory.
 - The React genome-assembly selector no longer calls its no-assembly option "Auto-detect": AnnotateR never detects or guesses an assembly, and the option now states what it does — "No assembly (keep chromosome names as provided)". Choosing a chromosome naming without a bundled assembly or a custom mapping now disables the Run button and explains why, instead of failing at run time with `assembly_required`. The backend check is unchanged and still refuses the same combination.
 - The results panel now states that the table is a preview of the first 100 rows, that the downloaded CSV, TSV, Excel and VCF files contain the complete result, and that the display filter applies to the preview while an export applies the same filter to the complete result. The preview itself is unchanged.
 - The manual pages now state the upload limit the current React/FastAPI application enforces (`MAX_FILE_SIZE_MB`, 500 MB by default) instead of Streamlit's 200 MB default, which belongs to the older Streamlit generation and is preserved as such in `docs/deployment.md`. The enforced limit is unchanged.
