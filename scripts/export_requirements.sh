@@ -23,7 +23,7 @@ if [[ "${1:-}" == "--check" ]]; then
     uv lock --check
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    export_to "$tmp/requirements.txt" --no-dev
+    export_to "$tmp/requirements.txt" --no-dev --extra app
     export_to "$tmp/requirements-dev.txt" --no-dev --extra dev
     status=0
     for f in requirements.txt requirements-dev.txt; do
@@ -36,5 +36,7 @@ if [[ "${1:-}" == "--check" ]]; then
 fi
 
 uv lock --check
-export_to requirements.txt --no-dev
+# requirements.txt stays the full application set: the `app` extra carries
+# the web stack after the ADR 0001 split.
+export_to requirements.txt --no-dev --extra app
 export_to requirements-dev.txt --no-dev --extra dev

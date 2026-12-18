@@ -28,6 +28,7 @@ REQUIRED_JOBS = (
     "frontend-tests",
     "browser-regression",
     "docker-smoke",
+    "packaging-contract",
 )
 
 

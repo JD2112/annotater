@@ -49,50 +49,58 @@ name = "annotater"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "anyio" },
-    { name = "fastapi" },
     { name = "numpy" },
     { name = "openpyxl" },
     { name = "pandas" },
-    { name = "plotly" },
     { name = "polars" },
     { name = "polars-bio" },
     { name = "pybedtools" },
-    { name = "python-multipart" },
-    { name = "streamlit" },
 ]
 
 [package.optional-dependencies]
+app = [
+    { name = "anyio" },
+    { name = "fastapi" },
+    { name = "plotly" },
+    { name = "python-multipart" },
+    { name = "streamlit" },
+]
 dev = [
+    { name = "anyio" },
     { name = "black" },
+    { name = "fastapi" },
     { name = "httpx" },
+    { name = "plotly" },
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "python-multipart" },
     { name = "pyyaml" },
     { name = "ruff" },
+    { name = "streamlit" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "anyio", specifier = "==4.15.1" },
+    { name = "annotater", extras = ["app"], marker = "extra == 'dev'" },
+    { name = "anyio", marker = "extra == 'app'", specifier = "==4.15.1" },
     { name = "black", marker = "extra == 'dev'", specifier = "==26.5.1" },
-    { name = "fastapi", specifier = "==0.143.0" },
+    { name = "fastapi", marker = "extra == 'app'", specifier = "==0.143.0" },
     { name = "httpx", marker = "extra == 'dev'", specifier = "==0.28.1" },
     { name = "numpy", specifier = "==2.5.3" },
     { name = "openpyxl", specifier = "==3.1.5" },
     { name = "pandas", specifier = "==3.0.6" },
-    { name = "plotly", specifier = "==7.1.0" },
+    { name = "plotly", marker = "extra == 'app'", specifier = "==7.1.0" },
     { name = "polars", specifier = "==1.44.2" },
     { name = "polars-bio", specifier = "==0.35.1" },
     { name = "pybedtools", specifier = "==0.12.1" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==9.1.1" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = "==7.1.0" },
-    { name = "python-multipart", specifier = "==0.0.32" },
+    { name = "python-multipart", marker = "extra == 'app'", specifier = "==0.0.32" },
     { name = "pyyaml", marker = "extra == 'dev'", specifier = "==6.0.3" },
     { name = "ruff", marker = "extra == 'dev'", specifier = "==0.16.8" },
-    { name = "streamlit", specifier = "==1.64.0" },
+    { name = "streamlit", marker = "extra == 'app'", specifier = "==1.64.0" },
 ]
-provides-extras = ["dev"]
+provides-extras = ["app", "dev"]
 
 [[package]]
 name = "anyio"

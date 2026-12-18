@@ -41,7 +41,7 @@ WORKDIR /app
 ARG UV_VERSION=0.11.8
 COPY pyproject.toml uv.lock ./
 RUN pip install --no-cache-dir "uv==${UV_VERSION}" \
-    && uv export --frozen --no-dev --no-emit-project --format requirements-txt -o /tmp/locked-requirements.txt \
+    && uv export --frozen --no-dev --extra app --no-emit-project --format requirements-txt -o /tmp/locked-requirements.txt \
     && uv pip install --system --no-cache --require-hashes --no-deps -r /tmp/locked-requirements.txt \
     && rm /tmp/locked-requirements.txt \
     && pip uninstall -y uv
