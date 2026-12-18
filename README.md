@@ -30,8 +30,9 @@ enforced by the test suite rather than assumed.
 
 AnnotateR is available as a hosted web deployment on SciLifeLab Serve
 (currently a project-restricted pre-release beta running the
-Streamlit-generation `0.1.0-rc2` image; the latest published image is
-`0.1.0-rc3`, also a Streamlit-generation image), as a containerized local
+Streamlit-generation `0.1.0-rc2` image; among formally released
+pre-releases, the latest published image is `0.1.0-rc3`, also a
+Streamlit-generation image), as a containerized local
 application, and from source for development. The `0.1.0-rc4` software
 version moves the application to a React/FastAPI interface; its container
 image is published on GHCR

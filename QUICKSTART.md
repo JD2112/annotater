@@ -74,8 +74,8 @@ start Vite from `frontend/` with `npm ci && npm run dev`; open
 
 ### Option 3: Legacy Streamlit generation (published RC1–RC3)
 
-The latest published image and the hosted beta use the Streamlit
-generation. To run that generation from source:
+The latest formally released pre-release image (`0.1.0-rc3`) and the
+hosted beta use the Streamlit generation. To run that generation from source:
 
 ```bash
 pip install -r requirements.txt
