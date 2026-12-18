@@ -27,7 +27,7 @@ dependencies = [
     "numpy==2.5.3",
     "pybedtools==0.12.1",
     "polars==1.44.2",
-    "polars-bio==0.35.1",
+    "polars-bio==0.38.0",
     "openpyxl==3.1.5",
 ]
 
