@@ -5,6 +5,8 @@ cannot document nonexistent flags or show stale example output:
 
 * every ``--flag`` mentioned in ``docs/cli/*.md`` exists in the real
   argparse parser, and the command reference documents every parser flag;
+* every ``annotater <subcommand>`` invocation in the CLI docs, README and
+  QUICKSTART names a real parser subcommand (currently only ``annotate``);
 * the documented stdout example is executed against the real CLI and its
   expected output is compared exactly;
 * the documented file+provenance example is executed against the real CLI;
@@ -34,10 +36,25 @@ from streamlit_app.core.engine_registry import engine_available
 ROOT = Path(__file__).resolve().parents[1]
 CLI_DOCS = sorted((ROOT / "docs" / "cli").glob("*.md"))
 COMMAND_REFERENCE = ROOT / "docs" / "cli" / "command-reference.md"
+SUBCOMMAND_SCAN_DOCS = CLI_DOCS + [
+    ROOT / "README.md",
+    ROOT / "QUICKSTART.md",
+    ROOT / "docs" / "index.md",
+    ROOT / "docs" / "getting-started" / "quick-start.md",
+]
 SCHEMA_RESOURCE = "annotater_run_record_v1.schema.json"
 SCHEMA_ID = "annotater-run-record/1"
 
 FLAG_RE = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
+# Same-line invocation `annotater <lowercase-bare-word>`: horizontal
+# whitespace only (so prose line breaks and markdown bullets are not joined),
+# and a lowercase bare word only (so backticked prose like "`annotater` CLI"
+# has no whitespace after the word, flags start with '-', and paths start
+# with '.'/'/' or are preceded by the subcommand).  Only the token directly
+# after `annotater` is checked against the real parser subcommands.
+INVOCATION_SUBCOMMAND_RE = re.compile(
+    r"(?<![\w/-])annotater[ \t]+([a-z][a-z0-9_-]*)\b"
+)
 
 STDOUT_EXAMPLE_RE = re.compile(
     r"<!-- cli-stdout-example: (?P<name>[a-z0-9-]+) -->\n"
@@ -80,6 +97,14 @@ def _parser_flags() -> set[str]:
     return flags
 
 
+def _parser_subcommands() -> set[str]:
+    subcommands: set[str] = set()
+    for action in cli._build_parser()._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            subcommands.update(action.choices)
+    return subcommands
+
+
 def _documented_flags(text: str) -> set[str]:
     return set(FLAG_RE.findall(text))
 
@@ -105,6 +130,31 @@ def test_every_documented_cli_flag_exists_in_the_real_parser():
     assert documented <= real, (
         f"documented flags that do not exist in the CLI parser: "
         f"{sorted(documented - real)}"
+    )
+
+
+def test_every_documented_cli_subcommand_exists_in_the_real_parser():
+    real = _parser_subcommands()
+    assert real == {"annotate"}, real
+    seen: set[str] = set()
+    problems: list[str] = []
+    for path in SUBCOMMAND_SCAN_DOCS:
+        for lineno, line in enumerate(
+            path.read_text("utf-8").splitlines(), start=1
+        ):
+            for match in INVOCATION_SUBCOMMAND_RE.finditer(line):
+                token = match.group(1)
+                seen.add(token)
+                if token not in real:
+                    problems.append(
+                        f"{path.relative_to(ROOT)}:{lineno}: "
+                        f"`annotater {token}` is not a real CLI subcommand "
+                        f"(real: {sorted(real)})"
+                    )
+    assert not problems, "\n".join(problems)
+    assert "annotate" in seen, (
+        "guard scanned no real `annotater annotate` invocation; check the "
+        "regex still matches documented examples"
     )
 
 

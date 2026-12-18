@@ -11,8 +11,13 @@ per engine and compares the two executions directly:
 * CSV/TSV/VCF bytes (VCF ``##date`` pinned by the conftest ``SOURCE_DATE_EPOCH``);
 * XLSX semantics (the workbook embeds timestamps, so byte equality is not
   claimed; the semantic content must match);
-* the provenance record of one repeated run against the published output
-  bytes and the exact consumed input bytes, and the executed engine.
+* a cross-process CSV/TSV comparison of two fresh CLI subprocesses with
+  different ``PYTHONHASHSEED`` values (different hash seeds catch set/dict
+  ordering drift invisible to in-process reruns);
+* the provenance records of the two repeated runs compared with each other
+  modulo their genuinely run-specific fields (elapsed time and recorded
+  paths), and the second record validated against the published output
+  bytes and exact consumed input bytes.
 
 No production sorting or other output transformation is introduced for this
 test: the comparison is over the committed interface pipeline as-is.
@@ -20,8 +25,13 @@ test: the comparison is over the committed interface pipeline as-is.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -37,6 +47,22 @@ from .cli_adapter import (
     write_matrix_fixtures,
 )
 
+ROOT = Path(__file__).resolve().parents[2]
+CROSS_PROCESS_QUERY = b"chr1\t100\t200\tq1\n"
+CROSS_PROCESS_ANNOT = (
+    b"##gff-version 3\n"
+    b"chr1\tsrc\tgene\t150\t250\t.\t+\t.\tID=g1\n"
+)
+CROSS_PROCESS_DRIVER = (
+    "import sys\n"
+    "from streamlit_app.cli import main\n"
+    "query, annot, prefix = sys.argv[1:4]\n"
+    "for fmt in ('csv', 'tsv'):\n"
+    "    code = main(['annotate', '--query', query, '--annotation', annot,\n"
+    "                  '--engine', 'polars-bio', '--output', f'{prefix}.{fmt}'])\n"
+    "    if code != 0:\n"
+    "        raise SystemExit(code)\n"
+)
 EXPORT_FORMATS = ("csv", "tsv", "xlsx", "vcf")
 REPRO_CASE_PREFIXES = (
     "case-01-",  # bedtools, BED overlap
@@ -55,6 +81,75 @@ REPRO_CASES = tuple(
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _normalise_provenance(record: dict) -> dict:
+    """Return a record comparable across two runs in different temp dirs.
+
+    Only genuinely run-specific values are normalised: elapsed seconds and
+    the recorded input/output paths (the two runs intentionally write to
+    different temporary directories). Every other field must agree.
+    """
+    normalised = copy.deepcopy(record)
+    normalised["statistics"]["elapsed_seconds"] = "<elapsed_seconds>"
+    for role in ("query", "annotation"):
+        normalised["inputs"][role]["path"] = "<path>"
+    normalised["output"]["destination"] = "<destination>"
+    custom_mapping = normalised["chromosome_source"].get("custom_mapping")
+    if custom_mapping is not None:
+        custom_mapping["path"] = "<path>"
+    return normalised
+
+
+def test_cross_process_repeated_execution_with_different_hash_seeds(tmp_path):
+    """Same bed/gff input in separate processes with different hash seeds.
+
+    Runs the real CLI from the worktree in two fresh subprocesses
+    (``PYTHONHASHSEED=0`` and ``PYTHONHASHSEED=1``) and compares CSV and
+    TSV output bytes, catching cross-process ordering drift that in-process
+    runs with a shared module state and hash seed cannot see.
+    """
+    if not engine_available("polars-bio"):
+        pytest.skip("polars-bio engine unavailable")
+    query = tmp_path / "query.bed"
+    query.write_bytes(CROSS_PROCESS_QUERY)
+    annot = tmp_path / "annot.gff3"
+    annot.write_bytes(CROSS_PROCESS_ANNOT)
+    for seed in ("0", "1"):
+        environment = os.environ.copy()
+        environment["PYTHONPATH"] = str(ROOT)
+        environment["PYTHONHASHSEED"] = seed
+        environment["SOURCE_DATE_EPOCH"] = "1577836800"
+        prefix = tmp_path / f"seed{seed}"
+        completed = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                CROSS_PROCESS_DRIVER,
+                str(query),
+                str(annot),
+                str(prefix),
+            ],
+            cwd=tmp_path,
+            env=environment,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        assert completed.returncode == 0, (
+            seed,
+            completed.stdout,
+            completed.stderr,
+        )
+        assert completed.stdout == ""
+        assert completed.stderr == ""
+    for fmt in ("csv", "tsv"):
+        first = tmp_path / f"seed0.{fmt}"
+        second = tmp_path / f"seed1.{fmt}"
+        assert first.is_file() and second.is_file()
+        assert first.read_bytes().startswith(b"coord_chr")
+        assert first.read_bytes() == second.read_bytes()
 
 
 def test_selected_reproducibility_cases_cover_both_engines_and_formats():
@@ -91,10 +186,11 @@ def test_repeated_cli_execution_is_reproducible(case, tmp_path):
         argv2 = matrix_argv(
             case, query_path=q2, annot_path=a2, mapping_path=m2, output_path=out2
         )
-        provenance = None
+        provenance1 = first / "run.json"
+        provenance2 = second / "run.json"
         if fmt == "tsv":
-            provenance = second / "run.json"
-            argv2 += ["--provenance", str(provenance)]
+            argv1 += ["--provenance", str(provenance1)]
+            argv2 += ["--provenance", str(provenance2)]
 
         run1 = run_cli(argv1)
         run2 = run_cli(argv2)
@@ -141,8 +237,13 @@ def test_repeated_cli_execution_is_reproducible(case, tmp_path):
         else:
             assert out1.read_bytes() == out2.read_bytes()
 
-        if provenance is not None:
-            record = json.loads(provenance.read_text("utf-8"))
+        if fmt == "tsv":
+            assert provenance1.is_file() and provenance2.is_file()
+            record = json.loads(provenance2.read_text("utf-8"))
+            record1 = json.loads(provenance1.read_text("utf-8"))
+            assert _normalise_provenance(record1) == _normalise_provenance(
+                record
+            )
             assert record["schema"] == "annotater-run-record/1"
             assert record["engine"]["requested"] == case.engine
             assert record["engine"]["executed"] == case.engine
