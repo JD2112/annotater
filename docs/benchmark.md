@@ -114,7 +114,7 @@ See [docs/references.md](references.md) (pybedtools).
 - Apple M1 Pro, 32 GB RAM, macOS 26.6.2 (arm64)
 - Python 3.12.14
 - pandas 3.0.6, numpy 2.5.3
-- polars 1.44.2, polars-bio 0.35.1 (pinned)
+- polars 1.44.2, polars-bio 0.35.1 (the pin at the time of the recorded run; current pin is 0.38.0)
 - pybedtools 0.12.1, bedtools 2.31.1 (Homebrew, arm64-native)
 
 Timings were taken on the local (arm64) environment, not inside the

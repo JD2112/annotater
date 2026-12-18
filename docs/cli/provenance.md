@@ -71,7 +71,7 @@ annotater annotate \
     "python_version": "3.12.13",
     "python_implementation": "CPython",
     "engine_packages": {
-      "polars-bio": "0.35.1",
+      "polars-bio": "0.38.0",
       "pybedtools": "0.12.1",
       "pysam": "0.24.1"
     },
@@ -148,7 +148,7 @@ annotater annotate \
     "result_rows": 6,
     "matched_query_count": 3,
     "exported_rows": 6,
-    "elapsed_seconds": 0.03017675003502518
+    "elapsed_seconds": 0.028900375007651746
   },
   "warnings": [],
   "output": {

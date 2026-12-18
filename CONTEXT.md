@@ -151,3 +151,27 @@ RC4 release identity. Full contracts: `docs/adr/0001-0003`.
   provenance page, and installed-wheel verification for both engines on
   Linux x86_64 and macOS arm64; candidate wheel/sdist inspection recorded
   in the M3.3f report (no publication).
+
+## Decision: targeted Polars-Bio 0.35.1 → 0.38.0 upgrade (2026-12-18)
+
+Maintainer-authorized targeted dependency upgrade (separate from the
+closed M3.3; not reopened). `polars-bio` is pinned to exactly 0.38.0 to
+obtain the official Linux aarch64 wheel
+(`cp311-abi3-manylinux_2_28_aarch64`) and remove the Rust-from-source
+barrier for Linux arm64. Resolver changes are minimal: `datafusion`
+53.0.0 → 55.0.0 (0.38.0 requires `datafusion<56,>=55.0.0`),
+`cloudpickle` 3.1.3 added (a `datafusion` dependency),
+`polars-config-meta` 0.3.4 removed (no longer a `polars-bio` dependency);
+all other pins unchanged. No production code or scientific semantics
+changed: AnnotateR only calls `pb.overlap(...)` with explicit
+columns/suffixes and per-frame 0-based metadata, and the 0.38.0 API
+remains compatible (`overlap` signature and `config_meta.set` verified;
+no containment primitive exists). The golden baseline tree hash is
+unchanged and the scientific/parity suites pass against the 0.38.0 scratch
+environment. Installed-wheel `core`/`cli`/`app` smokes pass on macOS arm64
+and in a local native Linux arm64 container (Debian 13, glibc 2.41) using
+binary wheels only; Linux arm64 is local container evidence, not CI
+coverage. The compatibility matrix and provenance example are updated;
+historical 0.35.1 notes in `docs/implementation-notes.md` are retained
+with a minimal addendum. The production Docker image remains
+`linux/amd64`.

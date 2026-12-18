@@ -4,28 +4,33 @@ AnnotateR's support policy is **verified support only**: a platform is
 listed as supported only after an installed wheel has been built and
 executed there with the real engines. Wheel availability is a precondition,
 not a certification. This matrix records the configurations verified for
-the M3.3f release-readiness increment (2026-12-18) and the ones that stay
+the Polars-Bio 0.35.1 → 0.38.0 dependency upgrade (2026-12-18), together
+with the M3.3f release-readiness evidence, and the ones that stay
 deferred or unsupported.
 
 ## Matrix
 
 | Configuration | Observed runtime architecture | Python | Installation method | Engines verified | Status | Evidence |
 |---|---|---|---|---|---|---|
-| **Linux x86_64** | `platform.system() = Linux`, `platform.machine() = x86_64`; installed wheel tags `cp310-abi3-manylinux_2_17_x86_64` / `cp310-abi3-manylinux2014_x86_64` (polars-bio) and `cp312-cp312-manylinux_2_24_x86_64` / `cp312-cp312-manylinux_2_28_x86_64` (pybedtools, pysam) | 3.12.16 (CPython) | Local candidate wheel `annotater-0.1.0-py3-none-any.whl` installed into a clean venv without the `app` extra; `annotater[app]` installed separately for the app smoke | Bedtools (`bedtools v2.31.1`) and Polars-Bio | **Verified** (executed 2026-12-18 in a container-emulated `linux/amd64` `python:3.12-slim` container on an Apple Silicon host) | `packaging_contract_smoke.py core`, `cli` (both engines + provenance) and `app` all passed outside the checkout against the candidate wheel in a clean venv |
-| **macOS arm64 (Apple Silicon)** | `platform.system() = Darwin`, `platform.machine() = arm64` (Apple M1 Pro); installed wheel tags `cp310-abi3-macosx_11_0_arm64` (polars-bio) and `cp312-cp312-macosx_11_0_arm64` (pybedtools, pysam) | 3.12.13 (CPython) | Same local candidate wheel in a clean venv without the `app` extra; `annotater[app]` extra separately | Bedtools (`bedtools v2.31.1`) and Polars-Bio | **Verified** (executed 2026-12-18 natively on the arm64 host) | `packaging_contract_smoke.py core`, `cli` (both engines + provenance) and `app` all passed outside the checkout against the candidate wheel in a clean venv |
-| **macOS x86_64 (Intel)** | Runtime architecture recorded by the smoke (`platform.machine()` + installed dependency wheel tags) when the CI row runs | 3.12 | Same wheel/clean-venv smoke | Bedtools and Polars-Bio (configured) | **Candidate — verification configured in CI, result pending its first run (not yet observed in this worktree).** The `packaging-contract` matrix includes the standard GitHub-hosted Intel runner `macos-26-intel` (x64). No Intel macOS host was available locally for M3.3f execution; keep support conditional until a CI run records a passing result. | Second matrix row in `.github/workflows/python-tests.yml` (`packaging-contract`); smoke logs record the observed architecture |
-| **Linux arm64** | Not verified | 3.12 if built from source | — | — | **Deferred**: the pinned `polars-bio` release publishes no `linux/aarch64` wheel; a Rust build from source would be required. Not supported in the first release. | ADR 0001 platform policy, `docs/references.md` |
+| **Linux x86_64** | `platform.system() = Linux`, `platform.machine() = x86_64`; installed wheel tags observed in M3.3f (Polars-Bio 0.35.1) `cp310-abi3-manylinux_2_17_x86_64` / `cp310-abi3-manylinux2014_x86_64` (polars-bio) and `cp312-cp312-manylinux_2_24_x86_64` / `cp312-cp312-manylinux_2_28_x86_64` (pybedtools, pysam). Polars-Bio 0.38.0 publishes `cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64` | 3.12.16 (CPython) | Local candidate wheel `annotater-0.1.0-py3-none-any.whl` installed into a clean venv without the `app` extra; `annotater[app]` installed separately for the app smoke | Bedtools (`bedtools v2.31.1`) and Polars-Bio 0.35.1 in the local M3.3f run; this PR's `packaging-contract` CI job re-verifies the row with Polars-Bio 0.38.0 on `ubuntu-latest` (result not yet observed in this worktree) | **Verified** (executed 2026-12-18 in a container-emulated `linux/amd64` `python:3.12-slim` container on an Apple Silicon host; local Polars-Bio 0.38.0 validation on this architecture is delegated to this PR's CI re-run) | `packaging_contract_smoke.py core`, `cli` (both engines + provenance) and `app` all passed outside the checkout against the M3.3f candidate wheel in a clean venv; the Polars-Bio 0.38.0 CI re-run is configured in this PR |
+| **macOS arm64 (Apple Silicon)** | `platform.system() = Darwin`, `platform.machine() = arm64` (Apple M1 Pro, Darwin 27.2.0); installed wheel tags `cp311-abi3-macosx_11_0_arm64` (polars-bio 0.38.0), `cp310-abi3-macosx_11_0_arm64` (datafusion 55.0.0) and `cp312-cp312-macosx_11_0_arm64` (pybedtools 0.12.1, pysam 0.24.1) | 3.12.13 (CPython) | Same local candidate wheel in a clean venv without the `app` extra; `annotater[app]` extra separately | Bedtools (`bedtools v2.31.1`) and Polars-Bio 0.38.0 | **Verified** (executed 2026-12-18 natively on the arm64 host) | `packaging_contract_smoke.py core`, `cli` (both engines + provenance with `runtime.engine_packages.polars-bio == "0.38.0"`) and `app` all passed outside the checkout against the 0.38.0 candidate wheel in a clean venv |
+| **macOS x86_64 (Intel)** | Runtime record `machine: x86_64` from the smoke log on the standard GitHub-hosted Intel runner `macos-26-intel`; installed dependency wheel tags are recorded in the smoke log | 3.12 | Same wheel/clean-venv smoke | Bedtools and Polars-Bio (both engines; `cli` smoke runs both) | **Verified** (PR #101 `packaging-contract` job on `macos-26-intel` passed; run id `50374957280`, job id `155411331354`; runtime record `machine: x86_64`). This PR's CI re-verifies the row with Polars-Bio 0.38.0 (result not yet observed in this worktree). | PR #101 `packaging-contract` workflow run/job logs; second matrix row in `.github/workflows/python-tests.yml`; smoke logs record the observed architecture |
+| **Linux arm64** | `platform.system() = Linux`, `platform.machine() = aarch64`, `platform.release() = 7.0.14-linuxkit`; Debian GNU/Linux 13 (trixie), glibc 2.41; installed wheel tags `cp311-abi3-manylinux_2_28_aarch64` (polars-bio 0.38.0), `cp310-abi3-manylinux_2_28_aarch64` (datafusion 55.0.0), `cp312-cp312-manylinux_2_28_aarch64` (pyarrow 24.0.0) and `cp312-cp312-manylinux_2_24_aarch64` / `cp312-cp312-manylinux_2_28_aarch64` (pybedtools 0.12.1, pysam 0.24.1) | 3.12.16 (CPython) | Local candidate wheel `annotater-0.1.0-py3-none-any.whl` installed with binary-only `pip install` (`only-binary=:all:`) into a clean venv without the `app` extra (no source build); `pip install "<wheel>[app]"` in a separate clean venv for the app smoke | Bedtools (`bedtools v2.31.1`) and Polars-Bio 0.38.0 | **Verified for installed-wheel CLI/core compatibility by local native-container evidence — NOT CI-covered.** Executed 2026-12-18 in a native `linux/arm64` `python:3.12-slim` container on an Apple Silicon host (Apple M1 Pro). The application-extra import smoke also passed; a built arm64 container image was not verified (`Dockerfile` still pins `linux/amd64`). | `packaging_contract_smoke.py core`, `cli` (both engines + provenance with `runtime.engine_packages.polars-bio == "0.38.0"`) and `app` passed outside the checkout against the candidate wheel; binary-only `pip install` (`only-binary=:all:`) downloaded `polars_bio-0.38.0-cp311-abi3-manylinux_2_28_aarch64.whl` (binary wheels for all native dependencies); independent `sha256sum` matched the recorded input/output digests. Local evidence only; the CI matrix does not include Linux arm64. |
 | **Windows x86_64** | Not verified | — | — | — | **Unsupported** in the first release: `pysam` (a `pybedtools` dependency) has no Windows wheels. | ADR 0001 platform policy |
 | **Python 3.13 / 3.14** | n/a | 3.13, 3.14 | — | — | **Not verified.** `requires-python` remains `>=3.12,<3.15` (the exact pins can resolve), but no CI or installed-wheel verification covers these versions and the package classifiers claim **only Python 3.12**. | `pyproject.toml`; CI matrix Python 3.12 |
 
 The Linux x86_64 verification was executed in a `linux/amd64` container on
-an Apple Silicon host (container-emulated x86_64); the macOS arm64
-verification ran natively on the arm64 host. For both verified rows the
-runtime architecture was recorded from the actual executions
-(`platform.machine()` and the `WHEEL` metadata of the pip-downloaded
-binary dependency wheels), not inferred from a runner label. The local
-candidate wheel is pure Python (`py3-none-any`); the platform-specific
-dependency wheels establish the architecture evidence.
+an Apple Silicon host (container-emulated x86_64; Polars-Bio 0.35.1,
+re-run by this PR's CI for 0.38.0). The macOS arm64 verification with
+Polars-Bio 0.38.0 ran natively on the arm64 host. The Linux arm64
+verification with Polars-Bio 0.38.0 ran natively in a `linux/arm64`
+container on the same Apple Silicon host; that is local native-container
+evidence, not CI coverage. For every verified row the runtime architecture
+was recorded from the actual executions (`platform.machine()` and the
+`WHEEL` metadata of the pip-downloaded binary dependency wheels), not
+inferred from a runner label. The local candidate wheel is pure Python
+(`py3-none-any`); the platform-specific dependency wheels establish the
+architecture evidence.
 
 ## Python version
 
@@ -55,12 +60,18 @@ dependency wheels establish the architecture evidence.
 
 ## Verification method and reproducibility
 
-The `packaging-contract` CI job in `.github/workflows/python-tests.yml` is
-configured for this PR (including the Bedtools install and smoke) to build
-the wheel, install it into a clean virtualenv **without** the `app` extra,
-and run the same `scripts/packaging_contract_smoke.py` modes from outside
-the checkout with an empty `PYTHONPATH`; **its result is pending the
-first run and is not presented as evidence above.** The modes are:
+The `packaging-contract` CI job in `.github/workflows/python-tests.yml`
+builds the wheel, installs it into a clean virtualenv **without** the
+`app` extra, and runs the same `scripts/packaging_contract_smoke.py` modes
+from outside the checkout with an empty `PYTHONPATH`; it installs the
+`bedtools` binary on Linux and macOS so both engines are verified from the
+installed wheel. PR #101 passed this job across the full matrix
+(`ubuntu-latest`, `macos-latest`, `macos-26-intel`; Intel runtime record
+`machine: x86_64`, run id `50374957280`, job id `155411331354`). The
+Polars-Bio 0.38.0 upgrade re-runs the job on the same matrix; **its result
+is not yet observed in this worktree and is not presented as evidence
+above.** Linux arm64 is not a CI matrix runner; its row above records
+local native-container verification only. The modes are:
 
 1. `core` — web stack not importable; bundled chromosome registry loads;
    a real Polars-Bio annotation runs through the installed core.
