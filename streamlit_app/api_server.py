@@ -7,7 +7,6 @@ and coordinate normalizers, serving REST endpoints for the modern React frontend
 from __future__ import annotations
 
 import asyncio
-import io
 import logging
 import os
 import shutil
@@ -46,11 +45,10 @@ from streamlit_app.api_sessions import (
 from streamlit_app.config import Settings
 from streamlit_app.core import (
     CanonicalSchemaError,
-    CustomParser,
     FormatDetector,
     VCFExportError,
-    build_annotated_vcf,
     extension_authoritative_for,
+    io_runs,
     normalize_intervals,
     parse_and_normalize,
 )
@@ -690,28 +688,19 @@ def _detect_parse_and_normalize(
     upload is parsed (a blocked loop would stall every co-tenant session and
     the container healthcheck).
 
-    It touches only the on-disk temp file and returns a freshly built
-    DataFrame, so it shares no mutable state with the loop or any other
-    session and is safe to run concurrently on several worker threads.
-    Returns ``(fmt, df, needs_mapping)``.
+    The loading logic itself lives in the shared internal
+    :mod:`streamlit_app.core.io_runs` module (ADR 0002); this wrapper keeps the
+    module-level seam while forwarding the API module's current parser /
+    normalizer bindings so existing monkeypatch seams keep applying at call
+    time. Returns ``(fmt, df, needs_mapping)``.
     """
-    fmt = FormatDetector.detect(temp_path)
-    if fmt == "custom":
-        df = CustomParser.parse(temp_path)
-        # A custom coordinate file always requires an explicit column
-        # mapping: the declared coordinate system cannot be inferred from
-        # the file (Streamlit behaves the same way). A custom annotation
-        # is normalized in place when it already exposes the canonical
-        # columns.
-        needs_mapping = role == "query" or not all(
-            c in df.columns for c in ("chr", "start", "end")
-        )
-        if not needs_mapping and role == "annot":
-            df = normalize_intervals(df, coordinate_system=declared or "0-based")
-    else:
-        df = parse_and_normalize(temp_path, fmt=fmt, declared_system=declared)
-        needs_mapping = False
-    return fmt, df, needs_mapping
+    return io_runs.load_uploaded_dataset(
+        temp_path,
+        role,
+        declared,
+        parse_and_normalize_fn=parse_and_normalize,
+        normalize_intervals_fn=normalize_intervals,
+    )
 
 
 @app.post("/api/upload")
@@ -1000,18 +989,6 @@ class ColumnMappingRequest(BaseModel):
     query_rev: Optional[str] = Field(None, max_length=_REVISION_MAX_LENGTH)
 
 
-def _declared_coordinate_system(option: Optional[str]) -> str:
-    """UI coordinate-system selector -> explicit system.
-
-    Only an explicit ``1-based`` declaration selects 1-based; everything else
-    (including ``Auto-detect``) defaults to ``0-based``, exactly as the
-    Streamlit app resolves it for custom files.
-    """
-    if option and option.startswith("1-based"):
-        return "1-based"
-    return "0-based"
-
-
 @app.post("/api/apply-mapping")
 def apply_mapping(req: ColumnMappingRequest, session: Session = Depends(get_session)):
     """Applies custom column mappings to a delimited coordinate file.
@@ -1070,26 +1047,16 @@ def apply_mapping(req: ColumnMappingRequest, session: Session = Depends(get_sess
                 detail=f"{field_name} {column!r} is not a column of the query file",
             )
 
-    system = _declared_coordinate_system(req.coord_system)
-    unmapped_cols = [
-        c for c in columns
-        if c not in (req.chr_col, req.start_col, end_col, strand_col)
-    ]
-
     try:
-        mapped_df = CustomParser.map_columns(
-            raw_df, req.chr_col, req.start_col, end_col, unmapped_cols
+        mapped_df = io_runs.apply_custom_mapping(
+            raw_df,
+            chr_col=req.chr_col,
+            start_col=req.start_col,
+            end_col=end_col,
+            strand_col=strand_col,
+            coord_system=req.coord_system,
+            normalize_intervals_fn=normalize_intervals,
         )
-        if strand_col is not None:
-            mapped_df["strand"] = raw_df[strand_col]
-        if end_col is None:
-            # A single position is exactly one base in the declared source
-            # system (see the Streamlit mapping UI for the rationale).
-            start_numeric = pd.to_numeric(mapped_df["start"], errors="coerce")
-            mapped_df["end"] = (
-                start_numeric if system == "1-based" else start_numeric + 1
-            )
-        mapped_df = normalize_intervals(mapped_df, coordinate_system=system)
     except (CanonicalSchemaError, ValueError, KeyError) as exc:
         raise HTTPException(status_code=400, detail=f"Column mapping failed: {exc}")
 
@@ -1487,77 +1454,49 @@ def export_results(
 ):
     """Downloads results in CSV, TSV, Excel, or VCF format."""
     res = _bound_result(session, result_rev, "No results found to export")
-    df = res["df"]
-    if filter_type == "matched" and "has_overlap" in df.columns:
-        export_df = df[df["has_overlap"] == True]
-    elif filter_type == "unmatched" and "has_overlap" in df.columns:
-        export_df = df[df["has_overlap"] == False]
-    else:
-        export_df = df
+    export_df = io_runs.filter_export_rows(res["df"], filter_type)
+
+    try:
+        content = io_runs.serialize_export(
+            export_df,
+            fmt,
+            coord_format=res.get("coord_format"),
+            original_header_lines=res.get("vcf_header_lines"),
+            contig_renames=res.get("vcf_contig_renames"),
+        )
+    except io_runs.UnsupportedExportFormatError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except io_runs.VCFQueryRequiredError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except ChromosomeContigCollisionError:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "VCF export unavailable: some normalized chromosome "
+                "names share contig metadata that conflicts. Choose a "
+                "different source assembly for this input."
+            ),
+        )
+    except VCFExportError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
 
     if fmt == "csv":
-        csv_data = export_df.to_csv(index=False)
-        return Response(
-            content=csv_data,
-            media_type="text/csv",
-            headers={"Content-Disposition": "attachment; filename=annotated_intervals.csv"},
-        )
+        media_type = "text/csv"
+        filename = "annotated_intervals.csv"
     elif fmt == "tsv":
-        tsv_data = export_df.to_csv(index=False, sep="\t")
-        return Response(
-            content=tsv_data,
-            media_type="text/tab-separated-values",
-            headers={"Content-Disposition": "attachment; filename=annotated_intervals.tsv"},
-        )
+        media_type = "text/tab-separated-values"
+        filename = "annotated_intervals.tsv"
     elif fmt == "xlsx":
-        buf = io.BytesIO()
-        with pd.ExcelWriter(buf, engine="openpyxl") as writer:
-            export_df.to_excel(writer, index=False, sheet_name="Annotated")
-        return Response(
-            content=buf.getvalue(),
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": "attachment; filename=annotated_intervals.xlsx"},
-        )
-    elif fmt == "vcf":
-        # VCF export is only meaningful for VCF query input: the exporter
-        # fabricates records from canonical intervals, so REF/ALT would be
-        # synthetic placeholders for BED/GFF/CSV input. The released
-        # Streamlit app gated this on ``coord_format == "vcf"``; enforce the
-        # same rule at the HTTP boundary, independently of the frontend.
-        if res.get("coord_format") != "vcf":
-            raise HTTPException(
-                status_code=400,
-                detail=(
-                    "VCF export is only available when the query input is a "
-                    "VCF file; this result was produced from "
-                    f"{res.get('coord_format') or 'an unknown'} input. Export "
-                    "as CSV, TSV or Excel instead."
-                ),
-            )
-        try:
-            vcf_str = build_annotated_vcf(
-                export_df,
-                original_header_lines=res.get("vcf_header_lines"),
-                contig_renames=res.get("vcf_contig_renames"),
-            )
-        except ChromosomeContigCollisionError:
-            raise HTTPException(
-                status_code=409,
-                detail=(
-                    "VCF export unavailable: some normalized chromosome "
-                    "names share contig metadata that conflicts. Choose a "
-                    "different source assembly for this input."
-                ),
-            )
-        except VCFExportError as exc:
-            raise HTTPException(status_code=422, detail=str(exc))
-        return Response(
-            content=vcf_str,
-            media_type="text/plain",
-            headers={"Content-Disposition": "attachment; filename=annotated_variants.vcf"},
-        )
+        media_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        filename = "annotated_intervals.xlsx"
     else:
-        raise HTTPException(status_code=400, detail=f"Unsupported format {fmt}")
+        media_type = "text/plain"
+        filename = "annotated_variants.vcf"
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
 
 
 # ---------------------------------------------------------------------------
