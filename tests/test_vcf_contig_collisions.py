@@ -242,6 +242,85 @@ def test_app_still_exports_when_collapsing_contigs_are_identical():
     assert not at.exception and not at.error
 
 
+def test_api_export_conflicting_collapse_is_409_and_cli_exits_2(tmp_path):
+    """Focused coverage for the interface failure of a conflicting ##contig
+    collapse: the API export refuses with 409 (never a silent merge), and the
+    CLI refuses before publishing with exit 2 (output absent)."""
+    from streamlit_app import api_server, cli
+    from streamlit_app.api_server import app
+    from streamlit_app.api_sessions import SessionStore
+    from tests.interface_parity.adapters import ApiAdapter
+    from tests.interface_parity.cases import upload_action
+    from tests.interface_parity.cli_adapter import run_cli
+    from tests.revision_client import RevisionClient
+
+    query = (
+        b"##fileformat=VCFv4.2\n"
+        b"##contig=<ID=1,length=100>\n"
+        b"##contig=<ID=chr1,length=101>\n"
+        b'##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+        b"#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n"
+        b"1\t100\tv1\tA\tT\t50\tPASS\t.\tGT\t0/1\n"
+    )
+    annot = b"##gff-version 3\nchr1\tsrc\tgene\t50\t250\t.\t+\t.\tID=g1\n"
+    execute_payload = {
+        "engine": "polars-bio",
+        "mode": "overlap",
+        "assembly": "GRCh38",
+        "chr_naming": "ucsc",
+    }
+
+    api_server.store = SessionStore()
+    client = RevisionClient(app)
+    try:
+        ApiAdapter(client).run_actions(
+            [
+                upload_action(
+                    "query", "q.vcf", query, "Auto-detect", label="upload_query"
+                ),
+                upload_action(
+                    "annot", "a.gff3", annot, "Auto-detect", label="upload_annot"
+                ),
+            ]
+        )
+        executed = client.post("/api/execute", json=execute_payload)
+        assert executed.status_code == 200, executed.text
+        exported = client.get("/api/export/vcf")
+    finally:
+        client.close()
+    assert exported.status_code == 409, exported.text
+    assert "VCF export unavailable" in exported.json()["detail"]
+    assert "conflict" in exported.json()["detail"]
+
+    query_path = tmp_path / "q.vcf"
+    annot_path = tmp_path / "a.gff3"
+    query_path.write_bytes(query)
+    annot_path.write_bytes(annot)
+    output = tmp_path / "out.vcf"
+    run = run_cli(
+        [
+            "annotate",
+            "--query",
+            str(query_path),
+            "--annotation",
+            str(annot_path),
+            "--engine",
+            "polars-bio",
+            "--assembly",
+            "GRCh38",
+            "--chr-naming",
+            "ucsc",
+            "--output",
+            str(output),
+        ]
+    )
+    assert run.exit_code == 2, (run.stdout, run.stderr)
+    assert run.stdout == ""
+    assert "disagree on" in run.stderr and "length" in run.stderr
+    assert not output.exists()
+    assert list(tmp_path.glob(".annotater-*")) == []
+
+
 def test_both_engines_export_identical_vcf_after_a_compatible_collapse():
     """Integration boundary: query contigs ``1`` and ``chr1`` collapse to
     ``chr1`` with identical metadata; Bedtools and Polars-Bio must export the
