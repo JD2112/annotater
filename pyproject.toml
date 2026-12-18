@@ -14,22 +14,31 @@ requires-python = ">=3.12,<3.15"
 # policy established by Task 2.5 for the audited reproducible environment
 # (SPEC.md imposes no pinning requirement): the pins match the audited
 # supported environment (docs/implementation-notes.md).
+# ADR 0001: this base install is the scientific runtime (plus the future
+# CLI); the web/application stack lives in the single `app` extra.
 dependencies = [
-    "anyio==4.15.1",
-    "streamlit==1.64.0",
     "pandas==3.0.6",
     "numpy==2.5.3",
     "pybedtools==0.12.1",
     "polars==1.44.2",
     "polars-bio==0.35.1",
     "openpyxl==3.1.5",
-    "plotly==7.1.0",
-    "fastapi==0.143.0",
-    "python-multipart==0.0.32",
 ]
 
 [project.optional-dependencies]
+# ADR 0001: the single application extra (FastAPI server + legacy
+# Streamlit app). anyio is imported only by api_server / api_registry.
+app = [
+    "streamlit==1.64.0",
+    "plotly==7.1.0",
+    "fastapi==0.143.0",
+    "python-multipart==0.0.32",
+    "anyio==4.15.1",
+]
 dev = [
+    # Self-reference so development/CI environments still install the
+    # application stack the test suite imports (api_server and streamlit).
+    "annotater[app]",
     "pytest==9.1.1",
     "pytest-cov==7.1.0",
     "black==26.5.1",
@@ -51,4 +60,48 @@ packages = ["streamlit_app"]
 exclude = [
   "streamlit_app/core/chrom_registry/upstream/",
   "streamlit_app/core/chrom_registry/sources.json",
+]
+
+[tool.hatch.build.targets.sdist]
+# Minimal source distribution: the installable package source plus release
+# metadata only. Development and repository artefacts (tests, frontend,
+# docs site, audits, benchmarks, docs, data, node_modules, virtualenvs,
+# scratch) are excluded.
+include = [
+  "/streamlit_app",
+  "/pyproject.toml",
+  "/README.md",
+  "/LICENSE",
+  "/CITATION.cff",
+]
+exclude = [
+  # Top-level paths are anchored with a leading slash so the pattern does
+  # not also prune nested package directories (e.g. the bundled
+  # streamlit_app/core/chrom_registry/data registries).
+  "/tests",
+  "/frontend",
+  "/site",
+  "/audits",
+  "/benchmarks",
+  "/docs",
+  "/data",
+  "/node_modules",
+  "/.venv",
+  "/venv",
+  "/env",
+  "/scratch",
+  "__pycache__",
+  "*.py[cod]",
+  ".pytest_cache",
+  "/.gitignore",
+  "/.git",
+  "/.github",
+  "/.pi",
+  "/.agents",
+  "/.claude",
+  "/dist",
+  "/build",
+  "*.egg-info",
+  "*.log",
+  ".DS_Store",
 ]
