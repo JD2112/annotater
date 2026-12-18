@@ -37,7 +37,10 @@ merges):
 3. **M3.3c — shared internal I/O + API parity refactor** (owns the parity-harness core/API adapters and the pre-refactor baseline).
 4. **M3.3d — CLI implementation** (single-file output safety; `--provenance` excluded).
 5. **M3.3e — reproducibility record** (two-file publication, backup/rollback).
-6. **M3.3f — integration and release readiness** (no automatic
+6. **M3.3f — integration and release readiness** (must include: the
+   PyPI metadata statement that Python 3.12 is the only verified
+   version, the installed-wheel Bedtools smoke, and the final sdist
+   inspection; no automatic
    publication; final release identity is a separate maintainer
    decision).
 
