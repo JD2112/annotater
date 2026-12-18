@@ -275,6 +275,18 @@ def parse_and_normalize(
     - ``parse_kwargs`` are forwarded to the format parser (for example
       ``feature_types`` for GFF/GTF).
 
+    Provenance is carried in ``df.attrs`` (never as columns):
+
+    - ``source_coordinate_system``: the **source** coordinate system this
+      parse applied (the value handed to :func:`normalize_intervals`). It is
+      NOT the coordinate model of the returned frame, which is always
+      canonical 0-based half-open. It is always overwritten on every parse.
+      Because pandas propagates ``attrs`` onto derived frames, the key may
+      appear on them where it describes provenance, not their coordinates.
+      Callers reporting the applied system must read this key.
+    - ``vcf_header_lines``: the original VCF ``##`` metadata lines, carried
+      for VCF export restoration (present only when the parser set it).
+
     Custom files have no fixed coordinate columns before explicit column
     mapping, so they raise ``ValueError`` here; normalize the mapped
     frame directly with :func:`normalize_intervals`.
@@ -299,6 +311,12 @@ def parse_and_normalize(
     extension = Path(str(filepath)).suffix.lower()
     system = coordinate_system_for(fmt_key, declared_system, extension=extension)
     result = normalize_intervals(df, coordinate_system=system)
+    # The applied source coordinate system is provenance, not the coordinate
+    # model of the returned frame (always canonical 0-based half-open):
+    # expose the parser's actual decision via attrs for callers reporting it
+    # (issue #68). Always overwrite, including any value copied from the
+    # pre-normalization frame by normalize_intervals.
+    result.attrs['source_coordinate_system'] = system
     # VCF ## header metadata is provenance/serialization metadata, not
     # interval content: carry it on the returned frame (via attrs, so the
     # column schema is unchanged) so the VCF export path can restore it.
