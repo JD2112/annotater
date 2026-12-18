@@ -70,9 +70,9 @@ or biology claims differ).
 |---|---|
 | Destination does not exist | Write normally (atomic temp-then-rename). |
 | Destination exists (no `--force`) | **Refuse, exit 2.** No automatic overwrite of scientific results. |
-| Destination exists with `--force` | Atomic overwrite (temp file, then rename). |
+| Destination exists with `--force` | Atomic overwrite in single-file mode (temp file, then rename); in two-file mode the destination is briefly moved aside — see the crash states below. |
 | Execution fails before publication | No output or provenance file is created or modified; previous destinations untouched. |
-| Publication fails after the output was published (`--force` in effect) | The overwritten destination is restored from its pre-publish backup; the crash window below is the documented exception. |
+| Publication failure at any step after the backup is taken (`--force` in effect) | The previous destination is restored from its pre-publish backup; the crash window below is the documented exception. |
 | Output/provenance path aliases an input or the other destination (including symlink aliases, compared on resolved real paths) | **Refuse, exit 2 — even with `--force`.** |
 
 ### Two-file publication semantics (honest, non-transactional)
@@ -83,19 +83,28 @@ destination directory (same filesystem, so the final rename is atomic).
 
 Publication order: output first, then provenance. Under `--force` the
 existing destination is renamed to a temporary backup beside it *before*
-the new output is published. If provenance publication fails after the
-output was published, the CLI performs a **best-effort rollback**: the
-backup is restored (renamed back), so the previous output survives, and
-the CLI exits 1 with a precise message. On success the backup is deleted.
+the new output is published. Any publication failure after the backup step — whether the rename
+publishing the new output itself fails, or the provenance publication
+fails after the output was published — triggers a **best-effort
+rollback**: the backup is restored (renamed back), so the previous output
+survives, and the CLI exits 1 with a precise message. On success the backup is deleted.
 Without `--force` there was no previous destination, so rollback simply
 removes the freshly published output.
 
-What is explicitly **not** promised: no filesystem transaction spans the
-two renames; a crash between them can leave the new output published
-without the provenance record and without the restored backup. The
-window is minimal and documented rather than hidden. Two separate
-renames are not an atomic transaction and this contract does not claim
-they are.
+What is explicitly **not** promised: no filesystem transaction spans
+the publication steps (backup rename, output rename, provenance rename,
+backup deletion). A crash can therefore leave: the new output published
+without the provenance record; the destination briefly absent with the
+backup beside it (a crash between the backup and the output publish); or
+an orphaned backup file after a successful publication (a crash before
+cleanup). In every crash case the backup file survives on disk next to
+the destination, so the previous output can be recovered by hand. The
+window is minimal and documented rather than hidden. Separate renames
+are not an atomic transaction and this contract does not claim they
+are; an implementation MAY keep the destination present throughout by
+taking the backup as a hard link (`os.link`) instead of a rename-aside —
+that is an M3.3e implementation option to evaluate, not a promise of
+this contract.
 
 ### stdout semantics
 
