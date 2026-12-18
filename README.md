@@ -171,7 +171,7 @@ cd annotater
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt   # fully pinned, generated from uv.lock
-# or, to install exactly uv.lock: uv sync --frozen
+# or, to install exactly uv.lock: uv sync --frozen --extra dev
 (cd frontend && npm ci && npm run build)
 uvicorn streamlit_app.api_server:app --host 0.0.0.0 --port 8000
 # -> http://localhost:8000
