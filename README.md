@@ -36,19 +36,23 @@ containerized local application (one multi-arch `linux/amd64` and
 generation — as a hosted web deployment on SciLifeLab Serve (a
 project-restricted pre-release beta running the Streamlit-generation
 `0.1.0-rc2` image; among formally released pre-releases, the latest
-published image is `0.1.0-rc3`, also a Streamlit-generation image). The
-`0.1.0` release and its `0.1.0-rc4` candidate use the React/FastAPI
-interface; the `0.1.0-rc4` image is published on GHCR
+published pre-release image is `0.1.0-rc3`, also a Streamlit-generation
+image). The `0.1.0` release and its `0.1.0-rc4` candidate use the
+React/FastAPI interface; the `0.1.0-rc4` image is published on GHCR
 (`ghcr.io/pyrevo/annotater:0.1.0-rc4`, also
 `ghcr.io/pyrevo/annotater:sha-dac7f77`; source commit
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)
 as an image-only release candidate that is never tagged or released. The
-v0.1.0 release is published from the frozen release commit via
-`release-ghcr` (multi-arch tags `0.1.0` and `sha-<shortsha>`, git tag
-`v0.1.0`, non-prerelease GitHub Release, Zenodo archival in the existing
-concept); its verified identifiers will be recorded in the release plan on
-`main` after publication, in a follow-up update once verified. There is no
+v0.1.0 release is published from the frozen release commit
+`5ec39ef864998119ef569faaaec673ceff8a1a51` via `release-ghcr` (multi-arch
+tags `ghcr.io/pyrevo/annotater:0.1.0` and
+`ghcr.io/pyrevo/annotater:sha-5ec39ef`, manifest digest
+`sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`,
+git tag `v0.1.0`, non-prerelease
+[GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0),
+Zenodo version DOI `10.5281/zenodo.25406141`; the full verified record is
+in the [release plan](docs/release-plan-0.1.0.md)). There is no
 floating `latest` tag, no PyPI package
 (PyPI publication is not authorized), and no SciLifeLab Serve deployment of
 v0.1.0.
@@ -147,10 +151,15 @@ docker run --rm \
 the same digest is also tagged `sha-7592b9d`). It is the **Streamlit**
 generation, not the React/FastAPI application described on this branch.
 `main` may contain changes made after it, and there is no `latest` tag.
-The stable `v0.1.0` release is published from the frozen release commit as
-a multi-arch `0.1.0` image (tags `0.1.0` and `sha-<shortsha>`); its
-verified identifiers will be recorded in the release plan on `main` after
-publication, in a follow-up update once verified. The earlier `0.1.0-rc1`
+The stable `v0.1.0` release is published from the frozen release commit
+`5ec39ef864998119ef569faaaec673ceff8a1a51` as a multi-arch `0.1.0` image
+(tags `ghcr.io/pyrevo/annotater:0.1.0` and
+`ghcr.io/pyrevo/annotater:sha-5ec39ef`; manifest digest
+`sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`),
+with git tag `v0.1.0`, non-prerelease
+[GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0)
+and Zenodo version DOI `10.5281/zenodo.25406141` (the verified record is
+in the [release plan](docs/release-plan-0.1.0.md)). The earlier `0.1.0-rc1`
 and `0.1.0-rc2` remain published as
 historical release candidates. Always use an explicit tag.
 
@@ -168,18 +177,25 @@ tag (image tags and container deployment are documented in
 ### Current source build (React/FastAPI; v0.1.0 generation)
 
 The `main` branch builds the React/FastAPI application. The stable `v0.1.0`
-release is published from the frozen release commit as a multi-architecture
-(`linux/amd64` and `linux/arm64`) image with tags `0.1.0` and
-`sha-<shortsha>`. The earlier `0.1.0-rc4` candidate image remains on GHCR
+release is published from the frozen release commit
+`5ec39ef864998119ef569faaaec673ceff8a1a51` as a multi-architecture
+(`linux/amd64` and `linux/arm64`) image with tags
+`ghcr.io/pyrevo/annotater:0.1.0` and
+`ghcr.io/pyrevo/annotater:sha-5ec39ef` (manifest digest
+`sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`),
+the `v0.1.0` git tag, a non-prerelease
+[GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0)
+with the wheel and sdist artifacts, and Zenodo archival with version DOI
+`10.5281/zenodo.25406141` (the full verified record, including the
+per-architecture digests, is in the
+[release plan](docs/release-plan-0.1.0.md)). The earlier `0.1.0-rc4`
+candidate image remains on GHCR
 (`ghcr.io/pyrevo/annotater:0.1.0-rc4`, also
 `ghcr.io/pyrevo/annotater:sha-dac7f77`; source commit
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)
-as an image-only release candidate that is never tagged or released; the
-verified v0.1.0 image digests, tag/Release URLs and Zenodo version DOI will
-be recorded in the release plan on `main` after publication, in a
-follow-up update once verified. Build and run it locally with Docker
-Compose:
+as an image-only release candidate that is never tagged or released. Build
+and run it locally with Docker Compose:
 
 ```bash
 docker compose up --build
@@ -338,23 +354,22 @@ latest published release:
 
 To cite one specific version, use a version DOI; the newest
 version-specific citation recorded in this repository identifies the
-pre-release `v0.1.0-rc3` with version DOI `10.5281/zenodo.23415802`:
+stable `v0.1.0` release with version DOI `10.5281/zenodo.25406141`:
 
-> Das, J., & Volpe, M. (2026). AnnotateR (Version v0.1.0-rc3)
+> Das, J., & Volpe, M. (2026). AnnotateR (Version v0.1.0)
 > [Computer software]. Zenodo.
-> <https://doi.org/10.5281/zenodo.23415802>
+> <https://doi.org/10.5281/zenodo.25406141>
 
 The in-app **Cite AnnotateR** button copies the Concept DOI form. The
-`v0.1.0` release is archived on Zenodo inside the same concept; its
-verified version DOI will be recorded together with the other release
-identifiers in the repository release plan on `main` in a reviewed
-post-publication update, which also updates the built-in citation
-(`frontend/src/citation.js`) and this version-specific citation. The
-Concept DOI is unaffected. Machine-readable metadata is maintained in
-[CITATION.cff](CITATION.cff): it identifies the `v0.1.0` stable release
-via `version` and `date-released`, and release DOIs will be recorded in a
-post-publication follow-up update on `main` in the repository release
-documentation rather than in the CFF.
+`v0.1.0` release is archived on Zenodo in record `25406141` inside the
+existing concept (the earlier pre-release `v0.1.0-rc3` remains archived
+under version DOI `10.5281/zenodo.23415802`); the built-in citation
+(`frontend/src/citation.js`) and this version-specific citation identify
+`v0.1.0`. The Concept DOI is unaffected. Machine-readable metadata is
+maintained in [CITATION.cff](CITATION.cff): it identifies the `v0.1.0`
+stable release via `version` and `date-released` (`2026-12-19`), and
+release DOIs stay out of the CFF (the verified release record is in the
+[release plan](docs/release-plan-0.1.0.md)).
 
 ## License
 

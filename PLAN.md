@@ -2,15 +2,15 @@
 
 **Status:** Completed — retained for provenance  
 **Branch at planning time:** `feature/polars-bio` (historical; merged to `main`)  
-**Last updated:** 2026-12-18 (M3.3 active-task section added; the parity plan below is unchanged)
+**Last updated:** 2026-12-19 (v0.1.0 stable release marked complete and recorded; the parity plan below is unchanged)
 
 > **Note (0.1.0-rc2 preparation):** the Polars-Bio parity implementation described below was completed before `0.1.0-rc2`. The parity plan below is kept unchanged as a historical record of sequencing and acceptance criteria; it is no longer the active roadmap (see the M3.3 active-task section above). `SPEC.md` remains the normative contract.
 
-## Active task — v0.1.0 stable release (authorized 2026-12-18)
+## Completed task — v0.1.0 stable release (completed 2026-12-19)
 
 Scope: publish the stable `v0.1.0` release from the frozen release commit
 on `main` — GHCR multi-architecture image (`linux/amd64` + `linux/arm64`,
-one manifest, tags `0.1.0` and `sha-<shortsha>`), git tag `v0.1.0`,
+one manifest, tags `0.1.0` and `sha-5ec39ef`), git tag `v0.1.0`,
 non-prerelease GitHub Release (wheel/sdist built from the tagged source plus
 a checksum manifest), and Zenodo archival in the existing concept. The
 "manual GUI acceptance" gate is closed by maintainer authorization
@@ -20,10 +20,19 @@ floating `latest` tag is published. Excluded / not authorized: PyPI
 publication and the PyPI distribution name, SciLifeLab Serve deployment,
 Windows verification. Frozen-commit rule: every statement in the frozen
 release tree must remain true in the tagged archive, so publication
-identifiers will be recorded only after verification in a reviewed
-follow-up change on `main`. Plan and record: `docs/release-plan-0.1.0.md`;
-decisions:
-`CONTEXT.md` (`## Decision: v0.1.0 stable release (2026-12-18)`).
+identifiers were recorded only after verification in a reviewed
+follow-up change on `main`. **Published and recorded (2026-12-19):** frozen
+release commit `5ec39ef864998119ef569faaaec673ceff8a1a51` (merge PR #104);
+multi-arch manifest digest
+`sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`
+(`release-ghcr` run `50448585803`); [GitHub
+Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0); Zenodo
+record `25406141` / version DOI `10.5281/zenodo.25406141` (Concept DOI
+`10.5281/zenodo.23415801` unchanged). Full record:
+`docs/release-plan-0.1.0.md`; citation follow-up applied in
+`frontend/src/citation.js`, its test, README and docs; decisions:
+`CONTEXT.md` (`## Decision: v0.1.0 stable release (2026-12-18)` and
+`## Record: v0.1.0 published (2026-12-19)`).
 
 ## Completed task — M3.3: AnnotateR CLI and PyPI distribution (design frozen 2026-12-18)
 

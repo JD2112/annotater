@@ -23,11 +23,12 @@ test('general citation uses the Zenodo Concept DOI', () => {
   assert.ok(text.includes(`https://doi.org/${CITATION.conceptDoi}`));
 });
 
-test('version-specific citation uses the RC3 version DOI and version', () => {
+test('version-specific citation uses the v0.1.0 version DOI and version', () => {
   const text = formatVersionCitation();
   assert.ok(text.includes(CITATION.versionDoi));
   assert.ok(text.includes(CITATION.version));
-  assert.ok(text.includes('Version v0.1.0-rc3'));
+  assert.ok(text.includes('Version v0.1.0'));
+  assert.ok(text.includes('https://doi.org/10.5281/zenodo.25406141'));
 });
 
 test('citations contain no placeholder text', () => {

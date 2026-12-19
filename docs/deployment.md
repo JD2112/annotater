@@ -51,7 +51,7 @@ AnnotateR's container has two generations, and this document covers both:
 | Entry point | Streamlit server, port **8501** | `start-script.sh` → Uvicorn, port **8000** |
 | Health path | `GET /_stcore/health` | `GET /health` |
 | State | Streamlit session state | in-memory API session store (single worker; see [Single-worker requirement](#single-worker-requirement)) |
-| Published tags | `0.1.0-rc3` (and `0.1.0-rc2`, running on the public beta) | `ghcr.io/pyrevo/annotater:0.1.0`, `ghcr.io/pyrevo/annotater:sha-<shortsha>` (v0.1.0 stable release, one multi-arch manifest with `linux/amd64` and `linux/arm64`; digests will be recorded in the release plan on `main` after publication, once verified), plus the image-only candidate `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (source `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`) |
+| Published tags | `0.1.0-rc3` (and `0.1.0-rc2`, running on the public beta) | `ghcr.io/pyrevo/annotater:0.1.0`, `ghcr.io/pyrevo/annotater:sha-5ec39ef` (v0.1.0 stable release from frozen commit `5ec39ef864998119ef569faaaec673ceff8a1a51`, one multi-arch manifest with `linux/amd64` and `linux/arm64`, manifest digest `sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`; full record in the release plan), plus the image-only candidate `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (source `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`) |
 
 The **Streamlit** generation is what the published `0.1.0-rc1`–`0.1.0-rc3`
 GHCR images and the current public beta deployment run, and the sections
@@ -194,13 +194,22 @@ workflow merge their digests into one multi-arch manifest and create the two
 final tags.
 
 The published `0.1.0-rc1`–`0.1.0-rc3` tags are **Streamlit** images. The
-stable `v0.1.0` release is published from the frozen release commit as one
-multi-arch (`linux/amd64` + `linux/arm64`) manifest under the immutable
-tags `0.1.0` and `sha-<shortsha>`; its manifest digest, per-architecture
-digests and workflow run will be recorded in
-[release-plan-0.1.0.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.0.md)
-on `main` after publication, once verified. The earlier `0.1.0-rc4`
-React/FastAPI candidate image built
+stable `v0.1.0` release is published from the frozen release commit
+`5ec39ef864998119ef569faaaec673ceff8a1a51` as one multi-arch
+(`linux/amd64` + `linux/arm64`) manifest under the immutable tags `0.1.0`
+and `sha-5ec39ef`, with the `v0.1.0` git tag, non-prerelease
+[GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0)
+and Zenodo version DOI `10.5281/zenodo.25406141`. Its manifest digest
+`sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`,
+per-architecture digests (`linux/amd64`
+`sha256:68d4b12c785e9cc1b2dd8c434390a3321c13a5e4d87a007e21021b5eedb1abea`,
+`linux/arm64`
+`sha256:62dd5370170eab5d79293e6e638ae5f56cdb3fb8753d4cc4783c07ac5d671598`)
+and `release-ghcr` workflow run
+[50448585803](https://github.com/pyrevo/annotater/actions/runs/50448585803)
+are recorded in
+[release-plan-0.1.0.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.0.md).
+The earlier `0.1.0-rc4` React/FastAPI candidate image built
 from commit `dac7f77` remains on GHCR as `0.1.0-rc4` (also `sha-dac7f77`;
 source commit `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)

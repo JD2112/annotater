@@ -21,10 +21,18 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 
 CONCEPT_DOI = "10.5281/zenodo.23415801"
-VERSION_DOI = "10.5281/zenodo.23415802"
+VERSION_DOI = "10.5281/zenodo.25406141"
+RC3_VERSION_DOI = "10.5281/zenodo.23415802"
 RC3_COMMIT = "7592b9de803ea19cc10042c2a10515c350d4fbfc"
 RC3_DIGEST = "sha256:d4ea46ae879c60c34f98fcabd3545e04281dea40ab56f432c0aa2a10a021f661"
 RC3_RUN = "37112430397"
+V010_COMMIT = "5ec39ef864998119ef569faaaec673ceff8a1a51"
+V010_DIGEST = "sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702"
+V010_GHCR_RUN = "50448585803"
+V010_RELEASE_URL = "https://github.com/pyrevo/annotater/releases/tag/v0.1.0"
+V010_WHEEL_SHA256 = "b18dad7d0da2a102509ac80f46218a455e79282c2595dc0c9c38463659fb75d5"
+V010_SDIST_SHA256 = "c6e5f957470175ff9c6c563c2a6e589cc3f6c2db3b5ae73f18281553cd28440c"
+V010_POST_MERGE_CI_RUN = "50416023799"
 
 
 def _read(relpath: str) -> str:
@@ -48,7 +56,7 @@ def test_frontend_citation_source_has_the_verified_identifiers():
     source = _read("frontend/src/citation.js")
     assert _js_value(source, "conceptDoi") == CONCEPT_DOI
     assert _js_value(source, "versionDoi") == VERSION_DOI
-    assert _js_value(source, "version") == "v0.1.0-rc3"
+    assert _js_value(source, "version") == "v0.1.0"
     assert _js_value(source, "title") == "AnnotateR"
 
 
@@ -67,6 +75,7 @@ def test_readme_documents_both_dois_and_the_zenodo_badge():
     assert CONCEPT_DOI in readme
     assert VERSION_DOI in readme
     assert f"zenodo.org/badge/DOI/{CONCEPT_DOI}.svg" in readme
+    assert "Version v0.1.0" in readme
     assert "v0.1.0-rc3" in readme
 
 
@@ -74,8 +83,15 @@ def test_readme_no_longer_claims_rc2_is_latest_published():
     normalized = _normalized(_read("README.md"))
     assert "latest published image is `0.1.0-rc2`" not in normalized
     assert "latest *published* pre-release image (source commit `4edb362" not in normalized
-    assert "latest published image is `0.1.0-rc3`" in normalized
+    assert "latest published image is `0.1.0-rc3`" not in normalized
     assert "`0.1.0-rc3` is the latest *published* pre-release image" in normalized
+    assert "latest published pre-release image is `0.1.0-rc3`" in normalized
+    assert "ghcr.io/pyrevo/annotater:0.1.0" in normalized
+    assert "ghcr.io/pyrevo/annotater:sha-5ec39ef" in normalized
+    assert V010_COMMIT in normalized
+    assert V010_DIGEST in normalized
+    assert V010_RELEASE_URL in normalized
+    assert VERSION_DOI in normalized
 
 
 # --- docs that describe the latest published image ----------------------
@@ -122,8 +138,24 @@ def test_release_plan_records_release_and_zenodo_dois():
     normalized = _normalized(_read("docs/release-plan-0.1.0.md"))
     assert CONCEPT_DOI in normalized
     assert VERSION_DOI in normalized
+    assert RC3_VERSION_DOI in normalized
     assert "releases/tag/v0.1.0-rc3" in normalized
     assert "zenodo.org/records/23415802" in normalized
+    assert "releases/tag/v0.1.0" in normalized
+    assert "zenodo.org/records/25406141" in normalized
+
+
+def test_release_plan_records_v010_publication():
+    normalized = _normalized(_read("docs/release-plan-0.1.0.md"))
+    assert V010_COMMIT in normalized
+    assert V010_DIGEST in normalized
+    assert V010_GHCR_RUN in normalized
+    assert V010_RELEASE_URL in normalized
+    assert VERSION_DOI in normalized
+    assert CONCEPT_DOI in normalized
+    assert V010_WHEEL_SHA256 in normalized
+    assert V010_SDIST_SHA256 in normalized
+    assert V010_POST_MERGE_CI_RUN in normalized
 
 
 def test_release_plan_does_not_present_rc3_as_the_final_release():

@@ -102,9 +102,15 @@ these, plan around them.
   ([Technical Reference](technical/scientific-contract.md)), but UI
   labels, page structure, and convenience features may change in later
   versions without migration guides. The `v0.1.0` release is published from
-  the frozen release commit as a multi-architecture (`linux/amd64` and
-  `linux/arm64`) container image, git tag `v0.1.0`, non-prerelease GitHub
-  Release and Zenodo archival in the existing concept. No PyPI package is
+  the frozen release commit `5ec39ef864998119ef569faaaec673ceff8a1a51` as a
+  multi-architecture (`linux/amd64` and `linux/arm64`) container image with
+  tags `ghcr.io/pyrevo/annotater:0.1.0` and
+  `ghcr.io/pyrevo/annotater:sha-5ec39ef` (manifest digest
+  `sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`),
+  git tag `v0.1.0`, non-prerelease
+  [GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0)
+  and Zenodo archival in the existing concept (version DOI
+  `10.5281/zenodo.25406141`). No PyPI package is
   published (the name `annotater` on PyPI is an unrelated project; PyPI
   publication is not authorized), and no `v0.1.0` service is deployed to
   SciLifeLab Serve — the hosted beta runs the legacy Streamlit generation.

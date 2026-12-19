@@ -2,22 +2,30 @@
 
 ## Current release state
 
-- **v0.1.0 stable release:** the stable release is published from the
-  frozen release commit on `main` (its tree becomes the `v0.1.0` git tag,
-  the non-prerelease GitHub Release source, the Zenodo snapshot and the
-  Docker image source). Authorized publication scope (maintainer
-  authorization, 2026-12-18): one multi-arch (`linux/amd64` + `linux/arm64`)
-  GHCR manifest tagged `0.1.0` and `sha-<shortsha>`, git tag `v0.1.0`, a
-  non-prerelease GitHub Release with the wheel/sdist built from the tagged
-  source plus a checksum manifest, and Zenodo archival in the existing
-  concept. **No floating `latest` tag is published. PyPI publication and the
-  PyPI name are NOT authorized; SciLifeLab Serve deployment is NOT
-  authorized for v0.1.0.** The verified release identifiers (frozen commit
-  SHA, tags, manifest and per-architecture digests, workflow run id,
+- **v0.1.0 stable release — published and recorded (2026-12-19):** the
+  stable release is published from the frozen release commit
+  `5ec39ef864998119ef569faaaec673ceff8a1a51` on `main` (merge PR #104),
+  tagged `v0.1.0` (annotated tag object
+  `8554c4442318c4dfc884ef7158b59d773bbcce67`). Authorized publication
+  scope (maintainer authorization, 2026-12-18): one multi-arch
+  (`linux/amd64` + `linux/arm64`) GHCR manifest tagged `0.1.0` and
+  `sha-5ec39ef` (manifest digest
+  `sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`;
+  `release-ghcr` workflow run
+  [50448585803](https://github.com/pyrevo/annotater/actions/runs/50448585803)),
+  the `v0.1.0` git tag, the non-prerelease
+  [GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0)
+  with the wheel/sdist built from the tagged source plus `SHA256SUMS`,
+  and Zenodo archival in the existing concept (version record `25406141`,
+  version DOI `10.5281/zenodo.25406141`; Concept DOI
+  `10.5281/zenodo.23415801`). The verified identifiers (frozen commit SHA,
+  tags, manifest and per-architecture digests, workflow run id,
   tag/release URLs, asset SHA-256 checksums, publication date, Zenodo
-  version DOI, smoke evidence) will be recorded in this plan in a
-  post-publication update on `main` once verified; see
-  [Post-publication citation and release-metadata updates](#post-publication-citation-and-release-metadata-updates).
+  version DOI, smoke evidence) are recorded in the
+  [v0.1.0 publication record](#v010-publication-record-verified-2026-12-19).
+  **No floating `latest` tag is published. PyPI publication and the PyPI
+  name are NOT authorized; SciLifeLab Serve deployment is NOT authorized
+  for v0.1.0.**
 - **RC1 was published:** the immutable image `0.1.0-rc1` exists in GHCR
   (see [Release-candidate publications](#release-candidate-publications)
   for the source commit and digest). That record is historical and is
@@ -74,10 +82,12 @@
   `10.5281/zenodo.23415801`; see
   [GitHub Release and Zenodo archive](#github-release-and-zenodo-archive)).
   Version metadata is aligned to `0.1.0`; the final `v0.1.0` release is
-  published from the frozen release commit with its own git tag,
-  non-prerelease GitHub Release, multi-arch `0.1.0` image and Zenodo
-  archival in the same concept, and its verified identifiers will be
-  recorded here in a post-publication update on `main` once verified.
+  published from the frozen release commit
+  `5ec39ef864998119ef569faaaec673ceff8a1a51` with its own `v0.1.0` git
+  tag, non-prerelease GitHub Release, multi-arch `0.1.0` image and Zenodo
+  archival in the same concept, and its verified identifiers are recorded
+  here (see
+  [v0.1.0 publication record](#v010-publication-record-verified-2026-12-19)).
 
 **License: RESOLVED (2026-09-28).** The maintainers selected
 BSD-3-Clause as the canonical license for the current AnnotateR
@@ -104,12 +114,13 @@ This former release gate is closed.
 ## Authorized release order
 
 The preparation change is merged to `main` before publication; its tree is
-the frozen release commit and becomes the `v0.1.0` tag, the GitHub Release
-source, the Zenodo snapshot and the Docker image source. Every statement
-in that tree must remain true in the tagged archive forever, so release
-identifiers will be recorded only after they are verified from the actual
-publication, in a post-publication update on `main` (see
-[Post-publication citation and release-metadata updates](#post-publication-citation-and-release-metadata-updates)).
+the frozen release commit `5ec39ef864998119ef569faaaec673ceff8a1a51` and
+became the `v0.1.0` tag, the GitHub Release source, the Zenodo snapshot and
+the Docker image source. Every statement in that tree must remain true in
+the tagged archive forever, so release identifiers were recorded only after
+they were verified from the actual publication, in the post-publication
+follow-up on `main` (see
+[v0.1.0 publication record](#v010-publication-record-verified-2026-12-19)).
 
 1. **GHCR multi-arch image:** dispatch `release-ghcr` from `main` at the
    frozen release commit with `image_tag: 0.1.0`. The workflow builds and
@@ -221,55 +232,127 @@ for Serve to pull images anonymously. Package visibility remains independent
 of the Serve app's own visibility.
 
 Final-release images (`0.1.0`) are published from the frozen release commit
-via `release-ghcr` as one multi-arch manifest (see
-[Authorized release order](#authorized-release-order)).
+`5ec39ef864998119ef569faaaec673ceff8a1a51` via `release-ghcr` as one
+multi-arch manifest (see
+[v0.1.0 publication record](#v010-publication-record-verified-2026-12-19)
+and [Authorized release order](#authorized-release-order)).
+
+### v0.1.0 publication record (verified 2026-12-19)
+
+The reviewed post-publication follow-up on `main` recorded the verified
+identifiers after the publication was observed from the actual release
+artifacts and records:
+
+- **Frozen release commit and tag:** `5ec39ef864998119ef569faaaec673ceff8a1a51`
+  (merge PR #104). Annotated git tag `v0.1.0`, tag object
+  `8554c4442318c4dfc884ef7158b59d773bbcce67`, points at it
+  (`refs/tags/v0.1.0^{}` = `5ec39ef...`).
+- **GHCR multi-arch image** (published 2026-12-19 UTC; `release-ghcr`
+  workflow run
+  [50448585803](https://github.com/pyrevo/annotater/actions/runs/50448585803);
+  jobs: preflight `155661306896`, build `linux/arm64` native
+  `155661442358` on `ubuntu-24.04-arm`, build `linux/amd64` native
+  `155661442390` on `ubuntu-latest`, publish `155662158391`):
+  - Tags: `ghcr.io/pyrevo/annotater:0.1.0` and
+    `ghcr.io/pyrevo/annotater:sha-5ec39ef` (both tags resolve to the same
+    multi-arch index digest).
+  - Multi-arch manifest index digest:
+    `sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`
+    (OCI image index, `application/vnd.oci.image.index.v1+json`).
+  - `linux/amd64` image digest:
+    `sha256:68d4b12c785e9cc1b2dd8c434390a3321c13a5e4d87a007e21021b5eedb1abea`.
+  - `linux/arm64` image digest:
+    `sha256:62dd5370170eab5d79293e6e638ae5f56cdb3fb8753d4cc4783c07ac5d671598`.
+  - Index and image OCI labels/annotations carry
+    `org.opencontainers.image.revision = 5ec39ef864998119ef569faaaec673ceff8a1a51`,
+    `org.opencontainers.image.version = 0.1.0`,
+    `org.opencontainers.image.source = https://github.com/pyrevo/annotater`,
+    license BSD-3-Clause, title AnnotateR. No `latest` tag exists (404).
+  - Anonymous pull on Apple M1 Pro selected `linux/arm64` automatically
+    without forcing a platform; verified `aarch64`, `polars_bio 0.38.0`,
+    `bedtools v2.31.1`; `docker_smoke.sh` SMOKE PASS (both engines
+    parity), `docker_smoke_api.sh` API SMOKE PASS (bedtools + polars-bio
+    execute, VCF export, sessions, mapping, revision binding),
+    `offline_smoke.py` OFFLINE SMOKE PASS, `benchmark_engines.py --quick`
+    exit 0; default container `GET /health` returns
+    `{"status":"ok","version":"0.1.0"}` and the UI `<title>` is
+    `AnnotateR`.
+- **GitHub Release** (non-prerelease, published 2026-12-19T05:34:22Z,
+  release id `488809420`):
+  <https://github.com/pyrevo/annotater/releases/tag/v0.1.0>. Assets:
+  - `annotater-0.1.0-py3-none-any.whl` (2 419 556 B), SHA-256
+    `b18dad7d0da2a102509ac80f46218a455e79282c2595dc0c9c38463659fb75d5`;
+  - `annotater-0.1.0.tar.gz` (3 488 548 B), SHA-256
+    `c6e5f957470175ff9c6c563c2a6e589cc3f6c2db3b5ae73f18281553cd28440c`;
+  - `SHA256SUMS` (188 B).
+- **Zenodo:** archived automatically in the existing concept (RC3 record
+  untouched). New version record id `25406141`
+  (<https://zenodo.org/records/25406141>), **version DOI
+  `10.5281/zenodo.25406141`**, version `v0.1.0`, publication_date
+  `2026-12-19`, file `pyrevo/annotater-v0.1.0.zip`, creators Das (ORCID
+  `0000-0002-5649-4658`) / Volpe in order, license BSD-3-Clause, keywords
+  genomics/interval annotation/bedtools/polars-bio/command-line
+  interface/web application. **Concept DOI `10.5281/zenodo.23415801`**
+  (conceptrecid `23415801`) now resolves to
+  <https://zenodo.org/records/25406141>. No PyPI publication and no
+  SciLifeLab Serve deployment; no `latest` tag. RC1–RC4 records and
+  digests are preserved.
+- **Post-merge CI on the frozen commit:** `python-tests` run
+  [50416023799](https://github.com/pyrevo/annotater/actions/runs/50416023799)
+  (11/11 jobs success + `ci-gate`; pytest **5328 passed, 35 skipped, 2
+  warnings** on `ubuntu-latest` and on `macos-latest`; `packaging-contract`
+  0.38.0 on the three runners; `docker-smoke` native `linux/amd64` +
+  `linux/arm64`); `docs` run `50416023738` success.
 
 ### Post-publication citation and release-metadata updates
 
-`CITATION.cff` in the frozen release tree carries `version: "v0.1.0"` and
-`date-released: "2026-12-19"` and no DOI. `version` and `date-released`
-identify the v0.1.0 stable release; release-specific identifiers will be
-recorded here in a post-publication update on `main`, not in the CFF.
+The follow-up was applied on `main` after the v0.1.0 publication was
+verified. `CITATION.cff` in the frozen release tree carries
+`version: "v0.1.0"` and `date-released: "2026-12-19"` and no DOI
+(`CITATION.cff` is unchanged by this follow-up). `version` and
+`date-released` identify the v0.1.0 stable release; release-specific
+identifiers are recorded here and in the updated citations, not in the
+CFF.
 
-The built-in citation (`frontend/src/citation.js` and its test) and the
-README and docs version-specific citations continue to identify the latest
-verified Zenodo version recorded at the release commit — the pre-release
-`v0.1.0-rc3` with version DOI `10.5281/zenodo.23415802` — until the v0.1.0
-GitHub Release and Zenodo version record exist. The v0.1.0 version DOI is
-minted only after the GitHub Release, so it cannot be recorded in the
-frozen release tree. The Concept DOI (`10.5281/zenodo.23415801`) stays
-unchanged and remains the general, version-independent citation.
+At the frozen release commit, the built-in citation
+(`frontend/src/citation.js` and its test) and the README and docs
+version-specific citations identified the last verified Zenodo version
+recorded at that commit — the pre-release `v0.1.0-rc3` with version DOI
+`10.5281/zenodo.23415802` — because the v0.1.0 version DOI is minted only
+after the GitHub Release and could not be recorded in the frozen release
+tree. The Concept DOI (`10.5281/zenodo.23415801`) is unchanged and remains
+the general, version-independent citation.
 
-After the v0.1.0 GitHub Release and Zenodo version record actually exist,
-verify and update in one reviewed follow-up change:
+The reviewed follow-up checked and applied:
 
-1. Open the v0.1.0 Zenodo record and confirm the new version DOI. Do not
-   invent one.
-2. Confirm the Concept DOI still resolves to the latest archived version,
-   now v0.1.0.
-3. Update `frontend/src/citation.js` `CITATION.version` and `versionDoi` to
-   the verified v0.1.0 identifiers, together with `frontend/src/citation.test.js`,
-   and update the README (and docs) version-specific citation. Keep the
-   Concept DOI unchanged.
-4. Update `docs/index.md`, `docs/limitations.md` and
-   `docs/technical/scientific-contract.md` "latest published" statements to
-   the verified v0.1.0 facts.
-5. Record in this plan, using only verified values: the frozen release
-   commit SHA, the `v0.1.0` tag and GitHub Release URLs, both image tags,
+1. Opened the v0.1.0 Zenodo record `25406141` and confirmed the new
+   version DOI `10.5281/zenodo.25406141`.
+2. Confirmed the Concept DOI `10.5281/zenodo.23415801` still resolves to
+   the latest archived version, now v0.1.0.
+3. Updated `frontend/src/citation.js` `CITATION.version` to `v0.1.0` and
+   `versionDoi` to `10.5281/zenodo.25406141`, together with
+   `frontend/src/citation.test.js`, and updated the README (and docs)
+   version-specific citation. The Concept DOI is unchanged.
+4. Updated `docs/index.md`, `docs/limitations.md` and
+   `docs/technical/scientific-contract.md` "latest published" statements
+   to the verified v0.1.0 facts.
+5. Recorded in this plan, using only verified values, the frozen release
+   commit SHA, the `v0.1.0` tag and GitHub Release URL, both image tags,
    the multi-arch manifest digest and per-architecture digests, the
    `release-ghcr` workflow run id, the attached asset SHA-256 checksums,
    the publication date, the Zenodo version DOI, and the verification and
    smoke evidence (native amd64/arm64 smokes, anonymous pull, arm64 smoke
-   on the M1 Pro). No placeholder values are added before publication.
-6. Confirm the `CHANGELOG.md` `[0.1.0]` heading carries the actual release
-   date and that the superseded RC4 section stays "Unreleased (not
-   published)".
-7. Run the citation metadata tests and the documentation build.
+   on the M1 Pro).
+6. Confirmed the `CHANGELOG.md` `[0.1.0]` heading carries the actual
+   release date (`2026-12-19`) and that the superseded RC4 section stays
+   "Unreleased (not published)".
+7. Ran the citation metadata tests and the documentation contract checks
+   for this follow-up.
 
-Do not change `frontend/src/citation.js` or `CITATION.cff` to v0.1.0
-identifiers before the v0.1.0 publication identifiers exist. `CITATION.cff`
-already carries `version: "v0.1.0"` and `date-released: "2026-12-19"`;
-DOIs stay out of `CITATION.cff`.
+The frozen release tree and `CITATION.cff` were left unchanged:
+`CITATION.cff` already carries `version: "v0.1.0"` and
+`date-released: "2026-12-19"`; DOIs stay out of `CITATION.cff`, and the
+v0.1.0 identifiers were applied only in this post-publication follow-up.
 
 Follow-up cleanup (not part of the release gate): final disposition of
 the legacy R files per `docs/legacy.md` (delete vs. move to `legacy/`).
