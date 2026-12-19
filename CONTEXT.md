@@ -368,3 +368,59 @@ No production code, scientific content, dependencies, release version,
   `docs/post-release-adoption` preserved (local and origin); scratch and
   the local `ghcr.io/pyrevo/annotater:0.1.0` copy removed. PyPI remains
   unpublished; Serve beta unchanged (`0.1.0-rc2`); Windows unchanged.
+
+## Record: independent scientific maturity assessment received (2026-12-19)
+
+External, independent read-only assessment of the v0.1.0 scientific maturity
+(frozen commit `5ec39ef864998119ef569faaaec673ceff8a1a51`, `main` examined
+`bbd6e6391560bcbd302d0c818e379fb2ba199e7f`), received 2026-12-19. Record
+only: no code, documentation page, issue, PR, release, artifact or
+deployment was changed, and no finding has been reproduced or acted on.
+
+- **Method (as reported by the assessor):** targeted critical review of the
+  release tag/tree, shared core, parsers, normalization, chromosome registry,
+  engine adapters, CLI/API, CLI provenance schema, oracle/parity/interface
+  tests, benchmark harness and docs, packaging/Docker/CI, ADRs and selected
+  history; targeted literature and author-guideline scan (not a systematic
+  review); two minimal in-memory checks of parser helper functions. The full
+  application, test suite, containers and benchmarks were not executed
+  independently.
+- **Qualitative scores (assessor's own scale, not probabilities):**
+  engineering maturity 8/10, scientific correctness evidence 7/10,
+  scientific novelty 3/10, practical scientific usefulness 7/10,
+  reproducibility 7/10, experimental completeness 3/10, documentation and
+  accessibility 8/10, manuscript-submission readiness 3/10. Verdict:
+  publishable in principle as scientific software, but the evidence does not
+  yet justify submission; the added value of the integration relative to
+  UROPA, Galaxy, annotatr, bioframe, GenomicRanges and other predecessors is
+  not yet demonstrated. Conditional first target: Bioinformatics Advances
+  Application Note; BMC Bioinformatics as second option; Bioinformatics as
+  a more ambitious target.
+- **Reported findings (unverified here):**
+  1. `streamlit_app/core/parsers.py::_extract_attribute` matches attribute
+     keys as substrings: `previous_gene_id=OLD1;gene_id=NEW1` yields `OLD1`
+     for `gene_id`. Localised metadata-fidelity defect, not a coordinate
+     defect; shared by both engines, so parity is unaffected.
+  2. `VCFParser._info_end` accepts malformed values (`END=200garbage`,
+     `END=200.5` -> `200`); malformed-input validation scope only.
+  3. `docs/references.md` states that `bedtools closest` returns a single
+     feature by default; the documented default is `-t all`. Documentation
+     inaccuracy, not a code defect.
+  4. Interpretation limits: `closest` runs one shared kernel (parity shows
+     path consistency, not two independent nearest algorithms); parsers and
+     filters are shared, so upstream errors propagate identically; the
+     historical benchmark numbers (2026-09-25, polars-bio 0.35.1, baseline
+     `aec841d`, no raw CSV, `RUSAGE_SELF` memory) are not a publishable
+     benchmark for v0.1.0; full provenance is CLI-only; chromosome mapping
+     resolves aliases and is not liftover; no user study; no out-of-core
+     claim for the reviewed path.
+- **Maintainer decision:** take note only; functional development remains
+  frozen for v0.1.0. No code change, issue, PR, experiment or release is
+  opened from this assessment. The next phase is scientific: a dedicated
+  Research Gap / Scientific Opportunity analysis (follow-up to the
+  independent assessor), then, only if a defensible contribution emerges, a
+  scoped correctness patch cycle and an exploratory scientific pilot;
+  journal selection is deferred until results exist.
+- **State:** `main` = `42d08b51ce0a95babeb55cda335e8a750faa6762` (PR #109);
+  nothing in flight. PyPI remains unpublished; Serve beta unchanged
+  (`0.1.0-rc2`); Windows unchanged; v0.1.0 artifacts and tag untouched.
