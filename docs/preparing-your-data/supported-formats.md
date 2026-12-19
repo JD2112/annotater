@@ -141,8 +141,9 @@ The two uploaders accept different extensions:
   **first base of the reference interval**. AnnotateR converts the
   variant to the canonical interval occupied by its reference sequence:
   `start = POS − 1`, `end = POS + span − 1` where `span` comes from
-  `INFO/END` if present, otherwise from the length of `REF` (at least
-  1)
+  `INFO/END` when the INFO field carries exactly one `END` whose value is
+  a single integer (`END=.` counts as absent), otherwise from the length
+  of `REF` (at least 1)
   ([Coordinate systems](coordinate-systems.md)).
   So a simple substitution `POS=100, REF=A` becomes `[99, 100)`; a 4-bp
   reference `POS=100, REF=ACGT` becomes `[99, 103)`.
@@ -166,7 +167,9 @@ The two uploaders accept different extensions:
 - **Common errors:** records with `FORMAT`/sample fields but no
   `#CHROM` header (the column layout cannot be established); sample
   columns declared but missing on a record (records must carry exactly
-  the fields the header declares); `INFO/END` smaller than `POS`.
+  the fields the header declares); `INFO/END` smaller than `POS`;
+  malformed or duplicate `INFO/END` (for example `END=200.5`,
+  `END=200,300`, or duplicate `END`).
 
 ## CSV/TSV and custom tables
 

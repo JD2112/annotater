@@ -59,9 +59,11 @@ default). Pick **Polars-Bio** when:
   operations on the tested workloads (`closest` runs the shared
   canonical implementation on both backends, so it has similar
   runtime there);
-- you simply want to cross-check a result — re-running the same
-  configuration on the other engine and diffing the two downloads is a
-  legitimate way to sanity-check your inputs.
+- you simply want to re-run on the other engine and diff the two
+  downloads — this checks the backend execution path only. Parsing,
+  normalization, the shared filters and `closest` are common to both
+  engines, so a shared error appears identically in both downloads and
+  agreement is not independent validation.
 
 ## Availability is shown, not hidden
 
