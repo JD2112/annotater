@@ -346,8 +346,9 @@ The reviewed follow-up checked and applied:
 6. Confirmed the `CHANGELOG.md` `[0.1.0]` heading carries the actual
    release date (`2026-12-19`) and that the superseded RC4 section stays
    "Unreleased (not published)".
-7. Ran the citation metadata tests and the documentation contract checks
-   for this follow-up.
+7. Ran the citation metadata tests and the documentation contract checks;
+   the follow-up PR's CI runs the documentation site build (`docs`
+   workflow).
 
 The frozen release tree and `CITATION.cff` were left unchanged:
 `CITATION.cff` already carries `version: "v0.1.0"` and

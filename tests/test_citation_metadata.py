@@ -30,6 +30,9 @@ V010_COMMIT = "5ec39ef864998119ef569faaaec673ceff8a1a51"
 V010_DIGEST = "sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702"
 V010_GHCR_RUN = "50448585803"
 V010_RELEASE_URL = "https://github.com/pyrevo/annotater/releases/tag/v0.1.0"
+V010_RELEASE_URL_RE = re.compile(
+    re.escape("https://github.com/pyrevo/annotater/releases/tag/v0.1.0") + r"(?![\w.-])"
+)
 V010_WHEEL_SHA256 = "b18dad7d0da2a102509ac80f46218a455e79282c2595dc0c9c38463659fb75d5"
 V010_SDIST_SHA256 = "c6e5f957470175ff9c6c563c2a6e589cc3f6c2db3b5ae73f18281553cd28440c"
 V010_POST_MERGE_CI_RUN = "50416023799"
@@ -90,7 +93,7 @@ def test_readme_no_longer_claims_rc2_is_latest_published():
     assert "ghcr.io/pyrevo/annotater:sha-5ec39ef" in normalized
     assert V010_COMMIT in normalized
     assert V010_DIGEST in normalized
-    assert V010_RELEASE_URL in normalized
+    assert V010_RELEASE_URL_RE.search(normalized)
     assert VERSION_DOI in normalized
 
 
@@ -141,7 +144,7 @@ def test_release_plan_records_release_and_zenodo_dois():
     assert RC3_VERSION_DOI in normalized
     assert "releases/tag/v0.1.0-rc3" in normalized
     assert "zenodo.org/records/23415802" in normalized
-    assert "releases/tag/v0.1.0" in normalized
+    assert V010_RELEASE_URL_RE.search(normalized)
     assert "zenodo.org/records/25406141" in normalized
 
 
@@ -150,7 +153,7 @@ def test_release_plan_records_v010_publication():
     assert V010_COMMIT in normalized
     assert V010_DIGEST in normalized
     assert V010_GHCR_RUN in normalized
-    assert V010_RELEASE_URL in normalized
+    assert V010_RELEASE_URL_RE.search(normalized)
     assert VERSION_DOI in normalized
     assert CONCEPT_DOI in normalized
     assert V010_WHEEL_SHA256 in normalized
