@@ -321,3 +321,50 @@ on `main`:
   record the verified publication; `CITATION.cff` and `CHANGELOG.md` were
   unchanged. No PyPI publication, no SciLifeLab Serve deployment, no
   `latest` tag; RC1–RC4 records and digests preserved.
+
+## Record: post-release documentation and adoption pass (2026-12-19)
+
+Maintainer-authorized post-release editorial pass (issues #106 visual
+assets, #107 entry points; PR #108 merged as `bbd6e63`, base `7181e93`).
+No production code, scientific content, dependencies, release version,
+`mkdocs.yml` or published v0.1.0 artifacts changed; no new tag or release.
+
+- **Visual assets** captured from the published image
+  `ghcr.io/pyrevo/annotater:0.1.0` (digest
+  `sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`)
+  with only the bundled `data/examples/example_coordinates.bed` and
+  `data/examples/example_annotations.gff3` (Playwright 1.64.0/Chromium,
+  viewport 1280x800): `docs/assets/screenshots/demo.gif` (3 879 970 B,
+  1080x676, 258 frames, 25.8 s: upload -> engine/operation switch -> run
+  -> results/charts/gene list -> CSV download), `upload.png` (122 812 B,
+  1280x800), `results.png` (156 080 B, 1280x800).
+- **Entry points rewritten around the stable release:** `README.md`
+  (release + DOI badges, GIF, published Docker Web UI route, GitHub
+  Release wheel in a Python 3.12 venv, explicit `pip install annotater`
+  warning, CLI `--provenance run.json` example; legacy rc3 and release
+  identities moved under "Release history and development"),
+  `QUICKSTART.md`, `docs/index.md`,
+  `docs/getting-started/quick-start.md` (Step 0 + `raw/v0.1.0` example
+  links), `docs/cli/overview.md`, `docs/deployment.md` (published-image
+  `docker run` example). `tests/test_chromosome_docs.py` asset guard
+  replaced by an exact allow-list of the three authorized files.
+- **GitHub repository metadata updated:** description, homepage
+  `https://pyrevo.github.io/annotater/`, topics bedtools/bioinformatics/
+  cli/genome-annotation/genomic-intervals/genomics/polars-bio/
+  reproducible-research/scientific-software.
+- **Verified:** Smith APPROVED (4 MINOR accepted by maintainer, no
+  action); contracts 370 passed / 7 skipped (Playwright overlay: 173
+  passed, 0 skipped); `zensical build --clean --strict` no issues;
+  published image `/health` = `{"status":"ok","version":"0.1.0"}` and no
+  CLI inside the image; clean Python 3.12.13 venv + release wheel ->
+  `annotater 0.1.0`, README CLI example exit 0 (6 rows, `run.json`
+  schema `annotater-run-record/1`).
+- **CI:** pre-merge run `50461086188` 11/11 + `ci-gate` on `59446bb`,
+  docs run `50461086161` build pass (deploy skipped on PR); post-merge
+  `python-tests` run `50461691022` 11/11 + `ci-gate`, `docs` run
+  `50461691033` build + deploy success. Public README images and the
+  deployed homepage/quick-start pages verified live (GIF/PNG HTTP 200).
+- **Cleanup:** worktree and three agents archived; branch
+  `docs/post-release-adoption` preserved (local and origin); scratch and
+  the local `ghcr.io/pyrevo/annotater:0.1.0` copy removed. PyPI remains
+  unpublished; Serve beta unchanged (`0.1.0-rc2`); Windows unchanged.
