@@ -13,9 +13,8 @@ class Settings:
     APP_NAME = "AnnotateR"
     # Single source of truth for the application version; the footer and
     # streamlit_app.__version__ both derive from this value. Aligned with
-    # pyproject.toml for the 0.1.0 pre-release housekeeping pass; the
-    # actual v0.1.0 tag happens only after manual GUI acceptance.
-    VERSION = "0.1.0"
+    # pyproject.toml for the v0.1.1 patch release.
+    VERSION = "0.1.1"
     DESCRIPTION = "Genomic Coordinate Annotation Tool"
     
     # File handling

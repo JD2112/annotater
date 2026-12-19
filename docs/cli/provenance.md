@@ -64,7 +64,7 @@ annotater annotate \
 {
   "schema": "annotater-run-record/1",
   "annotater": {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "version_source": "installed-metadata"
   },
   "runtime": {

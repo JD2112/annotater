@@ -17,7 +17,7 @@ The two uploaders accept different extensions:
 
 **Roles are fixed by the uploader, not only by the format:**
 
-- **VCF is a query-only input in v0.1.0** — variants are things you
+- **VCF is a query-only input in v0.1.1** — variants are things you
   annotate, not a feature catalog you annotate against.
 - **GFF3 and GTF are annotation-only inputs.** The query uploader does
   not accept `.gff`, `.gff3` or `.gtf` files. To use features from a
@@ -128,7 +128,7 @@ The two uploaders accept different extensions:
 
 ## VCF
 
-- **Role:** **query only** in v0.1.0.
+- **Role:** **query only** in v0.1.1.
 - **Required fields:** the eight fixed tab-separated fields `CHROM`,
   `POS`, `ID`, `REF`, `ALT`, `QUAL`, `FILTER`, `INFO` on every record.
   The `#CHROM` header line is required when records carry `FORMAT` and

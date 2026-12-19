@@ -7,7 +7,7 @@ The **"1. Upload"** section holds exactly two uploaders:
 - **Query coordinates** — accepts `.bed`, `.txt`, `.tsv`, `.csv`, `.vcf`
 - **Annotation features** — accepts `.gtf`, `.gff`, `.gff3`, `.bed`,
   `.txt`, `.tsv`, `.csv` (no `.vcf` — VCF is a query-only input in
-  v0.1.0)
+  v0.1.1)
 
 GFF3 and GTF files are therefore **annotation-only**: the query
 uploader does not accept `.gff`, `.gff3` or `.gtf`.

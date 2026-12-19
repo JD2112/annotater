@@ -15,12 +15,12 @@ Get from files to results in about five minutes.
 ## Step 0 — Get the app running
 
 If AnnotateR is not already open in your browser, run the published
-v0.1.0 Docker image (React web interface and FastAPI backend) and open
+v0.1.1 Docker image (React web interface and FastAPI backend) and open
 <http://localhost:8000> (health: <http://localhost:8000/health>):
 
 ```bash
-docker pull ghcr.io/pyrevo/annotater:0.1.0
-docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.0
+docker pull ghcr.io/pyrevo/annotater:0.1.1
+docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.1
 ```
 
 The published image does not include the `annotater` CLI. Developers who
@@ -34,9 +34,9 @@ as a deployed service), skip to Step 1.
 Download the bundled example files from the repository:
 
 - Query:
-  [example_coordinates.bed](https://github.com/pyrevo/annotater/raw/v0.1.0/data/examples/example_coordinates.bed)
+  [example_coordinates.bed](https://github.com/pyrevo/annotater/raw/v0.1.1/data/examples/example_coordinates.bed)
 - Annotation:
-  [example_annotations.gff3](https://github.com/pyrevo/annotater/raw/v0.1.0/data/examples/example_annotations.gff3)
+  [example_annotations.gff3](https://github.com/pyrevo/annotater/raw/v0.1.1/data/examples/example_annotations.gff3)
 
 In the app, use the two uploaders in the **1. Upload** section:
 

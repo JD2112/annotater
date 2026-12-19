@@ -11,15 +11,15 @@
 
 ### Option 1: Published image (no build)
 
-Run the published v0.1.0 image (React web interface and FastAPI backend;
+Run the published v0.1.1 image (React web interface and FastAPI backend;
 the image does not include the `annotater` CLI — see Option 5 for the CLI):
 
 ```bash
-# 1. Pull the immutable v0.1.0 release image
-docker pull ghcr.io/pyrevo/annotater:0.1.0
+# 1. Pull the immutable v0.1.1 release image
+docker pull ghcr.io/pyrevo/annotater:0.1.1
 
 # 2. Start the React/FastAPI application
-docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.0
+docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.1
 
 # 3. Open your browser
 # Go to: http://localhost:8000
@@ -29,11 +29,11 @@ docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.0
 # Press Ctrl+C
 ```
 
-The `0.1.0` image is one multi-architecture manifest (`linux/amd64` and
-`linux/arm64`), also tagged `ghcr.io/pyrevo/annotater:sha-5ec39ef`; there
-is no floating `latest` tag. No v0.1.0 image has been deployed to SciLifeLab
-Serve, and Windows is not supported natively (Windows Docker execution has
-not been verified). Container deployment details are in
+The `0.1.1` image is one multi-architecture manifest (`linux/amd64` and
+`linux/arm64`), also tagged `ghcr.io/pyrevo/annotater:sha-<shortsha>`;
+there is no floating `latest` tag. No v0.1.1 image has been deployed to
+SciLifeLab Serve, and Windows is not supported natively (Windows Docker
+execution has not been verified). Container deployment details are in
 [docs/deployment.md](docs/deployment.md).
 
 ### Option 2: Docker build from this checkout (Recommended for development)
@@ -54,7 +54,17 @@ docker compose up --build
 ```
 
 This builds the current React/FastAPI application from this checkout. The
-stable `v0.1.0` release is published from the frozen release commit
+stable `v0.1.1` release is published from its frozen release commit as
+one multi-architecture (`linux/amd64` and `linux/arm64`) container image
+with tags `ghcr.io/pyrevo/annotater:0.1.1` and
+`ghcr.io/pyrevo/annotater:sha-<shortsha>` (no floating `latest` tag), git
+tag `v0.1.1`, non-prerelease
+[GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.1)
+and Zenodo archival in the existing concept; verified identifiers are
+recorded in the
+[v0.1.1 release plan](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)
+after publication. The previous stable `v0.1.0` release was published from
+the frozen release commit
 `5ec39ef864998119ef569faaaec673ceff8a1a51` as one multi-architecture
 (`linux/amd64` and `linux/arm64`) container image with tags
 `ghcr.io/pyrevo/annotater:0.1.0` and
@@ -73,7 +83,7 @@ and Zenodo archival in the existing concept (version DOI
 as an image-only release candidate that is never tagged or released. The
 `0.1.0-rc1`–`0.1.0-rc3` images are the legacy Streamlit generation.
 Windows is not supported natively and Windows Docker execution has not
-been verified. No v0.1.0 image has been deployed to SciLifeLab Serve.
+been verified. No v0.1.1 image has been deployed to SciLifeLab Serve.
 
 Note: `docker-compose.yml` maps port `8000` and mounts your local
 `streamlit_app/` and `data/` directories into the container. Python changes
@@ -130,13 +140,13 @@ is published on PyPI, and PyPI publication is not authorized.** The name
 `pip install annotater`, `pipx install annotater` and `uv tool install
 annotater` would not install AnnotateR — do not use them.
 
-Install the published v0.1.0 wheel from the GitHub Release into a
+Install the published v0.1.1 wheel from the GitHub Release into a
 Python 3.12 virtual environment:
 
 ```bash
 python3.12 -m venv .venv-cli
 source .venv-cli/bin/activate
-python -m pip install https://github.com/pyrevo/annotater/releases/download/v0.1.0/annotater-0.1.0-py3-none-any.whl
+python -m pip install https://github.com/pyrevo/annotater/releases/download/v0.1.1/annotater-0.1.1-py3-none-any.whl
 annotater --version
 ```
 

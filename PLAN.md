@@ -21,14 +21,23 @@ Docker on Windows; resolve the PyPI distribution-name collision; publish
 to PyPI after explicit identity approval; coordinate stable Serve
 deployment; maintain documentation accuracy.
 
-- **A1 — Scientific correctness maintenance — Status: ACTIVE.** Current
-  scope: F1–F4. Exit criteria: confirmed defects corrected; regression
-  evidence; independent reviewer approval; green CI; maintainer
-  acceptance.
-- **A2 — Corrected patch release — Status: PLANNED.** Dependency: A1.
-  Prepare a frozen, identifiable scientific baseline for the publication
-  experiments. Publication requires separate authorization. Provisional
-  next release: `v0.1.1`.
+- **A1 — Scientific correctness maintenance — Status: COMPLETED
+  (2026-12-19).** Current scope: F1–F4. Exit criteria: confirmed defects
+  corrected; regression evidence; independent reviewer approval; green
+  CI; maintainer acceptance. Completion evidence: PR #115 (fix + docs)
+  and PR #116 (diary) merged; Agent Smith APPROVED with 3 accepted
+  MINORs; issues #113 and #114 closed; pre-merge and post-merge CI
+  green; maintainer acceptance; no further corrections in scope.
+- **A2 — Corrected patch release — Status: ACTIVE (v0.1.1 in
+  preparation).** Dependency: A1 (satisfied). Prepare a frozen,
+  identifiable scientific baseline for the publication experiments.
+  Publication requires separate authorization. Current scope:
+  release-prep PR, frozen release commit, CI on the release commit, GHCR
+  multi-arch `0.1.1` image, git tag `v0.1.1`, non-prerelease GitHub
+  Release with wheel/sdist/`SHA256SUMS`, Zenodo new version in the
+  existing concept, verified publication record. Exit criteria:
+  successful publication, verified identifiers recorded, maintainer
+  acceptance. Provisional next release: `v0.1.1`.
 - **A3 — Windows Docker validation — Status: PENDING.** Validate the
   published Linux AMD64 container using Docker Desktop on an actual
   Windows machine when available. This is container deployment

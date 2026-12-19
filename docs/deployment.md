@@ -45,29 +45,30 @@ locally should read [QUICKSTART.md](https://github.com/pyrevo/annotater/blob/mai
 
 AnnotateR's container has two generations, and this document covers both:
 
-| | **Streamlit image** — published | **React/FastAPI image** — v0.1.0 stable release |
+| | **Streamlit image** — published | **React/FastAPI image** — v0.1.1 stable release |
 |---|---|---|
 | Web layer | Streamlit, script `app.py` | React SPA (`frontend/dist`) + FastAPI (`streamlit_app/api_server.py`) |
 | Entry point | Streamlit server, port **8501** | `start-script.sh` → Uvicorn, port **8000** |
 | Health path | `GET /_stcore/health` | `GET /health` |
 | State | Streamlit session state | in-memory API session store (single worker; see [Single-worker requirement](#single-worker-requirement)) |
-| Published tags | `0.1.0-rc3` (and `0.1.0-rc2`, running on the public beta) | `ghcr.io/pyrevo/annotater:0.1.0`, `ghcr.io/pyrevo/annotater:sha-5ec39ef` (v0.1.0 stable release from frozen commit `5ec39ef864998119ef569faaaec673ceff8a1a51`, one multi-arch manifest with `linux/amd64` and `linux/arm64`, manifest digest `sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`; full record in the release plan), plus the image-only candidate `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (source `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`) |
+| Published tags | `0.1.0-rc3` (and `0.1.0-rc2`, running on the public beta) | `ghcr.io/pyrevo/annotater:0.1.1`, `ghcr.io/pyrevo/annotater:sha-<shortsha>` (v0.1.1 stable release from its frozen release commit, one multi-arch manifest with `linux/amd64` and `linux/arm64`; verified identifiers recorded in [release-plan-0.1.1.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md) after publication), `ghcr.io/pyrevo/annotater:0.1.0`, `ghcr.io/pyrevo/annotater:sha-5ec39ef` (v0.1.0 stable release from frozen commit `5ec39ef864998119ef569faaaec673ceff8a1a51`, one multi-arch manifest with `linux/amd64` and `linux/arm64`, manifest digest `sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`; full record in the release plan), plus the image-only candidate `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (source `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`) |
 
 The **Streamlit** generation is what the published `0.1.0-rc1`–`0.1.0-rc3`
 GHCR images and the current public beta deployment run, and the sections
 below that describe it remain the reference for those images. The
 **React/FastAPI** generation is what the current `Dockerfile` builds and
-what the `0.1.0` stable release and its `0.1.0-rc4` candidate image contain.
+what the `v0.1.1` and `v0.1.0` stable releases and the `0.1.0-rc4`
+candidate image contain.
 The `0.1.0-rc4` image (source commit
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)
 is an image-only release candidate that is never tagged or released;
 `0.1.0-rc3` remains the latest formally published pre-release. **No
-React/FastAPI image — including the `0.1.0` release — has been deployed to
-SciLifeLab Serve**: the React/FastAPI Serve deployment steps below are the
-documented plan, not a completed publication, and Serve deployment is not
-authorized for v0.1.0. Do not read this document as a claim that the
-React/FastAPI image is live on Serve.
+React/FastAPI image — including the `v0.1.1` or `v0.1.0` releases — has
+been deployed to SciLifeLab Serve**: the React/FastAPI Serve deployment
+steps below are the documented plan, not a completed publication, and
+Serve deployment is not authorized for v0.1.1. Do not read this document
+as a claim that the React/FastAPI image is live on Serve.
 
 ## Architecture / platform
 
@@ -91,14 +92,16 @@ React/FastAPI image is live on Serve.
   standard GitHub-hosted runners: `ubuntu-latest` (`linux/amd64`) and
   `ubuntu-24.04-arm` (`linux/arm64`). The `release-ghcr` workflow builds,
   smoke-tests and merges both architectures into one multi-arch manifest
-  per immutable tag; the `v0.1.0` release is published with it from the
-  frozen release commit (see [Published images (GHCR)](#published-images-ghcr)).
+  per immutable tag; the `v0.1.1` and `v0.1.0` stable releases are
+  published with it from their frozen release commits (see
+  [Published images (GHCR)](#published-images-ghcr)).
 - SciLifeLab Serve's own build guidance uses
   `docker build --platform linux/amd64 ...`; an explicit tag or digest on a
   multi-arch manifest resolves to the platform of the host that pulls it.
 - The earlier published `0.1.0-rc1`–`0.1.0-rc4` images remain
-  `linux/amd64`; the multi-arch manifest applies to the `v0.1.0` release
-  and images built and published by this workflow onwards.
+  `linux/amd64`; the multi-arch manifest applies to the `v0.1.1` and
+  `v0.1.0` stable releases and images built and published by this
+  workflow onwards.
 
 ## Building the container image
 
@@ -193,24 +196,35 @@ same in-container smokes CI runs: the scientific core
 workflow merge their digests into one multi-arch manifest and create the two
 final tags.
 
-### Run the published v0.1.0 image
+### Run the published v0.1.1 image
 
 ```bash
-# Immutable release tag (the same manifest is also tagged sha-5ec39ef)
-docker pull ghcr.io/pyrevo/annotater:0.1.0
-docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.0
+# Immutable release tag (the same manifest is also tagged sha-<shortsha>)
+docker pull ghcr.io/pyrevo/annotater:0.1.1
+docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.1
 # -> http://localhost:8000   (health: http://localhost:8000/health)
 ```
 
-`ghcr.io/pyrevo/annotater:0.1.0` and `ghcr.io/pyrevo/annotater:sha-5ec39ef`
-are immutable tags for the same multi-arch (`linux/amd64` and `linux/arm64`)
-manifest; use an explicit tag or digest (never `latest`).
+`ghcr.io/pyrevo/annotater:0.1.1` and
+`ghcr.io/pyrevo/annotater:sha-<shortsha>` are immutable tags for the same
+multi-arch (`linux/amd64` and `linux/arm64`) manifest; use an explicit tag
+or digest (never `latest`).
 
 The published `0.1.0-rc1`–`0.1.0-rc3` tags are **Streamlit** images. The
-stable `v0.1.0` release is published from the frozen release commit
-`5ec39ef864998119ef569faaaec673ceff8a1a51` as one multi-arch
-(`linux/amd64` + `linux/arm64`) manifest under the immutable tags `0.1.0`
-and `sha-5ec39ef`, with the `v0.1.0` git tag, non-prerelease
+stable `v0.1.1` release is published from its frozen release commit as
+one multi-arch (`linux/amd64` + `linux/arm64`) manifest under the
+immutable tags `0.1.1` and `sha-<shortsha>`, with the `v0.1.1` git tag, a
+non-prerelease
+[GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.1)
+and Zenodo archival in the existing concept; verified identifiers are
+recorded in
+[release-plan-0.1.1.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)
+after publication.
+
+The previous stable `v0.1.0` release was published from the frozen
+release commit `5ec39ef864998119ef569faaaec673ceff8a1a51` as one
+multi-arch (`linux/amd64` + `linux/arm64`) manifest under the immutable
+tags `0.1.0` and `sha-5ec39ef`, with the `v0.1.0` git tag, non-prerelease
 [GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0)
 and Zenodo version DOI `10.5281/zenodo.25406141`. Its manifest digest
 `sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`,
@@ -243,22 +257,23 @@ Conventions:
 
 - **RC tags** (`X.Y.Z-rcN`) are for pre-publication testing, e.g. on
   SciLifeLab Serve before the final release.
-- **Final semantic-version tags** (e.g. `0.1.0`) are published in the same
+- **Final semantic-version tags** (e.g. `0.1.1`) are published in the same
   workflow from the frozen release commit.
 - **`latest` is never used** as a deployment reference; Serve image
   fields and any pull commands must use an explicit tag (or a digest).
 - **Digest pinning** is available where useful: `docker pull
   ghcr.io/pyrevo/annotater@sha256:<digest>` always resolves the exact
   published image (the published digest is recorded in
-  [release-plan-0.1.0.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.0.md)).
+  [release-plan-0.1.1.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)).
 - **Package visibility:** Serve pulls the image anonymously, so the GHCR
   *package* must be set to **public** under the repository's Package
   settings. Package visibility is independent of any Serve application
   visibility (which is configured separately in Serve as *Project* during
   the private testing phase).
 - The earlier `0.1.0-rc1`–`0.1.0-rc4` images are `linux/amd64`; the
-  `0.1.0` stable release is published as one multi-arch (`linux/amd64` +
-  `linux/arm64`) manifest under the same immutable tags, and the
+  `v0.1.1` and `v0.1.0` stable releases are published as one multi-arch
+  (`linux/amd64` + `linux/arm64`) manifest each under the same immutable
+  tags, and the
   `release-ghcr` workflow builds, smoke-tests and merges both architectures
   into one manifest per tag (see
   [Architecture / platform](#architecture-platform)). Serve consumes the
@@ -452,7 +467,7 @@ This job does not change the existing pytest, frontend-lint or Docker jobs.
   curl --fail http://localhost:8000/health
   ```
 
-  (`GET /health` returns `{"status": "ok", "version": "0.1.0"}`.) The
+  (`GET /health` returns `{"status": "ok", "version": "0.1.1"}`.) The
   Dockerfile `HEALTHCHECK` uses interval 30 s, timeout 10 s, start period
   30 s, 3 retries; `docker-compose.yml` matches. Serve's own deployment
   status is separate; the in-image health check is used by Docker and by
@@ -472,7 +487,7 @@ were re-checked on **2026-10-22**; their stated version date is
 
 | Fact | Evidence |
 |---|---|
-| Image builds for `linux/amd64` and `linux/arm64` (multi-arch manifest per tag) | `Dockerfile` is arch-neutral; CI `docker-smoke` builds each architecture natively (`ubuntu-latest`, `ubuntu-24.04-arm`); `release-ghcr` merges the per-architecture images into one manifest (the `0.1.0` stable release is published as one multi-arch manifest from the frozen release commit; the earlier published RC images are `linux/amd64`) |
+| Image builds for `linux/amd64` and `linux/arm64` (multi-arch manifest per tag) | `Dockerfile` is arch-neutral; CI `docker-smoke` builds each architecture natively (`ubuntu-latest`, `ubuntu-24.04-arm`); `release-ghcr` merges the per-architecture images into one manifest (the `v0.1.1` and `v0.1.0` stable releases are published as one multi-arch manifest each from their frozen release commits; the earlier published RC images are `linux/amd64`) |
 | Container runs as non-root UID 1000 | `Dockerfile` creates `appuser` with UID 1000 and ends with `USER appuser` |
 | Startup script is in the image working directory | `Dockerfile` sets `WORKDIR /app`, copies `start-script.sh` to `/app/start-script.sh`, makes it executable, and uses `ENTRYPOINT ["./start-script.sh"]` |
 | Web service listens on 8000 with `GET /health` | `start-script.sh` and the FastAPI health route; the Dockerfile health check uses the same endpoint |
@@ -570,17 +585,17 @@ guaranteed to display AnnotateR's own error message.
 4. **Update**: publish a new image tag, then in the app *Settings* change
    the Image tag and press *Update*.
 
-#### Deploying the React/FastAPI image (plan only; not authorized for v0.1.0)
+#### Deploying the React/FastAPI image (plan only; not authorized for v0.1.1)
 
 The steps above use Serve's *Streamlit App* type, which is what the published
 `0.1.0-rc1`–`0.1.0-rc3` images use. A React/FastAPI image is a plain Docker
 web service (`start-script.sh` → Uvicorn), so it would be created as a
 **separate Other/Custom app**, not by changing the existing Streamlit beta
 app. The existing beta remains on the Streamlit-generation RC2. **No
-React/FastAPI image — including the `0.1.0` release — has been deployed to
-Serve; Serve deployment is not authorized for v0.1.0.**
+React/FastAPI image — including the `v0.1.1` or `v0.1.0` releases — has
+been deployed to Serve; Serve deployment is not authorized for v0.1.1.**
 
-Deployment settings for a React/FastAPI image (including the `0.1.0` release image):
+Deployment settings for a React/FastAPI image (including the v0.1.1 release image):
 
 - **App type:** Other/Custom app (Docker image), not Streamlit.
 - **Port:** `8000` (the Streamlit type's `8501` does not apply).
@@ -592,8 +607,9 @@ Deployment settings for a React/FastAPI image (including the `0.1.0` release ima
 - **Image:** public GHCR image with an explicit, immutable tag; the image
   runs as UID 1000. Serve consumes that single tag/digest reference; a
   multi-arch manifest resolves to the platform of the host pulling it (the
-  `0.1.0` release image is multi-arch `linux/amd64` + `linux/arm64`; the
-  earlier `0.1.0-rc4` candidate image remains `linux/amd64`).
+  `v0.1.1` and `v0.1.0` release images are multi-arch `linux/amd64` +
+  `linux/arm64`; the earlier `0.1.0-rc4` candidate image remains
+  `linux/amd64`).
 - **Upload limit:** Serve documents a **100 MB upload limit** for
   other/custom apps but does not establish whether it is per file or per
   request. The image defaults to `MAX_FILE_SIZE_MB=500`; setting
@@ -621,7 +637,7 @@ engines, the application-level upload limit, the HTTPS session cookie, and
 what Serve itself returns for an upload above its platform limit. That
 platform response may come from Serve rather than AnnotateR. This
 deployment has **not been performed**: no React/FastAPI Serve app exists,
-and Serve deployment is not part of v0.1.0 (not authorized). Confirm
+and Serve deployment is not part of v0.1.1 (not authorized). Confirm
 the exact Serve app type, platform limit scope,
 and proxy/replica behavior against the current Serve documentation and the
 authenticated Serve UI at deployment time (see [References](#references)).
@@ -829,9 +845,9 @@ After (re)deploying:
    must return identical canonical results (the UI states the backends
    are interchangeable).
 4. Confirm the deployed image version separately from the application
-   version: the running app reports the application version (`0.1.0`, which is
-   unchanged across the release candidates and the final release), so it cannot
-   identify an RC tag (`/api/meta` for the React/FastAPI image; the footer for
+   version: the running app reports the application version (`0.1.1` for
+   the v0.1.1 release), so it cannot identify an RC tag
+   (`/api/meta` for the React/FastAPI image; the footer for
    the Streamlit generation). Check the image's OCI label instead, e.g.
    `docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' ghcr.io/pyrevo/annotater:<tag>`,
    which the `release-ghcr` workflow sets to the published tag.
@@ -850,8 +866,8 @@ digest of that tag is recorded separately in
 [Release-candidate publications](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.0.md#release-candidate-publications).
 This is a pre-release beta deployment: it continues to run the
 Streamlit-generation `0.1.0-rc2` image, and no React/FastAPI image
-(including the `0.1.0` release) has been deployed to Serve; Serve deployment
-is not part of v0.1.0.
+(including the `v0.1.1` or `v0.1.0` releases) has been deployed to Serve;
+Serve deployment is not part of v0.1.1.
 
 ## Common failure modes
 

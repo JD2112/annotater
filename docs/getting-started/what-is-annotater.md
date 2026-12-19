@@ -65,4 +65,4 @@ produce multiple result rows, by design.
 
 - [Quick start](quick-start.md) — files to results in five minutes.
 - [The AnnotateR workflow](workflow.md) — the pipeline in detail.
-- [Limitations](../limitations.md) — an honest list of v0.1.0 boundaries.
+- [Limitations](../limitations.md) — an honest list of v0.1.1 boundaries.

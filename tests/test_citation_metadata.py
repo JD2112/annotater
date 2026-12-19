@@ -242,7 +242,9 @@ def test_changelog_records_the_v011_patch_release():
     assert re.search(r"(?m)^## \[0\.1\.1\] - 2026-12-19$", changelog)
     assert re.search(r"(?m)^## \[0\.1\.0\] - 2026-12-19$", changelog)
     assert changelog.index(heading) < changelog.index("## [0.1.0] - 2026-12-19")
-    section = changelog[changelog.index(heading):changelog.index("## [0.1.0] - 2026-12-19")]
+    section = _normalized(
+        changelog[changelog.index(heading):changelog.index("## [0.1.0] - 2026-12-19")]
+    )
     for fragment in (
         "### Fixed",
         "### Documentation",

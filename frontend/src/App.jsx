@@ -1200,7 +1200,7 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <h1 className="text-xl font-extrabold text-[#004e92] tracking-tight">AnnotateR</h1>
                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#006FB7] border border-blue-200">
-                  v{meta?.version || '0.1.0'}
+                  v{meta?.version || '0.1.1'}
                 </span>
               </div>
               <p className="text-xs text-slate-500 font-medium">
@@ -2128,7 +2128,7 @@ export default function App() {
           {/* Column 2: Direct Contact Emails */}
           <div className="flex flex-col sm:flex-row md:justify-center items-start md:items-center gap-2 sm:gap-4 text-slate-600">
             <div className="flex items-center gap-2 text-[10px] text-slate-400">
-              <span>Version {meta?.version || '0.1.0'}</span>
+              <span>Version {meta?.version || '0.1.1'}</span>
               <span>•</span>
               <span>License: BSD-3-Clause</span>
               <span>•</span>
