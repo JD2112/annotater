@@ -1,9 +1,9 @@
 # Limitations
 
-An honest list of what AnnotateR does not do in the upcoming v0.1.0
-release (currently in beta testing; the latest published pre-release
-image is `0.1.0-rc3`, and these pages describe the current `main`). If a workflow needs any
-of these, plan around them.
+An honest list of what AnnotateR does not do in v0.1.0, the current stable
+release line (the latest published pre-release image is `0.1.0-rc3`, and
+these pages describe the current `main`). If a workflow needs any of
+these, plan around them.
 
 ## Scope and data
 
@@ -88,14 +88,23 @@ of these, plan around them.
   alternative ([Deployment](deployment.md),
   [Troubleshooting → engine unavailable](troubleshooting.md#engine-unavailable)).
 - **Excel export requires openpyxl** in the app environment.
+- **Windows is not supported** natively (`pysam`, a `pybedtools`
+  dependency, has no Windows wheels), and Windows Docker execution has not
+  been verified.
 
 ## Version
 
-- This manual documents the **upcoming v0.1.0** release
-  (beta testing; latest published image `0.1.0-rc3`, with `main` possibly
-  ahead of it), latest-only. The
-  application is pre-1.0: the *canonical result schema and the
-  scientific semantics* are stable by contract
+- This manual documents **AnnotateR v0.1.0**, the current stable release
+  line (the latest published pre-release image is `0.1.0-rc3`, and `main`
+  may be ahead of it), latest-only. The application remains on the 0.x
+  version series: the *canonical result schema and the scientific
+  semantics* are stable by contract
   ([Technical Reference](technical/scientific-contract.md)), but UI
-  labels, page structure, and convenience features may change before
-  1.0 without migration guides.
+  labels, page structure, and convenience features may change in later
+  versions without migration guides. The `v0.1.0` release is published from
+  the frozen release commit as a multi-architecture (`linux/amd64` and
+  `linux/arm64`) container image, git tag `v0.1.0`, non-prerelease GitHub
+  Release and Zenodo archival in the existing concept. No PyPI package is
+  published (the name `annotater` on PyPI is an unrelated project; PyPI
+  publication is not authorized), and no `v0.1.0` service is deployed to
+  SciLifeLab Serve — the hosted beta runs the legacy Streamlit generation.

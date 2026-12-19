@@ -30,20 +30,28 @@ supported operations, Bedtools and Polars-Bio produce equivalent
 canonical results for the same input and options, and this parity is
 enforced by the test suite rather than assumed.
 
-AnnotateR is available as a hosted web deployment on SciLifeLab Serve
-(currently a project-restricted pre-release beta running the
-Streamlit-generation `0.1.0-rc2` image; among formally released
-pre-releases, the latest published image is `0.1.0-rc3`, also a
-Streamlit-generation image), as a containerized local
-application, and from source for development. The `0.1.0-rc4` software
-version moves the application to a React/FastAPI interface; its container
-image is published on GHCR
+AnnotateR v0.1.0 is the current stable release. It is available as a
+containerized local application (one multi-arch `linux/amd64` and
+`linux/arm64` image), from tagged source, and — for the Streamlit
+generation — as a hosted web deployment on SciLifeLab Serve (a
+project-restricted pre-release beta running the Streamlit-generation
+`0.1.0-rc2` image; among formally released pre-releases, the latest
+published image is `0.1.0-rc3`, also a Streamlit-generation image). The
+`0.1.0` release and its `0.1.0-rc4` candidate use the React/FastAPI
+interface; the `0.1.0-rc4` image is published on GHCR
 (`ghcr.io/pyrevo/annotater:0.1.0-rc4`, also
 `ghcr.io/pyrevo/annotater:sha-dac7f77`; source commit
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
-`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`),
-but its `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, and SciLifeLab
-Serve deployment do not exist yet.
+`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)
+as an image-only release candidate that is never tagged or released. The
+v0.1.0 release is published from the frozen release commit via
+`release-ghcr` (multi-arch tags `0.1.0` and `sha-<shortsha>`, git tag
+`v0.1.0`, non-prerelease GitHub Release, Zenodo archival in the existing
+concept); its verified identifiers will be recorded in the release plan on
+`main` after publication, in a follow-up update once verified. There is no
+floating `latest` tag, no PyPI package
+(PyPI publication is not authorized), and no SciLifeLab Serve deployment of
+v0.1.0.
 
 ## Features
 
@@ -73,9 +81,9 @@ Serve deployment do not exist yet.
   queries (original record fields and `##` header lines are carried
   forward; `ANNOT_*` INFO fields are added).
 - React web interface served by a FastAPI backend, containerized with
-  Docker for local use and deployment. The published `0.1.0-rc4` image
-  uses this generation; the `0.1.0-rc1`–`0.1.0-rc3` images use the legacy
-  Streamlit generation.
+  Docker for local use and deployment. The `0.1.0` release and the
+  `0.1.0-rc4` candidate image use this generation; the
+  `0.1.0-rc1`–`0.1.0-rc3` images use the legacy Streamlit generation.
 - **Command-line interface (`annotater`)**: the same scientific core and
   canonical semantics without a browser, with an explicit engine
   (`--engine`, no default, no fallback), output safety defaults, CSV/TSV/XLSX/VCF
@@ -84,10 +92,11 @@ Serve deployment do not exist yet.
   [command reference](docs/cli/command-reference.md),
   [provenance record](docs/cli/provenance.md) and
   [verified compatibility matrix](docs/cli/compatibility.md). No
-  AnnotateR package is published on PyPI: the name `annotater` there is
-  currently an unrelated project, so `pip install annotater` would not
-  install AnnotateR. Install the local wheel until a release-identity
-  decision sets the distribution name.
+  AnnotateR package is published on PyPI, and PyPI publication is not
+  authorized: the name `annotater` there is currently an unrelated project,
+  so `pip install annotater` would not install AnnotateR. Install from the
+  repository or the wheel/sdist release artifacts attached to the GitHub
+  Release.
 
 ## Relation modes and modifiers
 
@@ -112,10 +121,11 @@ The normative definition of each mode is in
 ## Getting started
 
 AnnotateR can be used in four ways: the hosted SciLifeLab Serve
-deployment (currently a project-restricted pre-release beta), a local
-Docker container on your own machine, the `annotater` command-line
-interface (local wheel; PyPI release pending a release-identity decision),
-or from source for development.
+deployment (a project-restricted pre-release beta running the
+Streamlit-generation `0.1.0-rc2` image), a local Docker container on your
+own machine (the v0.1.0 multi-arch image or a local build), the `annotater`
+command-line interface (no PyPI package; install from the repository or
+the GitHub Release artifacts), or from source for development.
 
 ### Latest formally published pre-release image (Streamlit generation)
 
@@ -136,31 +146,39 @@ docker run --rm \
 `sha256:d4ea46ae879c60c34f98fcabd3545e04281dea40ab56f432c0aa2a10a021f661`;
 the same digest is also tagged `sha-7592b9d`). It is the **Streamlit**
 generation, not the React/FastAPI application described on this branch.
-`main` may contain changes made after it, there is no `latest` tag, and
-the final `v0.1.0` release does not exist yet. The earlier `0.1.0-rc1`
-and `0.1.0-rc2` remain published as historical release candidates.
-Always use an explicit tag.
+`main` may contain changes made after it, and there is no `latest` tag.
+The stable `v0.1.0` release is published from the frozen release commit as
+a multi-arch `0.1.0` image (tags `0.1.0` and `sha-<shortsha>`); its
+verified identifiers will be recorded in the release plan on `main` after
+publication, in a follow-up update once verified. The earlier `0.1.0-rc1`
+and `0.1.0-rc2` remain published as
+historical release candidates. Always use an explicit tag.
 
 Then open <http://localhost:8501>. For local Docker execution, uploaded
 files are processed by the AnnotateR container running on the user's own
 machine; SciLifeLab Serve is not involved. The published `0.1.0-rc3` image
-is `linux/amd64`; images built from the current source (the React/FastAPI
-generation below) support both `linux/amd64` and `linux/arm64`, and the
-release workflow is configured to publish them as one multi-arch manifest
-per tag. At the final `v0.1.0` release the immutable `0.1.0` image tag
-replaces the release-candidate tag (image tags and container deployment are
-documented in [docs/deployment.md](docs/deployment.md)).
+is `linux/amd64`; the v0.1.0 release and images built from the current
+source (the React/FastAPI generation below) support both `linux/amd64` and
+`linux/arm64`, and the release workflow publishes them as one multi-arch
+manifest per tag. The stable `v0.1.0` release uses the immutable `0.1.0`
+image tag (plus its `sha-<shortsha>` tag) instead of a release-candidate
+tag (image tags and container deployment are documented in
+[docs/deployment.md](docs/deployment.md)).
 
-### Current source build (React/FastAPI; RC4 image published)
+### Current source build (React/FastAPI; v0.1.0 generation)
 
-The `main` branch builds the React/FastAPI application. The `0.1.0-rc4`
-image for this generation is published on GHCR
+The `main` branch builds the React/FastAPI application. The stable `v0.1.0`
+release is published from the frozen release commit as a multi-architecture
+(`linux/amd64` and `linux/arm64`) image with tags `0.1.0` and
+`sha-<shortsha>`. The earlier `0.1.0-rc4` candidate image remains on GHCR
 (`ghcr.io/pyrevo/annotater:0.1.0-rc4`, also
 `ghcr.io/pyrevo/annotater:sha-dac7f77`; source commit
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
-`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`),
-while its `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, and SciLifeLab
-Serve deployment do not exist yet. Build and run it locally with Docker
+`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)
+as an image-only release candidate that is never tagged or released; the
+verified v0.1.0 image digests, tag/Release URLs and Zenodo version DOI will
+be recorded in the release plan on `main` after publication, in a
+follow-up update once verified. Build and run it locally with Docker
 Compose:
 
 ```bash
@@ -179,20 +197,23 @@ docker build -t annotater:dev .
 docker run --rm -p 8000:8000 annotater:dev
 ```
 
-This is the `0.1.0-rc4` generation; the image is available from GHCR from
-the source commit above and has not been deployed to SciLifeLab Serve.
+This is the React/FastAPI generation; the v0.1.0 image is multi-architecture
+(`linux/amd64` and `linux/arm64`), and no React/FastAPI image (including
+`0.1.0`) has been deployed to SciLifeLab Serve — the Serve beta continues
+to run the legacy Streamlit generation (`0.1.0-rc2`), and Serve deployment
+is not authorized for v0.1.0.
 
-### Command-line interface (local wheel; PyPI release pending)
+### Command-line interface (no PyPI package; install from source or GitHub Release)
 
 The base distribution contains the `annotater` CLI and the scientific
 runtime only; the web stack is the optional `annotater[app]` extra.
-**No AnnotateR package is published on PyPI.** A PyPI release and its
-distribution name/version are an open maintainer release-identity
-decision. The name `annotater` is currently occupied on PyPI by an
+**No AnnotateR package is published on PyPI, and PyPI publication is not
+authorized.** The name `annotater` is currently occupied on PyPI by an
 unrelated project, so `pip install annotater`, `pipx install annotater`
 and `uv tool install annotater` would **not** install AnnotateR — do not
-use them. Until AnnotateR itself has a published release, build and
-install the local wheel in an isolated environment:
+use them. Build the wheel from the repository or install the wheel/sdist
+release artifacts attached to the GitHub Release, in an isolated
+environment:
 
 ```bash
 uv build
@@ -201,14 +222,16 @@ python -m venv .venv-cli
 .venv-cli/bin/annotater --version
 ```
 
-Once a release exists under its final distribution name, install it in an
-isolated environment (`pipx` / `uv tool` recommended because dependencies
-are exact-pinned) using that release's documented distribution name.
+`pipx` / `uv tool` are recommended for an isolated CLI installation
+because AnnotateR's dependencies are exact-pinned; adapt the commands
+above to a downloaded GitHub Release artifact when installing from the
+release.
 
 The `bedtools` engine requires a `bedtools` binary on `PATH`; the
 `polars-bio` engine needs no external binary. Python 3.12 is the only
-verified runtime (see the [CLI manual](docs/cli/overview.md) and the
-[verified compatibility matrix](docs/cli/compatibility.md)).
+verified runtime; Windows is not supported natively and Windows Docker
+execution has not been verified (see the [CLI manual](docs/cli/overview.md)
+and the [verified compatibility matrix](docs/cli/compatibility.md)).
 
 ### From source (development)
 
@@ -313,19 +336,25 @@ latest published release:
 > Das, J., & Volpe, M. (2026). AnnotateR [Computer software]. Zenodo.
 > <https://doi.org/10.5281/zenodo.23415801>
 
-To cite the current release candidate specifically, use the version DOI
-`10.5281/zenodo.23415802`:
+To cite one specific version, use a version DOI; the newest
+version-specific citation recorded in this repository identifies the
+pre-release `v0.1.0-rc3` with version DOI `10.5281/zenodo.23415802`:
 
 > Das, J., & Volpe, M. (2026). AnnotateR (Version v0.1.0-rc3)
 > [Computer software]. Zenodo.
 > <https://doi.org/10.5281/zenodo.23415802>
 
-The in-app **Cite AnnotateR** button copies the Concept DOI form.
-The built-in citation continues to identify RC3 until a version DOI is
-assigned to RC4; the Concept DOI is unaffected. Machine-readable metadata
-is maintained in [CITATION.cff](CITATION.cff); it stays
-version-independent, and the `version` and `date-released` fields are
-recorded when the final `v0.1.0` release is made.
+The in-app **Cite AnnotateR** button copies the Concept DOI form. The
+`v0.1.0` release is archived on Zenodo inside the same concept; its
+verified version DOI will be recorded together with the other release
+identifiers in the repository release plan on `main` in a reviewed
+post-publication update, which also updates the built-in citation
+(`frontend/src/citation.js`) and this version-specific citation. The
+Concept DOI is unaffected. Machine-readable metadata is maintained in
+[CITATION.cff](CITATION.cff): it identifies the `v0.1.0` stable release
+via `version` and `date-released`, and release DOIs will be recorded in a
+post-publication follow-up update on `main` in the repository release
+documentation rather than in the CFF.
 
 ## License
 

@@ -201,3 +201,56 @@ build and the four smokes passed; the amd64 cross-build was checked locally
 job `155493804590`); `packaging-contract` passed with Polars-Bio 0.38.0 on
 `ubuntu-latest` (job `155493804708`), `macos-latest` (job `155493804574`)
 and `macos-26-intel` (job `155493804553`).
+
+## Decision: v0.1.0 stable release (2026-12-18)
+
+- **Maintainer authorization:** the maintainers authorized the stable
+  `v0.1.0` release preparation and publication on 2026-12-18.
+- **Gate decisions:** the "manual GUI acceptance" release gate is closed by
+  maintainer authorization (2026-12-18) — recorded as maintainer
+  authorization, not as third-party acceptance. No third-party or
+  collaborator RC4 feedback is recorded in the repository or on GitHub. The
+  final GUI polish gate is none.
+- **RC4 disposition:** `0.1.0-rc4` is superseded by `v0.1.0` (maintainer
+  decision 2026-12-18). It remains an image-only release candidate on GHCR
+  and is never tagged, released or archived; its published image identity
+  (`0.1.0-rc4`/`sha-dac7f77`, source commit
+  `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
+  `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)
+  is preserved. Entries added on `main` after `dac7f77` (CLI, provenance,
+  dependency upgrades, multi-arch container) are in `0.1.0`, not in the
+  `0.1.0-rc4` image.
+- **Publication scope:** authorized = GHCR multi-arch image (`linux/amd64` +
+  `linux/arm64`, one manifest, tags `0.1.0` and `sha-<shortsha>`), git tag
+  `v0.1.0`, non-prerelease GitHub Release (wheel/sdist built from the tagged
+  source plus a checksum manifest), and Zenodo archival in the existing
+  concept. **Not authorized** = PyPI publication and the PyPI distribution
+  name (the name `annotater` is occupied by an unrelated project), and
+  SciLifeLab Serve deployment (the public beta keeps running the
+  Streamlit-generation `0.1.0-rc2`). No floating `latest` tag is published.
+- **Frozen-commit rule (Oracle Option A):** the preparation PR is merged to
+  `main` before publication, and its tree is the frozen release commit — the
+  `v0.1.0` tag, GitHub Release source, Zenodo snapshot and Docker image
+  source. Every statement in that tree must remain true in the tagged
+  archive forever: publication identifiers (image digests, workflow run id,
+  tag/release URLs, Zenodo version DOI, frozen short SHA, final test counts)
+  are not written before publication. Pre/post-publication split: the
+  preparation PR records only durable statements and the plan; a separate
+  reviewed follow-up PR after publication records verified identifiers and
+  updates `frontend/src/citation.js` (with its test), README, `docs/index.md`
+  and the scientific contract "latest published" statements.
+- **Citation metadata:** `CITATION.cff` now carries `version: "v0.1.0"` and
+  `date-released: "2026-12-19"` (the effective UTC publication date chosen
+  by the maintainers) and no DOI (`doi:`/`identifiers:` keys are absent): the
+  deposit metadata must not claim its own not-yet-minted DOI. The
+  release-specific Zenodo DOI will be recorded in the repository release
+  documentation on `main` after publication.
+- **Release workflow:** `release-ghcr` must be dispatched from `main` at the
+  frozen commit with `image_tag: 0.1.0`; it builds and smokes each
+  architecture natively, pushes each by digest, re-checks tag absence, and
+  merges both into one multi-arch manifest.
+- **Zenodo:** archival is automatic via the active GitHub–Zenodo release
+  integration inside the existing concept (no manual duplicate deposit);
+  the new version DOI is confirmed from the actual record after publication.
+- **Serve:** SciLifeLab Serve deployment and post-deploy smoke (old release
+  steps 8–9) are deferred and not authorized for v0.1.0.

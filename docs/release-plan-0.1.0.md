@@ -1,7 +1,23 @@
-# v0.1.0 release plan (to run AFTER manual GUI acceptance)
+# v0.1.0 release plan and record
 
 ## Current release state
 
+- **v0.1.0 stable release:** the stable release is published from the
+  frozen release commit on `main` (its tree becomes the `v0.1.0` git tag,
+  the non-prerelease GitHub Release source, the Zenodo snapshot and the
+  Docker image source). Authorized publication scope (maintainer
+  authorization, 2026-12-18): one multi-arch (`linux/amd64` + `linux/arm64`)
+  GHCR manifest tagged `0.1.0` and `sha-<shortsha>`, git tag `v0.1.0`, a
+  non-prerelease GitHub Release with the wheel/sdist built from the tagged
+  source plus a checksum manifest, and Zenodo archival in the existing
+  concept. **No floating `latest` tag is published. PyPI publication and the
+  PyPI name are NOT authorized; SciLifeLab Serve deployment is NOT
+  authorized for v0.1.0.** The verified release identifiers (frozen commit
+  SHA, tags, manifest and per-architecture digests, workflow run id,
+  tag/release URLs, asset SHA-256 checksums, publication date, Zenodo
+  version DOI, smoke evidence) will be recorded in this plan in a
+  post-publication update on `main` once verified; see
+  [Post-publication citation and release-metadata updates](#post-publication-citation-and-release-metadata-updates).
 - **RC1 was published:** the immutable image `0.1.0-rc1` exists in GHCR
   (see [Release-candidate publications](#release-candidate-publications)
   for the source commit and digest). That record is historical and is
@@ -25,34 +41,43 @@
 - **SciLifeLab Serve is running RC2:** the existing AnnotateR app at
   <https://annotater.serve.scilifelab.se> was updated from RC1 to RC2 by
   changing only the container image reference; the deployment is healthy.
-  RC3 has **not** been deployed to Serve.
-- **RC4 image is published; formal release pending:** `0.1.0-rc4` is the
-  first React/FastAPI generation image (`linux/amd64`, port **8000**,
-  health at `/health`), published on GHCR as
+  RC3 has **not** been deployed to Serve. No React/FastAPI image (including
+  `v0.1.0`) has been deployed to Serve; Serve deployment is not authorized
+  for v0.1.0.
+- **RC4 is an image-only release candidate, superseded by v0.1.0:**
+  `0.1.0-rc4` is the first React/FastAPI generation image (`linux/amd64`,
+  port **8000**, health at `/health`), published on GHCR as
   `ghcr.io/pyrevo/annotater:0.1.0-rc4` and
   `ghcr.io/pyrevo/annotater:sha-dac7f77` from source commit
   `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac` with manifest digest
   `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`.
-  No `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, or Serve deployment
-  exists yet; RC4 Serve validation was awaiting collaborator feedback as of
-  the last recorded state. The workflow run, publication date, Git tag,
-  GitHub Release, Zenodo DOI, and Serve verification are recorded here only
-  after they are verified from the actual publication. The latest formally
-  published pre-release remains `0.1.0-rc3`.
+  On 2026-12-18 the maintainers superseded RC4 with v0.1.0: it is never
+  tagged, released or archived (no `v0.1.0-rc4` Git tag, GitHub Release,
+  Zenodo DOI, or Serve deployment), and its image identity is preserved for
+  reference. Entries added on `main` after the RC4 source commit `dac7f77`
+  (the CLI, scientific provenance record, dependency upgrades and
+  multi-arch container support) are in v0.1.0, not in the `0.1.0-rc4`
+  image. No third-party or collaborator RC4 feedback is recorded in the
+  repository or on GitHub; the manual GUI acceptance gate was closed by
+  maintainer authorization on 2026-12-18. The latest formally published
+  pre-release remains `0.1.0-rc3`.
 - **`main` may be ahead of RC3:** RC2 contains only the source at
   `4edb362`, which predates the assembly-aware chromosome normalization
   that first shipped in RC3 (`7592b9d`). Current `main` also contains the
-  React/FastAPI interface, whose RC4 image was built from source commit
-  `dac7f77`; changes on `main` after `dac7f77` are not in that image.
-- **A pre-release is tagged, released and archived on Zenodo; final
-  `v0.1.0` has not been released:** the `v0.1.0-rc3` git tag, its GitHub
-  Release and the Zenodo archive exist (Zenodo version DOI
-  `10.5281/zenodo.23415802`, Concept DOI `10.5281/zenodo.23415801`; see
+  React/FastAPI interface, whose `0.1.0-rc4` candidate image was built from
+  source commit `dac7f77`; changes on `main` after `dac7f77` are not in
+  that image. The v0.1.0 release is published from the frozen release
+  commit; `main` may contain later changes after it.
+- **A pre-release is tagged, released and archived on Zenodo:** the
+  `v0.1.0-rc3` git tag, its GitHub Release and the Zenodo archive exist
+  (Zenodo version DOI `10.5281/zenodo.23415802`, Concept DOI
+  `10.5281/zenodo.23415801`; see
   [GitHub Release and Zenodo archive](#github-release-and-zenodo-archive)).
-  There is still no final `v0.1.0` git tag, no final-release GitHub
-  Release, no `0.1.0` image tag and no `latest` tag. Version metadata is
-  aligned to `0.1.0` (`release-prep-0.1.0`), but the formal release
-  happens only after the GUI is accepted.
+  Version metadata is aligned to `0.1.0`; the final `v0.1.0` release is
+  published from the frozen release commit with its own git tag,
+  non-prerelease GitHub Release, multi-arch `0.1.0` image and Zenodo
+  archival in the same concept, and its verified identifiers will be
+  recorded here in a post-publication update on `main` once verified.
 
 **License: RESOLVED (2026-09-28).** The maintainers selected
 BSD-3-Clause as the canonical license for the current AnnotateR
@@ -61,74 +86,96 @@ project/release after reviewing the provenance audit (see
 `pyproject.toml`, and `CITATION.cff` now all agree on BSD-3-Clause.
 This former release gate is closed.
 
-Remaining release gate (in order):
+## Release gate decisions
 
-1. Manual GUI acceptance.
-2. Apply any final approved GUI polish from the acceptance review
-   (separate, small change; re-verify tests).
-3. Run the full test suite: `.venv/bin/python -m pytest` (expected: all
-   runnable tests pass, 0 failed; record the exact pass/skip count at
-   release time. On 2026-10-22 the CI baseline at `71b679b` was **4901
-   passed, 17 skipped, 0 failed**; the skips are environment-gated (for
-   example opt-in browser and Docker tests), not permission to ignore
-   failures.)
-4. Docker smoke: `docker build --platform linux/amd64 -t annotater . &&
-   docker run --rm -p 8000:8000 annotater` and confirm `GET /health`, the
-   in-container smoke scripts, and the manual GUI checks. For the
-   historical Streamlit RC images, use `-p 8501:8501` and
-   `/_stcore/health` instead.
-5. Align final release metadata:
-   - confirm `pyproject.toml` version == `Settings.VERSION` == footer ==
-     `0.1.0`; confirm all license declarations remain BSD-3-Clause;
-   - add `version: 0.1.0` and the release date to `CITATION.cff`
-     (still no invented DOI or publication).
-5a. **Release-candidate image (this step is separate from the final
-    release above):** publish `ghcr.io/pyrevo/annotater:0.1.0-rc1` (plus
-    the per-commit `sha-<sha>` tag, same digest) from the verified `main`
-    commit via the `release-ghcr` workflow (explicit `workflow_dispatch`,
+- **Gate 1 — Manual GUI acceptance: closed by maintainer authorization on
+  2026-12-18.** This is a maintainer authorization, not third-party
+  acceptance: no third-party or collaborator RC4 feedback is recorded in
+  the repository or on GitHub.
+- **Gate 2 — Final GUI polish: none.** No further GUI polish change was
+  authorized for v0.1.0.
+- **Publication scope (maintainer authorization, 2026-12-18):** GHCR
+  multi-arch image (`0.1.0` + `sha-<shortsha>`), git tag `v0.1.0`,
+  non-prerelease GitHub Release, and Zenodo archival. **Not authorized:**
+  PyPI publication and the PyPI distribution name (the name `annotater` is
+  occupied on PyPI by an unrelated project), SciLifeLab Serve deployment,
+  and any floating `latest` tag.
+
+## Authorized release order
+
+The preparation change is merged to `main` before publication; its tree is
+the frozen release commit and becomes the `v0.1.0` tag, the GitHub Release
+source, the Zenodo snapshot and the Docker image source. Every statement
+in that tree must remain true in the tagged archive forever, so release
+identifiers will be recorded only after they are verified from the actual
+publication, in a post-publication update on `main` (see
+[Post-publication citation and release-metadata updates](#post-publication-citation-and-release-metadata-updates)).
+
+1. **GHCR multi-arch image:** dispatch `release-ghcr` from `main` at the
+   frozen release commit with `image_tag: 0.1.0`. The workflow builds and
+   smokes each architecture natively (`ubuntu-latest` `linux/amd64`,
+   `ubuntu-24.04-arm` `linux/arm64`), pushes each by digest, re-checks tag
+   absence, and merges both into one multi-arch manifest tagged `0.1.0`
+   and `sha-<shortsha>`. Verify independently: both native architecture
+   builds and smokes, the merged manifest and per-architecture digests,
+   anonymous pull, and an arm64 smoke on the Apple M1 Pro host. No
+   `latest` tag is published.
+2. **Git tag:** tag `v0.1.0` on the exact frozen release commit.
+3. **GitHub Release:** create a non-prerelease GitHub Release from `v0.1.0`
+   with the wheel and sdist built from the tagged source and a checksum
+   manifest attached.
+4. **Zenodo archival:** verify the release is archived inside the existing
+   Zenodo concept. The record is created automatically by the active
+   GitHub–Zenodo release integration (no manual duplicate deposit); confirm
+   the new version DOI and that the Concept DOI resolves to it. Do not
+   invent the version DOI.
+
+### Deferred / not authorized (old steps 8–9)
+
+8. **SciLifeLab Serve deployment — deferred, not authorized for v0.1.0.**
+   The public beta keeps running the Streamlit-generation `0.1.0-rc2`
+   image; no v0.1.0 service is deployed to Serve.
+9. **Post-deployment Serve smoke test — deferred, not authorized for
+   v0.1.0.** Applies only if a Serve deployment is separately authorized.
+
+## Historical release-candidate steps
+
+5a. **RC1 (completed, historical plan):**
+    `ghcr.io/pyrevo/annotater:0.1.0-rc1` (plus the per-commit `sha-<sha>`
+    tag, same digest) was published from the verified `main` commit via
+    the `release-ghcr` workflow (explicit `workflow_dispatch`,
     `image_tag: 0.1.0-rc1`; see
     [deployment.md — Published images (GHCR)](deployment.md#published-images-ghcr)).
-    Set the GHCR *package* to public so Serve can pull it, then let the
-    maintainer test the RC on SciLifeLab Serve (private Project
-    visibility) before the final release gate below. RC1 publication
-    record: see [Release-candidate publications](#release-candidate-publications).
+    The GHCR *package* was set to public so Serve could pull it, and the
+    maintainer tested RC1 on SciLifeLab Serve (private Project visibility)
+    before the next release candidate. RC1 publication record: see
+    [Release-candidate publications](#release-candidate-publications).
 5b. **RC2 (completed):** `0.1.0-rc2` was published with the same
     `release-ghcr` workflow from source commit `4edb362`, verified
     independently by digest (Docker smoke, scientific smoke, Polars-Bio
     concurrency regression, issue #37 regression), and deployed by the
     maintainer to the existing SciLifeLab Serve app. RC1 was verified
-    unchanged before and after. The final-release steps above (6-9) remain
-    pending.
+    unchanged before and after. The final-release steps were authorized
+    separately for v0.1.0 (see
+    [Authorized release order](#authorized-release-order)).
 5c. **RC3 (completed):** `0.1.0-rc3` was published with the same
     `release-ghcr` workflow from source commit `7592b9d`, then tagged
     `v0.1.0-rc3`, published as the first GitHub Release, and archived on
     Zenodo (version DOI `10.5281/zenodo.23415802`; Concept DOI
     `10.5281/zenodo.23415801`). RC3 has not been deployed to Serve. The
-    final-release steps below (6-9) remain pending.
-5d. **RC4 (image published; formal release pending):** the first
+    final-release steps were authorized separately for v0.1.0 (see
+    [Authorized release order](#authorized-release-order)).
+5d. **RC4 (image published; superseded by v0.1.0):** the first
     React/FastAPI release candidate image is published on GHCR as
     `0.1.0-rc4` plus `sha-dac7f77` from source commit
     `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac` (digest
     `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`).
-    Verify it with the full suite, the container smokes and a separate Serve
-    Other/Custom app. Setting the Serve app's `MAX_FILE_SIZE_MB=100` is
-    recommended for validation, not a verified Serve requirement, and the app
-    should keep one replica. RC4 has no Git tag, GitHub Release, Zenodo DOI,
-    or Serve deployment yet; Serve validation was awaiting collaborator
-    feedback as of the last recorded state. The workflow run, publication
-    date, and Serve verification are recorded here only after they are
-    verified from the actual publication.
-6. Tag `v0.1.0` on the release commit.
-7. Create the GitHub Release from the tag, including the first-release
-   summary (canonical coordinate contract; Bedtools and Polars-Bio
-   parity; overlap / left / min_overlap / strand / contains / within /
-   closest; React/FastAPI interface and API; reproducible Docker
-   deployment; benchmark infrastructure). The Streamlit generation
-   remains the reference for the published RC1–RC3 images.
-8. Deploy the approved image (SciLifeLab Serve or other target) with the
-   `v0.1.0` tag.
-9. Post-deployment smoke test: health endpoint, one real run per engine
-   (Bedtools and Polars-Bio), result export.
+    On 2026-12-18 the maintainers superseded RC4 with v0.1.0: it stays an
+    image-only release candidate, is never tagged, released or archived,
+    and no third-party or collaborator RC4 feedback is recorded in the
+    repository or on GitHub. Entries added after its source commit
+    `dac7f77` (CLI, provenance, dependency upgrades, multi-arch container)
+    are in v0.1.0, not in the `0.1.0-rc4` image.
 
 ## Release-candidate publications
 
@@ -140,13 +187,15 @@ Immutable GHCR images published before the final `v0.1.0` release
 | 0.1.0-rc1 (historical) | `7269b47cdade3511cd317634c304ebadf3d10345` (main) | `ghcr.io/pyrevo/annotater:0.1.0-rc1`, `ghcr.io/pyrevo/annotater:sha-7269b47` | `sha256:76b5574bb506abfa2d9a0fdeea51f0d5bca941e155d8e26e62cb1fcd73f10d91` (both tags, verified from the GHCR push receipts) | 2026-09-29 (release-ghcr workflow run #1: [actions/runs/36564727227](https://github.com/pyrevo/annotater/actions/runs/36564727227), platform `linux/amd64`) |
 | 0.1.0-rc2 (historical) | `4edb362e9143286754a41dabeb81f58034f2debc` (main) | `ghcr.io/pyrevo/annotater:0.1.0-rc2`, `ghcr.io/pyrevo/annotater:sha-4edb362` | `sha256:a0b1b7e8941f0660208d90876a6e0aa3cd73ca9ec5e9704fdb2746c659d1f3f9` (both tags verified to resolve to it) | 2026-10-01 (release-ghcr workflow run: [actions/runs/36862770914](https://github.com/pyrevo/annotater/actions/runs/36862770914), platform `linux/amd64`) |
 | 0.1.0-rc3 (latest published pre-release) | `7592b9de803ea19cc10042c2a10515c350d4fbfc` (main) | `ghcr.io/pyrevo/annotater:0.1.0-rc3`, `ghcr.io/pyrevo/annotater:sha-7592b9d` | `sha256:d4ea46ae879c60c34f98fcabd3545e04281dea40ab56f432c0aa2a10a021f661` (both tags verified to resolve to it) | 2026-10-03 (release-ghcr workflow run: [actions/runs/37112430397](https://github.com/pyrevo/annotater/actions/runs/37112430397), platform `linux/amd64`) |
-| 0.1.0-rc4 (image published; formal release pending) | `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac` | `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (same digest) | `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc` | image published on GHCR; no `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, or Serve deployment |
+| 0.1.0-rc4 (image-only; superseded by v0.1.0, never released) | `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac` | `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (same digest) | `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc` | image published on GHCR; image-only release candidate, never tagged, released or archived |
 
 Serve deployment history: the project-restricted beta app at
 <https://annotater.serve.scilifelab.se> ran RC1 first and now runs RC2
 (image reference updated by the maintainer; referenced by tag, not
 digest). RC3 has **not** been deployed to Serve. RC1 and RC2 are still
-published and their digests are unchanged.
+published and their digests are unchanged. No React/FastAPI image
+(including `0.1.0`) has been deployed to Serve; Serve deployment is not
+part of v0.1.0.
 
 ### GitHub Release and Zenodo archive
 
@@ -162,8 +211,8 @@ archived on Zenodo:
 - **Concept DOI** (all versions; used for a general project citation):
   `10.5281/zenodo.23415801` — <https://doi.org/10.5281/zenodo.23415801>
 
-This is a pre-release archive: the final `v0.1.0` release has not been
-published.
+This is a pre-release archive: the final `v0.1.0` release is published
+separately from the frozen release commit.
 
 Package visibility note (2026-09-29; **resolved 2026-10-22**): the
 `annotater` container package was initially created **private**, and the
@@ -171,41 +220,56 @@ automated token could not change it. The package is now public, as required
 for Serve to pull images anonymously. Package visibility remains independent
 of the Serve app's own visibility.
 
-Final-release images (`0.1.0`) are published only after step 5/6/7 above
-have been approved.
+Final-release images (`0.1.0`) are published from the frozen release commit
+via `release-ghcr` as one multi-arch manifest (see
+[Authorized release order](#authorized-release-order)).
 
 ### Post-publication citation and release-metadata updates
 
-RC4 is not formally published (its image is on GHCR, but no Git tag, GitHub
-Release, or Zenodo DOI exists yet), so the citation and release facts remain
-RC3 until those exist. The built-in citation may continue to identify RC3
-after the RC4 image is published, until a new RC4 version DOI exists. That
-is expected and is not a release blocker. The Concept DOI
-(`10.5281/zenodo.23415801`) stays unchanged and remains the general,
-version-independent citation.
+`CITATION.cff` in the frozen release tree carries `version: "v0.1.0"` and
+`date-released: "2026-12-19"` and no DOI. `version` and `date-released`
+identify the v0.1.0 stable release; release-specific identifiers will be
+recorded here in a post-publication update on `main`, not in the CFF.
 
-After the RC4 Git tag, GitHub Release, and Zenodo record actually exist,
-verify and update in one reviewed change:
+The built-in citation (`frontend/src/citation.js` and its test) and the
+README and docs version-specific citations continue to identify the latest
+verified Zenodo version recorded at the release commit — the pre-release
+`v0.1.0-rc3` with version DOI `10.5281/zenodo.23415802` — until the v0.1.0
+GitHub Release and Zenodo version record exist. The v0.1.0 version DOI is
+minted only after the GitHub Release, so it cannot be recorded in the
+frozen release tree. The Concept DOI (`10.5281/zenodo.23415801`) stays
+unchanged and remains the general, version-independent citation.
 
-1. Open the RC4 Zenodo record and confirm the new version DOI. Do not invent
-   one.
+After the v0.1.0 GitHub Release and Zenodo version record actually exist,
+verify and update in one reviewed follow-up change:
+
+1. Open the v0.1.0 Zenodo record and confirm the new version DOI. Do not
+   invent one.
 2. Confirm the Concept DOI still resolves to the latest archived version,
-   now RC4.
+   now v0.1.0.
 3. Update `frontend/src/citation.js` `CITATION.version` and `versionDoi` to
-   the verified RC4 identifiers, and update the README version-specific
-   citation. Keep the Concept DOI unchanged.
-4. Update `docs/index.md` and `docs/technical/scientific-contract.md` to
-   identify the new latest published pre-release.
-5. Record the RC4 source commit, digest, workflow run, release/tag date,
-   Zenodo DOI, and Serve verification in this plan's RC4 table row and
-   step 5d.
-6. Date the `CHANGELOG.md` RC4 section and mark it released.
+   the verified v0.1.0 identifiers, together with `frontend/src/citation.test.js`,
+   and update the README (and docs) version-specific citation. Keep the
+   Concept DOI unchanged.
+4. Update `docs/index.md`, `docs/limitations.md` and
+   `docs/technical/scientific-contract.md` "latest published" statements to
+   the verified v0.1.0 facts.
+5. Record in this plan, using only verified values: the frozen release
+   commit SHA, the `v0.1.0` tag and GitHub Release URLs, both image tags,
+   the multi-arch manifest digest and per-architecture digests, the
+   `release-ghcr` workflow run id, the attached asset SHA-256 checksums,
+   the publication date, the Zenodo version DOI, and the verification and
+   smoke evidence (native amd64/arm64 smokes, anonymous pull, arm64 smoke
+   on the M1 Pro). No placeholder values are added before publication.
+6. Confirm the `CHANGELOG.md` `[0.1.0]` heading carries the actual release
+   date and that the superseded RC4 section stays "Unreleased (not
+   published)".
 7. Run the citation metadata tests and the documentation build.
 
-Do not change `CITATION.cff` to a versioned RC4 form until the release
-metadata exists; it remains version-independent for the final `v0.1.0`.
-Do not change `frontend/src/citation.js` or `CITATION.cff` before the RC4
-publication identifiers exist.
+Do not change `frontend/src/citation.js` or `CITATION.cff` to v0.1.0
+identifiers before the v0.1.0 publication identifiers exist. `CITATION.cff`
+already carries `version: "v0.1.0"` and `date-released: "2026-12-19"`;
+DOIs stay out of `CITATION.cff`.
 
 Follow-up cleanup (not part of the release gate): final disposition of
 the legacy R files per `docs/legacy.md` (delete vs. move to `legacy/`).

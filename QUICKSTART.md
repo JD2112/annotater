@@ -27,14 +27,20 @@ docker compose up --build
 ```
 
 This builds the current React/FastAPI application from this checkout. The
-`0.1.0-rc4` image is published on GHCR as
+stable `v0.1.0` release is published from the frozen release commit as one
+multi-architecture (`linux/amd64` and `linux/arm64`) container image with
+tags `0.1.0` and `sha-<shortsha>` (no floating `latest` tag); its verified
+digest and release identifiers will be recorded in the release plan on
+`main` after publication, in a follow-up update once verified. The earlier
+`0.1.0-rc4` candidate image remains on GHCR as
 `ghcr.io/pyrevo/annotater:0.1.0-rc4` and
 `ghcr.io/pyrevo/annotater:sha-dac7f77` (source commit
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, manifest digest
-`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`);
-its `v0.1.0-rc4` Git tag, GitHub Release, Zenodo DOI, and Serve deployment
-do not exist yet. The `0.1.0-rc1`–`0.1.0-rc3` images are the legacy
-Streamlit generation.
+`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)
+as an image-only release candidate that is never tagged or released. The
+`0.1.0-rc1`–`0.1.0-rc3` images are the legacy Streamlit generation.
+Windows is not supported natively and Windows Docker execution has not
+been verified. No v0.1.0 image has been deployed to SciLifeLab Serve.
 
 Note: `docker-compose.yml` maps port `8000` and mounts your local
 `streamlit_app/` and `data/` directories into the container. Python changes
@@ -83,15 +89,15 @@ streamlit run streamlit_app/streamlit_app.py
 # -> http://localhost:8501
 ```
 
-### Option 4: Command-line interface (local wheel; PyPI release pending)
+### Option 4: Command-line interface (no PyPI package; install from source or GitHub Release)
 
 The `annotater` CLI uses the same scientific core. **No AnnotateR package
-is published on PyPI.** A PyPI release and its distribution name/version
-are an open maintainer release-identity decision; the name `annotater` is
-currently occupied on PyPI by an unrelated project, so `pip install
-annotater`, `pipx install annotater` and `uv tool install annotater`
-would not install AnnotateR — do not use them. Until AnnotateR itself has
-a published release, build and install the local wheel:
+is published on PyPI, and PyPI publication is not authorized.** The name
+`annotater` is currently occupied on PyPI by an unrelated project, so
+`pip install annotater`, `pipx install annotater` and `uv tool install
+annotater` would not install AnnotateR — do not use them. Build the wheel
+from the repository or install the wheel/sdist release artifacts attached
+to the GitHub Release, in an isolated environment:
 
 ```bash
 uv build
@@ -100,9 +106,10 @@ python -m venv .venv-cli
 .venv-cli/bin/annotater --version
 ```
 
-Once a release exists under its final distribution name, install it in an
-isolated environment (`pipx` / `uv tool` recommended because dependencies
-are exact-pinned) using that release's documented distribution name.
+`pipx` / `uv tool` are recommended for an isolated CLI installation
+because AnnotateR's dependencies are exact-pinned; adapt the commands
+above to a downloaded GitHub Release artifact when installing from the
+release.
 
 See the [CLI overview](docs/cli/overview.md),
 [command reference](docs/cli/command-reference.md),

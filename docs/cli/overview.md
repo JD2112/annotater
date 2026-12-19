@@ -25,13 +25,13 @@ scientific parity.
 
 ## Installation
 
-**No AnnotateR package is published on PyPI.** A PyPI release and its
-**distribution name and version** are an open maintainer release-identity
-decision. The name `annotater` is currently occupied on PyPI by an
-unrelated project, so `pip install annotater`, `pipx install annotater`
-and `uv tool install annotater` would **not** install AnnotateR — do not
-use them. Until AnnotateR itself has a published release, build the wheel
-from the repository and install that local wheel:
+**No AnnotateR package is published on PyPI, and PyPI publication and the
+PyPI distribution name are not authorized.** The name `annotater` is
+currently occupied on PyPI by an unrelated project, so `pip install
+annotater`, `pipx install annotater` and `uv tool install annotater` would
+**not** install AnnotateR — do not use them. Build the wheel from the
+repository or install the wheel/sdist release artifacts attached to the
+GitHub Release:
 
 ```bash
 uv build
@@ -47,10 +47,10 @@ uv build
 pipx install ./dist/annotater-*.whl
 ```
 
-Once a release exists under its final distribution name, install it in an
-isolated environment (`pipx` / `uv tool` recommended, because
-AnnotateR's dependencies are exact-pinned) using that release's documented
-distribution name.
+Install the wheel in an isolated environment (`pipx` / `uv tool`
+recommended, because AnnotateR's dependencies are exact-pinned); adapt the
+commands above to a downloaded GitHub Release artifact when installing
+from the release.
 
 The **base install** contains the CLI and the scientific runtime only
 (`pandas`, `numpy`, `polars`, `polars-bio`, `pybedtools`, `openpyxl`).

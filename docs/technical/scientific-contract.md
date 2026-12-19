@@ -1,7 +1,8 @@
 # Scientific semantics and engine contract
 
-*Documents the upcoming v0.1.0 release (currently in beta testing; the latest
-published pre-release image is `0.1.0-rc3`).*
+*Documents the AnnotateR v0.1.0 stable release (the latest published
+pre-release image is `0.1.0-rc3`; these pages describe the current `main`,
+which may be ahead of the latest tag).*
 
 This page is the **user-facing entry point** to the binding technical
 documentation. For developers, scientists reviewing semantics, and CI

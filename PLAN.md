@@ -6,13 +6,31 @@
 
 > **Note (0.1.0-rc2 preparation):** the Polars-Bio parity implementation described below was completed before `0.1.0-rc2`. The parity plan below is kept unchanged as a historical record of sequencing and acceptance criteria; it is no longer the active roadmap (see the M3.3 active-task section above). `SPEC.md` remains the normative contract.
 
-## Active task — M3.3: AnnotateR CLI and PyPI distribution (design frozen 2026-12-18)
+## Active task — v0.1.0 stable release (authorized 2026-12-18)
 
-Status: **M3.3a-M3.3e complete and merged; M3.3f (integration and
-release readiness) implemented, pending maintainer merge.** The
-maintainer approved the architecture on 2026-12-18 with binding
-corrections. Normative decisions live in the ADRs; this section is the
-plan of record for sequencing and authorization.
+Scope: publish the stable `v0.1.0` release from the frozen release commit
+on `main` — GHCR multi-architecture image (`linux/amd64` + `linux/arm64`,
+one manifest, tags `0.1.0` and `sha-<shortsha>`), git tag `v0.1.0`,
+non-prerelease GitHub Release (wheel/sdist built from the tagged source plus
+a checksum manifest), and Zenodo archival in the existing concept. The
+"manual GUI acceptance" gate is closed by maintainer authorization
+(2026-12-18; no third-party/collaborator RC4 feedback is recorded);
+`0.1.0-rc4` is superseded (image-only, never tagged or released); no
+floating `latest` tag is published. Excluded / not authorized: PyPI
+publication and the PyPI distribution name, SciLifeLab Serve deployment,
+Windows verification. Frozen-commit rule: every statement in the frozen
+release tree must remain true in the tagged archive, so publication
+identifiers will be recorded only after verification in a reviewed
+follow-up change on `main`. Plan and record: `docs/release-plan-0.1.0.md`;
+decisions:
+`CONTEXT.md` (`## Decision: v0.1.0 stable release (2026-12-18)`).
+
+## Completed task — M3.3: AnnotateR CLI and PyPI distribution (design frozen 2026-12-18)
+
+Status: **M3.3a-M3.3f complete and merged; M3.3 closed** (M3.3f merged in
+PR #101). The maintainer approved the architecture on 2026-12-18 with
+binding corrections. Normative decisions live in the ADRs; this section
+is the plan of record for sequencing and authorization.
 
 - `docs/adr/0001-single-distribution-cli-packaging.md` — one PyPI
   distribution; scientific base install; single `annotater[app]` extra;

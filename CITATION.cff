@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "AnnotateR"
+version: "v0.1.0"
+date-released: "2026-12-19"
 type: software
 authors:
   - family-names: Das
@@ -12,27 +14,25 @@ repository-code: "https://github.com/pyrevo/annotater"
 abstract: >-
   Genomic coordinate annotation tool: annotate query coordinates
   (BED/VCF/tabular) against annotation features (GFF/GTF/BED/tabular)
-  with a web interface. Bedtools and Polars-Bio are interchangeable
-  execution backends producing identical canonical results for overlap,
-  contains, within, and closest matching, with optional minimum-overlap
-  and strand-aware filtering.
+  with a web interface and a command-line interface. Bedtools and
+  Polars-Bio are interchangeable execution backends producing identical
+  canonical results for overlap, contains, within, and closest matching,
+  with optional minimum-overlap and strand-aware filtering.
 keywords:
   - genomics
   - interval annotation
   - bedtools
   - polars-bio
-  - streamlit
+  - command-line interface
+  - web application
 # License: RESOLVED. The maintainers selected BSD-3-Clause as the
 # canonical license for the current AnnotateR project/release, after
 # reviewing the conflicting historical metadata documented in the
 # provenance audit (this file's original notes; see
 # docs/implementation-notes.md, "Release-prep 0.1.0 housekeeping").
-# The citation below is version-independent; release DOIs and release
-# metadata live in README.md and docs/release-plan-0.1.0.md.
 license: BSD-3-Clause
 
-# NOTE: `version` and `date-released` are intentionally absent so this file
-# stays version-independent. A pre-release git tag, GitHub Release and
-# Zenodo DOI exist for `v0.1.0-rc3` (see docs/release-plan-0.1.0.md);
-# per CFF best practice `version` and `date-released` are added during the
-# final `v0.1.0` release step after manual GUI acceptance.
+# `version` and `date-released` identify the v0.1.0 stable release. The
+# release-specific Zenodo DOI will be recorded after publication in the
+# repository release documentation (docs/release-plan-0.1.0.md on `main`),
+# not in this file.
