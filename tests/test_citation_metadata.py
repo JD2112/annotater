@@ -260,6 +260,7 @@ def test_changelog_records_the_v011_patch_release():
         "`-t all`",
         "Cross-engine parity",
         "not independent validation",
+        "golden baseline",
         "PyPI",
         "0.1.0-rc2",
         "Windows",
@@ -339,6 +340,7 @@ def test_v011_release_plan_exists_and_covers_scope_inputs_and_order():
         "protein_ID",
         "INFO/END",
         "not generally invalid",
+        "golden baseline",
         "image_tag: 0.1.1",
         "v0.1.1",
         "SHA256SUMS",
@@ -364,7 +366,20 @@ def test_v011_release_plan_is_excluded_from_the_site_build():
 
 def test_v011_docs_state_v010_results_are_not_generally_invalid():
     for relpath in ("README.md", "docs/limitations.md", "docs/release-plan-0.1.1.md"):
-        assert "not generally invalid" in _normalized(_read(relpath)), relpath
+        text = _normalized(_read(relpath))
+        lowered = text.lower()
+        assert "not generally invalid" in text, relpath
+        # Both affected input classes must be named, not just the GFF one.
+        assert "previous_gene_id" in text, relpath
+        assert "INFO/END" in text, relpath
+        assert "coordinates" in lowered, relpath
+        assert "span" in lowered, relpath
+
+
+def test_v011_frontend_citation_keeps_the_last_verified_v010_doi():
+    source = _read("frontend/src/citation.js")
+    assert _js_value(source, "version") == "v0.1.0"
+    assert _js_value(source, "versionDoi") == "10.5281/zenodo.25406141"
 
 
 def test_plan_marks_a1_completed_and_a2_active():
@@ -372,6 +387,7 @@ def test_plan_marks_a1_completed_and_a2_active():
     assert "**A1 — Scientific correctness maintenance — Status: COMPLETED (2026-12-19).**" in plan
     assert "**A2 — Corrected patch release — Status: ACTIVE (v0.1.1 in preparation).**" in plan
     assert "Dependencies: A2 depends on A1" in plan
+    assert "Provisional next release: `v0.1.1`" not in plan
     context = _normalized(_read("CONTEXT.md"))
     assert "## Record: A1 closure and v0.1.1 release preparation (2026-12-19)" in context
     assert "#117" in context

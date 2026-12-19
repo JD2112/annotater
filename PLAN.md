@@ -37,7 +37,7 @@ deployment; maintain documentation accuracy.
   Release with wheel/sdist/`SHA256SUMS`, Zenodo new version in the
   existing concept, verified publication record. Exit criteria:
   successful publication, verified identifiers recorded, maintainer
-  acceptance. Provisional next release: `v0.1.1`.
+  acceptance.
 - **A3 — Windows Docker validation — Status: PENDING.** Validate the
   published Linux AMD64 container using Docker Desktop on an actual
   Windows machine when available. This is container deployment

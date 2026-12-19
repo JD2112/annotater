@@ -36,6 +36,10 @@ adoption improvements since v0.1.0.
   from `REF`; valid integer `END` values are unchanged; `END < POS` still
   fails. There is no silent `REF` substitution for a malformed explicit
   `END`.
+- **Golden baseline version label:** golden baseline scientific content
+  is unchanged. The only baseline update is the embedded
+  application-version label in the four VCF `##source` header fixtures
+  (`##source=AnnotateR 0.1.0` → `##source=AnnotateR 0.1.1`).
 
 ### Documentation
 

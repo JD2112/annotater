@@ -264,7 +264,8 @@ Conventions:
 - **Digest pinning** is available where useful: `docker pull
   ghcr.io/pyrevo/annotater@sha256:<digest>` always resolves the exact
   published image (the published digest is recorded in
-  [release-plan-0.1.1.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)).
+  [release-plan-0.1.1.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)
+  after publication).
 - **Package visibility:** Serve pulls the image anonymously, so the GHCR
   *package* must be set to **public** under the repository's Package
   settings. Package visibility is independent of any Serve application
@@ -844,11 +845,12 @@ After (re)deploying:
    annotations, run **overlap**, then rerun with the other engine — both
    must return identical canonical results (the UI states the backends
    are interchangeable).
-4. Confirm the deployed image version separately from the application
+4. Confirm the image release tag separately from the application
    version: the running app reports the application version (`0.1.1` for
-   the v0.1.1 release), so it cannot identify an RC tag
-   (`/api/meta` for the React/FastAPI image; the footer for
-   the Streamlit generation). Check the image's OCI label instead, e.g.
+   the v0.1.1 release; the Serve beta reports `0.1.0`), which identifies
+   the application version, not the release tag or RC (`/api/meta` for
+   the React/FastAPI image; the footer for the Streamlit generation).
+   Check the image's OCI label instead, e.g.
    `docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' ghcr.io/pyrevo/annotater:<tag>`,
    which the `release-ghcr` workflow sets to the published tag.
 5. For Serve: confirm the container status is *Running* and the health

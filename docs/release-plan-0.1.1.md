@@ -32,7 +32,9 @@
   demo GIF and screenshots, release-pinned example links, roadmap
   reconciliation).
 - **No new functionality**; no dependency upgrades; canonical scientific
-  semantics unchanged; golden baselines unchanged.
+  semantics unchanged. Golden baseline scientific content is unchanged;
+  the only baseline update is the embedded application-version label in
+  the four VCF `##source` header fixtures (`0.1.0` → `0.1.1`).
 
 ## Affected input classes and scientific implications
 
@@ -58,7 +60,9 @@
   and `END < POS` still fails.
 - **(c) Documentation corrections:** F3 and F4 change documentation only
   and do not change software behaviour.
-- **(d) Golden baselines:** unchanged.
+- **(d) Golden baselines:** golden baseline scientific content is
+  unchanged; the only baseline update is the embedded application-version
+  label in the four VCF `##source` header fixtures (0.1.0 → 0.1.1).
 
 ## Authorized release order
 
