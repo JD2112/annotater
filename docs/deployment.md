@@ -51,7 +51,7 @@ AnnotateR's container has two generations, and this document covers both:
 | Entry point | Streamlit server, port **8501** | `start-script.sh` → Uvicorn, port **8000** |
 | Health path | `GET /_stcore/health` | `GET /health` |
 | State | Streamlit session state | in-memory API session store (single worker; see [Single-worker requirement](#single-worker-requirement)) |
-| Published tags | `0.1.0-rc3` (and `0.1.0-rc2`, running on the public beta) | `ghcr.io/pyrevo/annotater:0.1.1`, `ghcr.io/pyrevo/annotater:sha-<shortsha>` (v0.1.1 stable release from its frozen release commit, one multi-arch manifest with `linux/amd64` and `linux/arm64`; verified identifiers recorded in [release-plan-0.1.1.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md) after publication), `ghcr.io/pyrevo/annotater:0.1.0`, `ghcr.io/pyrevo/annotater:sha-5ec39ef` (v0.1.0 stable release from frozen commit `5ec39ef864998119ef569faaaec673ceff8a1a51`, one multi-arch manifest with `linux/amd64` and `linux/arm64`, manifest digest `sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`; full record in the release plan), plus the image-only candidate `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (source `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`) |
+| Published tags | `0.1.0-rc3` (and `0.1.0-rc2`, running on the public beta) | `ghcr.io/pyrevo/annotater:0.1.1`, `ghcr.io/pyrevo/annotater:sha-6c51989` (v0.1.1 stable release from frozen release commit `6c51989ae0adb21168457105eee7dc13998184c5`, one multi-arch manifest with `linux/amd64` and `linux/arm64`, manifest digest `sha256:7f84fafc5c121a4399d62532373f46359b30d811541f8c19d4f3772a51ab3cdc`; full record in [release-plan-0.1.1.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)), `ghcr.io/pyrevo/annotater:0.1.0`, `ghcr.io/pyrevo/annotater:sha-5ec39ef` (v0.1.0 stable release from frozen commit `5ec39ef864998119ef569faaaec673ceff8a1a51`, one multi-arch manifest with `linux/amd64` and `linux/arm64`, manifest digest `sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`; full record in the release plan), plus the image-only candidate `ghcr.io/pyrevo/annotater:0.1.0-rc4`, `ghcr.io/pyrevo/annotater:sha-dac7f77` (source `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`) |
 
 The **Streamlit** generation is what the published `0.1.0-rc1`–`0.1.0-rc3`
 GHCR images and the current public beta deployment run, and the sections
@@ -199,27 +199,34 @@ final tags.
 ### Run the published v0.1.1 image
 
 ```bash
-# Immutable release tag (the same manifest is also tagged sha-<shortsha>)
+# Immutable release tag (the same manifest is also tagged sha-6c51989)
 docker pull ghcr.io/pyrevo/annotater:0.1.1
 docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.1
 # -> http://localhost:8000   (health: http://localhost:8000/health)
 ```
 
 `ghcr.io/pyrevo/annotater:0.1.1` and
-`ghcr.io/pyrevo/annotater:sha-<shortsha>` are immutable tags for the same
+`ghcr.io/pyrevo/annotater:sha-6c51989` are immutable tags for the same
 multi-arch (`linux/amd64` and `linux/arm64`) manifest; use an explicit tag
 or digest (never `latest`).
 
 The published `0.1.0-rc1`–`0.1.0-rc3` tags are **Streamlit** images. The
-stable `v0.1.1` release is published from its frozen release commit as
-one multi-arch (`linux/amd64` + `linux/arm64`) manifest under the
-immutable tags `0.1.1` and `sha-<shortsha>`, with the `v0.1.1` git tag, a
-non-prerelease
+stable `v0.1.1` release is published from the frozen release commit
+`6c51989ae0adb21168457105eee7dc13998184c5` (merge PR #118) as one
+multi-arch (`linux/amd64` + `linux/arm64`) manifest under the immutable
+tags `0.1.1` and `sha-6c51989`, with the `v0.1.1` git tag (tag object
+`6b1ae19a56901fbf497b131f018db97e8884c11f`), a non-prerelease
 [GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.1)
-and Zenodo archival in the existing concept; verified identifiers are
-recorded in
-[release-plan-0.1.1.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)
-after publication.
+and Zenodo version DOI `10.5281/zenodo.25419686`. Its manifest digest
+`sha256:7f84fafc5c121a4399d62532373f46359b30d811541f8c19d4f3772a51ab3cdc`,
+per-architecture digests (`linux/amd64`
+`sha256:5bb89a42eb3139bd1831de0437bf6dcb296c1f0280ed9cfb26eae43661949ed7`,
+`linux/arm64`
+`sha256:5a602f5aac8a91a4300b33fb365520d1b3052865b31ac31a6c8e0ce6c2c03e08`)
+and `release-ghcr` workflow run
+[50497404327](https://github.com/pyrevo/annotater/actions/runs/50497404327)
+are recorded in
+[release-plan-0.1.1.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md).
 
 The previous stable `v0.1.0` release was published from the frozen
 release commit `5ec39ef864998119ef569faaaec673ceff8a1a51` as one
@@ -263,9 +270,8 @@ Conventions:
   fields and any pull commands must use an explicit tag (or a digest).
 - **Digest pinning** is available where useful: `docker pull
   ghcr.io/pyrevo/annotater@sha256:<digest>` always resolves the exact
-  published image (the published digest is recorded in
-  [release-plan-0.1.1.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)
-  after publication).
+  published image (the published digests are recorded in
+  [release-plan-0.1.1.md](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)).
 - **Package visibility:** Serve pulls the image anonymously, so the GHCR
   *package* must be set to **public** under the repository's Package
   settings. Package visibility is independent of any Serve application

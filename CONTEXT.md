@@ -750,3 +750,74 @@ Completion evidence and the correctness patch details are recorded in
   `0.1.0-rc2`), Windows-native support/Windows Docker validation, any
   floating `latest` tag.
 - **Tracking:** issue #117; branch `release/v0.1.1-prep`.
+
+## Record: v0.1.1 patch release published (2026-12-19)
+
+The maintainer-authorized v0.1.1 patch release was published from the
+frozen release commit (merge PR #118; issue #117 closed), and its verified
+identifiers were recorded in `docs/release-plan-0.1.1.md` by the reviewed
+post-publication follow-up on `main`:
+
+- **Frozen release commit / tag:**
+  `6c51989ae0adb21168457105eee7dc13998184c5`; annotated tag `v0.1.1`
+  object `6b1ae19a56901fbf497b131f018db97e8884c11f` points at it
+  (`refs/tags/v0.1.1^{}` = `6c51989...`).
+- **GHCR multi-arch image** (published 2026-12-19 UTC; `release-ghcr`
+  workflow run
+  [50497404327](https://github.com/pyrevo/annotater/actions/runs/50497404327);
+  jobs preflight `155813012283`, build `linux/amd64` native `155813086507`
+  on `ubuntu-latest`, build `linux/arm64` native `155813086480` on
+  `ubuntu-24.04-arm`, assemble/publish `155813615663`): tags
+  `ghcr.io/pyrevo/annotater:0.1.1` and
+  `ghcr.io/pyrevo/annotater:sha-6c51989`; multi-arch manifest index digest
+  `sha256:7f84fafc5c121a4399d62532373f46359b30d811541f8c19d4f3772a51ab3cdc`
+  (`application/vnd.oci.image.index.v1+json`); `linux/amd64` image digest
+  `sha256:5bb89a42eb3139bd1831de0437bf6dcb296c1f0280ed9cfb26eae43661949ed7`;
+  `linux/arm64` image digest `sha256:5a602f5aac8a91a4300b33fb365520d1b3052865b31ac31a6c8e0ce6c2c03e08`.
+  No `latest` tag exists (404). Native `linux/amd64` and `linux/arm64`
+  builds and smokes passed; anonymous pull on Apple M1 selected
+  `linux/arm64` automatically (digest matched); `GET /health` returned
+  `{"status":"ok","version":"0.1.1"}`; the UI root returned HTTP 200; the
+  `annotater` CLI is absent from the image (Web UI/API image);
+  `streamlit_app.__version__` is `0.1.1`.
+- **GitHub Release** (non-prerelease, published 2026-12-19T14:17:51Z,
+  release id `489146938`, now the latest release):
+  <https://github.com/pyrevo/annotater/releases/tag/v0.1.1>; assets
+  `annotater-0.1.1-py3-none-any.whl` (2 423 352 B, SHA-256
+  `b852883028c9fa48d01c726b957c095e44b79187b9addbffea96801751b6997a`),
+  `annotater-0.1.1.tar.gz` (3 501 031 B, SHA-256
+  `0c6b3330dabce81c8481fe44c199502a50c8091f38727388d54d22996e8ffa3f`),
+  `SHA256SUMS` (188 B). All assets verified against `SHA256SUMS` (OK).
+- **Post-release verification with the published wheel:** installed from
+  the public release URL in a clean Python 3.12 virtual environment
+  (`annotater 0.1.1`). The README CLI example ran to exit 0 with six
+  result rows and a `run.json` record (schema `annotater-run-record/1`,
+  version `0.1.1`, engine bedtools). F1: a GFF3 attribute string with
+  `previous_gene_id=OLD1;gene_id=NEW1` extracts `annot_ID=g1`,
+  `annot_Name=N1`, `annot_gene_id=NEW1` (whole-key match). F2: a malformed
+  `INFO/END` (`END=200.5`) fails with exit 2 and
+  `line 3: malformed INFO/END field 'END=200.5'`, writing no output file.
+- **Zenodo:** archived automatically in the existing concept (v0.1.0
+  record `25406141` untouched). New version record id `25419686`
+  (<https://zenodo.org/records/25419686>), version DOI
+  `10.5281/zenodo.25419686`, version `v0.1.1`, publication_date
+  `2026-12-19`, file `pyrevo/annotater-v0.1.1.zip`, creators Das (ORCID
+  `0000-0002-5649-4658`) / Volpe in order, license BSD-3-Clause. Concept
+  DOI `10.5281/zenodo.23415801` (conceptrecid `23415801`) now resolves to
+  <https://zenodo.org/records/25419686>.
+- **Post-merge CI on the frozen commit:** `python-tests` run
+  [50496731383](https://github.com/pyrevo/annotater/actions/runs/50496731383)
+  (11/11 jobs success + `ci-gate`); `docs` run
+  [50496731415](https://github.com/pyrevo/annotater/actions/runs/50496731415)
+  (build + deploy success).
+- **Follow-up applied:** `frontend/src/citation.js` and its test now use
+  version `v0.1.1` and version DOI `10.5281/zenodo.25419686` (Concept DOI
+  unchanged); README, `QUICKSTART.md`, `docs/index.md`,
+  `docs/limitations.md`, `docs/deployment.md`,
+  `docs/technical/scientific-contract.md` and `docs/release-plan-0.1.1.md`
+  record the verified publication (top README badge now points at
+  `10.5281/zenodo.25419686`). `CITATION.cff` was already updated for
+  v0.1.1; v0.1.0 records and artifacts are untouched. No PyPI
+  publication, no SciLifeLab Serve deployment, no `latest` tag.
+- **Tracking:** issue #117 closed; PLAN.md A2 COMPLETED (2026-12-19);
+  A3–A5 remain PENDING; Track B unchanged.

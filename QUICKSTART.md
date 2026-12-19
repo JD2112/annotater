@@ -30,7 +30,11 @@ docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.1
 ```
 
 The `0.1.1` image is one multi-architecture manifest (`linux/amd64` and
-`linux/arm64`), also tagged `ghcr.io/pyrevo/annotater:sha-<shortsha>`;
+`linux/arm64`), published from the frozen release commit
+`6c51989ae0adb21168457105eee7dc13998184c5` (git tag `v0.1.1`) with tags
+`ghcr.io/pyrevo/annotater:0.1.1` and
+`ghcr.io/pyrevo/annotater:sha-6c51989` (manifest digest
+`sha256:7f84fafc5c121a4399d62532373f46359b30d811541f8c19d4f3772a51ab3cdc`);
 there is no floating `latest` tag. No v0.1.1 image has been deployed to
 SciLifeLab Serve, and Windows is not supported natively (Windows Docker
 execution has not been verified). Container deployment details are in
@@ -54,16 +58,18 @@ docker compose up --build
 ```
 
 This builds the current React/FastAPI application from this checkout. The
-stable `v0.1.1` release is published from its frozen release commit as
-one multi-architecture (`linux/amd64` and `linux/arm64`) container image
-with tags `ghcr.io/pyrevo/annotater:0.1.1` and
-`ghcr.io/pyrevo/annotater:sha-<shortsha>` (no floating `latest` tag), git
-tag `v0.1.1`, non-prerelease
+stable `v0.1.1` release is published from the frozen release commit
+`6c51989ae0adb21168457105eee7dc13998184c5` as one multi-architecture
+(`linux/amd64` and `linux/arm64`) container image with tags
+`ghcr.io/pyrevo/annotater:0.1.1` and
+`ghcr.io/pyrevo/annotater:sha-6c51989` (manifest digest
+`sha256:7f84fafc5c121a4399d62532373f46359b30d811541f8c19d4f3772a51ab3cdc`;
+no floating `latest` tag), git tag `v0.1.1`, non-prerelease
 [GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.1)
-and Zenodo archival in the existing concept; verified identifiers are
-recorded in the
-[v0.1.1 release plan](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)
-after publication. The previous stable `v0.1.0` release was published from
+and Zenodo archival in the existing concept (version DOI
+`10.5281/zenodo.25419686`); the full verified record is in the
+[v0.1.1 release plan](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md).
+The previous stable `v0.1.0` release was published from
 the frozen release commit
 `5ec39ef864998119ef569faaaec673ceff8a1a51` as one multi-architecture
 (`linux/amd64` and `linux/arm64`) container image with tags
