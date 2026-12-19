@@ -1,6 +1,12 @@
 # Scientific semantics and engine contract
 
-*Documents the AnnotateR v0.1.0 stable release (the latest published
+*Documents the AnnotateR v0.1.0 stable release, published from the frozen
+release commit `5ec39ef864998119ef569faaaec673ceff8a1a51` (GHCR tags
+`ghcr.io/pyrevo/annotater:0.1.0` and
+`ghcr.io/pyrevo/annotater:sha-5ec39ef`, manifest digest
+`sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`,
+[GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0),
+Zenodo version DOI `10.5281/zenodo.25406141`; the latest published
 pre-release image is `0.1.0-rc3`; these pages describe the current `main`,
 which may be ahead of the latest tag).*
 

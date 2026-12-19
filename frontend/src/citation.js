@@ -1,24 +1,24 @@
 // Single source of truth for the AnnotateR citation shown and copied by the
 // frontend. The values mirror the published release metadata (GitHub Release
-// v0.1.0-rc3 and the Zenodo record) and the repository CITATION.cff.
+// v0.1.0 and Zenodo record 25406141) and the repository CITATION.cff.
 //
 // DOI policy (documented in docs/release-plan-0.1.0.md):
 // - The general project citation uses the Zenodo *Concept* DOI, which is
 //   version-independent and always resolves to the latest published release.
 //   The in-app "Cite AnnotateR" button copies this general citation.
-// - Citing one specific release uses the *version* DOI; that form is
-//   available via formatVersionCitation() and shown in README.md.
+// - Citing v0.1.0 uses the *version* DOI (10.5281/zenodo.25406141); that form
+//   is available via formatVersionCitation() and shown in README.md.
 
 export const CITATION = {
   title: 'AnnotateR',
   year: 2026,
-  version: 'v0.1.0-rc3',
+  version: 'v0.1.0',
   authors: [
     { family: 'Das', given: 'Jyotirmoy' },
     { family: 'Volpe', given: 'Massimiliano' },
   ],
   conceptDoi: '10.5281/zenodo.23415801',
-  versionDoi: '10.5281/zenodo.23415802',
+  versionDoi: '10.5281/zenodo.25406141',
   repository: 'https://github.com/pyrevo/annotater',
 };
 

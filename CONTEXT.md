@@ -254,3 +254,70 @@ and `macos-26-intel` (job `155493804553`).
   the new version DOI is confirmed from the actual record after publication.
 - **Serve:** SciLifeLab Serve deployment and post-deploy smoke (old release
   steps 8–9) are deferred and not authorized for v0.1.0.
+
+## Record: v0.1.0 published (2026-12-19)
+
+The maintainer-authorized v0.1.0 stable release was published from the
+frozen release commit (merge PR #104), and its verified identifiers were
+recorded in `docs/release-plan-0.1.0.md` by the post-publication follow-up
+on `main`:
+
+- **Frozen release commit / tag:** `5ec39ef864998119ef569faaaec673ceff8a1a51`;
+  annotated tag `v0.1.0` object
+  `8554c4442318c4dfc884ef7158b59d773bbcce67` points at it
+  (`refs/tags/v0.1.0^{}` = `5ec39ef...`).
+- **GHCR multi-arch image** (published 2026-12-19 UTC; `release-ghcr`
+  workflow run
+  [50448585803](https://github.com/pyrevo/annotater/actions/runs/50448585803);
+  jobs preflight `155661306896`, build `linux/arm64` native `155661442358`
+  on `ubuntu-24.04-arm`, build `linux/amd64` native `155661442390` on
+  `ubuntu-latest`, publish `155662158391`): tags
+  `ghcr.io/pyrevo/annotater:0.1.0` and
+  `ghcr.io/pyrevo/annotater:sha-5ec39ef`; multi-arch manifest index
+  digest `sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`
+  (`application/vnd.oci.image.index.v1+json`); `linux/amd64` image digest
+  `sha256:68d4b12c785e9cc1b2dd8c434390a3321c13a5e4d87a007e21021b5eedb1abea`;
+  `linux/arm64` image digest `sha256:62dd5370170eab5d79293e6e638ae5f56cdb3fb8753d4cc4783c07ac5d671598`.
+  Index and image OCI labels/annotations carry
+  `org.opencontainers.image.revision = 5ec39ef864998119ef569faaaec673ceff8a1a51`,
+  `org.opencontainers.image.version = 0.1.0`, source
+  `https://github.com/pyrevo/annotater`, BSD-3-Clause, title AnnotateR.
+  No `latest` tag exists (404). Anonymous pull on Apple M1 Pro selected
+  `linux/arm64` automatically without forcing platform; verified `aarch64`,
+  `polars_bio 0.38.0`, `bedtools v2.31.1`; `docker_smoke.sh` SMOKE PASS
+  (both engines parity), `docker_smoke_api.sh` API SMOKE PASS (bedtools +
+  polars-bio execute, VCF export, sessions, mapping, revision binding),
+  `offline_smoke.py` OFFLINE SMOKE PASS, `benchmark_engines.py --quick`
+  exit 0; default container `/health` → `{"status":"ok","version":"0.1.0"}`,
+  UI `<title>AnnotateR</title>`.
+- **GitHub Release** (non-prerelease, published 2026-12-19T05:34:22Z,
+  release id `488809420`):
+  <https://github.com/pyrevo/annotater/releases/tag/v0.1.0>; assets
+  `annotater-0.1.0-py3-none-any.whl` (2 419 556 B, SHA-256
+  `b18dad7d0da2a102509ac80f46218a455e79282c2595dc0c9c38463659fb75d5`),
+  `annotater-0.1.0.tar.gz` (3 488 548 B, SHA-256
+  `c6e5f957470175ff9c6c563c2a6e589cc3f6c2db3b5ae73f18281553cd28440c`),
+  `SHA256SUMS` (188 B).
+- **Zenodo:** new version record id `25406141`
+  (<https://zenodo.org/records/25406141>), version DOI
+  `10.5281/zenodo.25406141`, version `v0.1.0`, publication_date
+  `2026-12-19`, file `pyrevo/annotater-v0.1.0.zip`, creators Das (ORCID
+  `0000-0002-5649-4658`) / Volpe in order, license BSD-3-Clause, keywords
+  genomics/interval annotation/bedtools/polars-bio/command-line
+  interface/web application. Concept DOI `10.5281/zenodo.23415801`
+  (conceptrecid `23415801`) now resolves to
+  <https://zenodo.org/records/25406141>; the RC3 record `23415802` is
+  untouched.
+- **Post-merge CI on the frozen commit:** `python-tests` run `50416023799`
+  (11/11 jobs success + `ci-gate`; pytest 5328 passed, 35 skipped,
+  2 warnings on `ubuntu-latest` and `macos-latest`; `packaging-contract`
+  0.38.0 on the three runners; `docker-smoke` native `linux/amd64` +
+  `linux/arm64`); `docs` run `50416023738` success.
+- **Follow-up applied:** `frontend/src/citation.js` and its test now use
+  version `v0.1.0` and version DOI `10.5281/zenodo.25406141` (Concept DOI
+  unchanged); README, `QUICKSTART.md`, `docs/index.md`,
+  `docs/limitations.md`, `docs/deployment.md`,
+  `docs/technical/scientific-contract.md` and `docs/release-plan-0.1.0.md`
+  record the verified publication; `CITATION.cff` and `CHANGELOG.md` were
+  unchanged. No PyPI publication, no SciLifeLab Serve deployment, no
+  `latest` tag; RC1–RC4 records and digests preserved.

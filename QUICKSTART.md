@@ -27,11 +27,17 @@ docker compose up --build
 ```
 
 This builds the current React/FastAPI application from this checkout. The
-stable `v0.1.0` release is published from the frozen release commit as one
-multi-architecture (`linux/amd64` and `linux/arm64`) container image with
-tags `0.1.0` and `sha-<shortsha>` (no floating `latest` tag); its verified
-digest and release identifiers will be recorded in the release plan on
-`main` after publication, in a follow-up update once verified. The earlier
+stable `v0.1.0` release is published from the frozen release commit
+`5ec39ef864998119ef569faaaec673ceff8a1a51` as one multi-architecture
+(`linux/amd64` and `linux/arm64`) container image with tags
+`ghcr.io/pyrevo/annotater:0.1.0` and
+`ghcr.io/pyrevo/annotater:sha-5ec39ef` (manifest digest
+`sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`;
+no floating `latest` tag), git tag `v0.1.0`, non-prerelease
+[GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0)
+and Zenodo archival in the existing concept (version DOI
+`10.5281/zenodo.25406141`); the full verified record is in the
+[release plan](docs/release-plan-0.1.0.md). The earlier
 `0.1.0-rc4` candidate image remains on GHCR as
 `ghcr.io/pyrevo/annotater:0.1.0-rc4` and
 `ghcr.io/pyrevo/annotater:sha-dac7f77` (source commit

@@ -65,11 +65,17 @@ GHCR as `ghcr.io/pyrevo/annotater:0.1.0-rc4` (also
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`),
 never tagged or released. `0.1.0-rc3` remains the latest formally published
 pre-release. The v0.1.0 stable release is published from the frozen release
-commit as a multi-architecture (`linux/amd64` and `linux/arm64`) container
-image with tags `0.1.0` and `sha-<shortsha>`, a `v0.1.0` git tag, a
-non-prerelease GitHub Release and a Zenodo archival version in the existing
-concept; its verified identifiers will be recorded in the release plan on
-`main` after publication, in a follow-up update once verified. No v0.1.0
+commit `5ec39ef864998119ef569faaaec673ceff8a1a51` as a multi-architecture
+(`linux/amd64` and `linux/arm64`) container image with tags
+`ghcr.io/pyrevo/annotater:0.1.0` and
+`ghcr.io/pyrevo/annotater:sha-5ec39ef` (manifest digest
+`sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`),
+a `v0.1.0` git tag, a non-prerelease
+[GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0)
+and a Zenodo archival version in the existing concept (version DOI
+`10.5281/zenodo.25406141`; the verified identifiers are recorded in the
+[release plan](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.0.md)).
+No v0.1.0
 image has been deployed to SciLifeLab Serve, and
 Windows is not supported natively (nor verified under Docker).
 Technical and developer material (architecture, engine contract,
@@ -97,14 +103,13 @@ release:
 
 To cite one specific version, use a version DOI; the newest
 version-specific citation recorded in this repository identifies the
-pre-release `v0.1.0-rc3` with version DOI `10.5281/zenodo.23415802`
-(<https://doi.org/10.5281/zenodo.23415802>). The in-app **Cite
-AnnotateR** button copies the Concept DOI form. The `v0.1.0` release is
-archived on Zenodo inside the same concept; its verified version DOI will
-be recorded in the repository release plan on `main` after publication in a
-reviewed post-publication update, which also updates the built-in citation.
-The Concept DOI is
-unaffected. Machine-readable metadata is maintained in
+stable `v0.1.0` release with version DOI `10.5281/zenodo.25406141`
+(<https://doi.org/10.5281/zenodo.25406141>, Zenodo record `25406141`).
+The earlier pre-release `v0.1.0-rc3` remains archived under version DOI
+`10.5281/zenodo.23415802` (<https://doi.org/10.5281/zenodo.23415802>).
+The in-app **Cite AnnotateR** button copies the Concept DOI form. The
+Concept DOI is unaffected. Machine-readable metadata is maintained in
 [`CITATION.cff`](https://github.com/pyrevo/annotater/blob/main/CITATION.cff),
 which identifies the `v0.1.0` stable release and keeps release DOIs out of
-the CFF.
+the CFF (the verified release record is in the
+[release plan](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.0.md)).
