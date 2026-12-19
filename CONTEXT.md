@@ -650,3 +650,59 @@ The correctness patch (scope F1–F4; one focused PR) started on branch
 The v0.1.0 artifacts, tag, GHCR image and Zenodo record remain
 immutable; PyPI, Serve and Windows remain unchanged pending separate
 authorization.
+
+## Record: scientific correctness patch merged (PR #115, 2026-12-19)
+
+Maintainer-authorized post-release correctness patch (issues #113 code,
+tests, docs; #114 roadmap; branch `fix/scientific-correctness-patch` from
+`3b6deba`) merged as `4b85d96bb7abc960f0ba7d8176536cbf1b23cf7a`
+(2026-12-19T10:56:33Z). `v0.1.0` tag, artifacts, GHCR image and Zenodo
+record unchanged; no release, PyPI, Serve or Windows action.
+
+- **F1 reproduced at base** (`previous_gene_id=OLD1;gene_id=NEW1` ->
+  `OLD1`; GTF same; `protein_ID=p;ID=g` -> `p`; key names inside other
+  values matched) **and fixed** in `GFFParser._extract_attribute`: exact
+  key at string start or after `;` (optional whitespace, `re.escape`,
+  GTF then GFF3). Preserved: duplicate first-wins, empty -> None, raw
+  values (no decoding/splitting, trailing spaces), `#` truncation,
+  format sniffer. Maintainer-approved change: malformed GTF without `;`
+  between pairs yields None for the second key.
+- **F2 reproduced** (`END=200garbage`/`200.5` -> 200; `bad`/`-5` -> None;
+  `END=200;END=300` -> 200) **and fixed** under approved policy A
+  (Oracle-advised): INFO split on `;`, exact key `END`, one unsigned
+  decimal ASCII integer (`[0-9]+`), `END=.` (VCF MISSING) and absent END
+  -> REF span, malformed or duplicate END -> `MalformedFileError` with
+  physical line and raw value, `END < POS` check unchanged, `SVLEN` not
+  consulted, docstrings updated.
+- **F3**: `docs/references.md:23` corrected — bedtools `closest` default
+  is `-t all` with `-k 1` (verified against the official manual and
+  bedtools 2.31.1), `-t first|last` restrict ties; AnnotateR contract
+  independent (SPEC 8.6). No other page repeated the claim.
+- **F4**: narrowed "independent validation through two engines" wording
+  in `docs/faq.md`, `docs/using/engines.md`, `docs/results/export.md`
+  (parsing, normalization, shared filters and `closest` are common
+  code); behavior docs updated in `docs/preparing-your-data/supported-formats.md`,
+  `docs/architecture.md`, `docs/results/result-columns.md`; areas ii-v
+  checked and found accurate (no change).
+- **Roadmap** (from #114, merged in the same PR): `PLAN.md` active
+  roadmap section with Track A (A1-A5) and Track B (B1-B5) statuses and
+  dependencies; `CONTEXT.md` reconciliation record. A1 exit criteria
+  (defects corrected, regression evidence, independent reviewer
+  approval, green CI, maintainer acceptance) are met; the PLAN.md A1
+  status line was left as ACTIVE (no status edit beyond #115 scope).
+- **Tests**: new `tests/test_scientific_correctness_patch.py` (92
+  tests, hand-written expectations, both engines end-to-end); RED at
+  `31ae5d2` = 47 failed, 45 passed; HEAD 92 passed; targeted suite 349
+  passed; docs contract 178 passed; full suite 5433 passed, 23 skipped;
+  `zensical build --clean --strict` no issues. Golden baselines
+  unchanged; existing tests unmodified.
+- **Review**: Agent Smith APPROVED (0 CRITICAL, 0 MAJOR; 3 MINOR
+  accepted by the maintainer without changes: docs wording
+  "otherwise" and "unsigned decimal integer", `END=0` assertion message).
+- **CI**: pre-merge on `9ce9edd` all 11 workflow checks + `ci-gate`
+  pass (docs build pass, deploy skipped); post-merge on `4b85d96`
+  `python-tests` 11/11 + `ci-gate` and `docs` build + deploy success.
+- **Cleanup**: branch `fix/scientific-correctness-patch` deleted (local
+  and origin); worktree and agents (Trinity, Mouse, Smith, Oracle)
+  archived. Provisional `v0.1.1` patch release, PyPI, Serve and Windows
+  remain separate maintainer authorizations.
