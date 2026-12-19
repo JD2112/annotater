@@ -301,22 +301,34 @@ class GFFParser:
     
     @staticmethod
     def _extract_attribute(attr_string: str, attr_name: str) -> Optional[str]:
-        """Extract a specific attribute from the attributes string"""
-        # GTF format: gene_id "ENSG00000123"; gene_name "TP53";
-        # GFF3 format: ID=gene:ENSG00000123;Name=TP53
-        
+        """
+        Extract a specific attribute from the attributes string.
+
+        A key matches only when it is the complete key: preceded by the
+        start of the string or by ``;`` (optional whitespace after ``;``
+        is tolerated). The GTF syntax is tried first, then the GFF3
+        syntax, both with the key escaped literally. The first occurrence
+        of a duplicate key wins; empty values yield ``None``; values are
+        returned raw (no percent-decoding, no splitting, trailing spaces
+        kept).
+
+        GTF format: gene_id "ENSG00000123"; gene_name "TP53";
+        GFF3 format: ID=gene:ENSG00000123;Name=TP53
+        """
+        key = re.escape(attr_name)
+
         # Try GTF format first
-        pattern = rf'{attr_name}\s+"([^"]+)"'
+        pattern = rf'(?:^|;)\s*{key}\s+"([^"]+)"'
         match = re.search(pattern, attr_string)
         if match:
             return match.group(1)
-        
+
         # Try GFF3 format
-        pattern = rf'{attr_name}=([^;]+)'
+        pattern = rf'(?:^|;)\s*{key}=([^;]+)'
         match = re.search(pattern, attr_string)
         if match:
             return match.group(1)
-        
+
         return None
 
 
@@ -346,10 +358,49 @@ class VCFParser:
         return max(1, ref_len)
     
     @staticmethod
-    def _info_end(info_field) -> Optional[int]:
-        """Extract INFO/END from a raw INFO field, or None when absent."""
-        match = re.search(r'(?:^|;)END=(\d+)', info_field or '')
-        return int(match.group(1)) if match else None
+    def _info_end(info_field, line_number: Optional[int] = None) -> Optional[int]:
+        """
+        Extract INFO/END from a raw INFO field under the strict VCF contract.
+
+        INFO is split on ``;`` and a subfield is END only when its key is
+        exactly ``END``. With no END key (including INFO ``.``) the result
+        is ``None``. Exactly one END whose value fully matches ASCII digits
+        ``[0-9]+`` returns ``int(value)`` (no sign, decimal, suffix, comma
+        or whitespace); ``END=.`` (VCF MISSING) is treated as absent and
+        also returns ``None``. Any other explicitly provided END — for
+        example ``END=200garbage``, ``END=200.5``, ``END=bad``, ``END=``,
+        a bare ``END`` flag, ``END=-5``, ``END=+200``, ``END=200,300``,
+        ``END= 200``, or duplicate END keys (VCF forbids duplicate INFO
+        keys) — raises ``MalformedFileError`` naming the physical line
+        (when ``line_number`` is given) and the raw offending value.
+        """
+        info = info_field or ''
+        end_fields = []
+        for subfield in info.split(';'):
+            if not subfield:
+                continue
+            key, has_equals, value = subfield.partition('=')
+            if key == 'END':
+                end_fields.append((subfield, bool(has_equals), value))
+
+        if not end_fields:
+            return None
+
+        prefix = f'line {line_number}: ' if line_number is not None else ''
+        if len(end_fields) > 1:
+            raise MalformedFileError(
+                f'{prefix}duplicate INFO/END key in INFO field {info!r}'
+            )
+
+        subfield, has_equals, value = end_fields[0]
+        if has_equals and value == '.':
+            return None
+        if has_equals and re.fullmatch(r'[0-9]+', value):
+            return int(value)
+
+        raise MalformedFileError(
+            f'{prefix}malformed INFO/END field {subfield!r}'
+        )
     
     @staticmethod
     def _missing(value: str):
@@ -384,7 +435,11 @@ class VCFParser:
         
         - the raw INFO field is kept as the ``info`` metadata column
           (``.`` -> canonical missing); INFO/END is also extracted from
-          it for the span calculation;
+          it for the span calculation. Only a subfield whose key is
+          exactly ``END`` counts; a lone END value must fully match ASCII
+          digits (``END=.`` is treated as absent), while any malformed or
+          duplicate INFO/END fails explicitly with ``MalformedFileError``
+          naming the physical line and the raw offending value;
         - when the ``#CHROM`` header declares a FORMAT column and sample
           columns, ``format`` and one column per sample (named from the
           header, in source order) are preserved with VCF ``.`` mapped
@@ -524,7 +579,9 @@ class VCFParser:
                         f'line {line_number}: QUAL must be a number or ".", '
                         f'got {qual!r}'
                     )
-                span = cls._variant_span(ref, cls._info_end(info), pos)
+                span = cls._variant_span(
+                    ref, cls._info_end(info, line_number), pos
+                )
                 row = {
                     'chr': chrom,
                     'start': pos,
