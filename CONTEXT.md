@@ -424,3 +424,71 @@ deployment was changed, and no finding has been reproduced or acted on.
 - **State:** `main` = `42d08b51ce0a95babeb55cda335e8a750faa6762` (PR #109);
   nothing in flight. PyPI remains unpublished; Serve beta unchanged
   (`0.1.0-rc2`); Windows unchanged; v0.1.0 artifacts and tag untouched.
+
+## Record: research gap analysis and scientific direction decision (2026-12-19)
+
+Follow-up independent read-only analysis (Research Gap and Scientific
+Opportunity Analysis) received 2026-12-19 for the v0.1.0 baseline
+(`5ec39ef864998119ef569faaaec673ceff8a1a51`; `main` examined `42d08b5`,
+core unchanged). Record only: no code, documentation page, issue, PR,
+release, artifact or deployment changed.
+
+- **Verdict reported:** the problem documented in the literature is real
+  (annotation choices change region-gene associations, candidate lists and
+  downstream results), but no general tooling void exists for explicit
+  semantics, coordinate handling, chromosome naming or reproducibility.
+  "Solving genomic annotation inconsistency" is too broad; "semantic
+  contracts / interchangeable backends / reproducible workflows" has direct
+  prior art (bioframe, bedr, plyranges, valr, UROPA, Galaxy). The suggested
+  remaining opportunity is a controlled study of the causes and consequences
+  of discordance (AnnotateR as verifiable path) - a methodological project,
+  not a software paper; no broad research gap already filled by current
+  AnnotateR capabilities was identified.
+- **Documented prior art cited:** UROPA paper (~25% of H3K36me3 peaks change
+  assigned gene between TSS and gene-centre annotation); RGmatch (739 of
+  2,592 ChIP-seq regions produced associations absent from HOMER/CisGenome,
+  731 due to multi-gene association); FALDO and typesafe coordinate systems
+  (0/1-based risk, no prevalence measurement); Kanduri 2017 (~23% of queried
+  GEO records lacked explicit build); refget Sequence Collections 2026
+  (60 human / 36 mouse references compared); ANNOVAR/SnpEff/VEP comparison
+  on >40M SNPs and 204 colorectal-cancer SNPs (pathway-level changes); LOLA
+  region-universe study (623 ChIP-seq database files, 30 queries); ABC model
+  (nearest expressed gene 47% precision / 37% recall for 3,500+ candidate
+  enhancer-gene links); UROPA code (`0c7da91`: version/config JSON, chr
+  prefix handling, multiple candidate preservation, `allhits`, `internals`,
+  strand handling, priorities); Galaxy (RO-Crate/BioComputeObjects export);
+  valr (RMarkdown/Shiny).
+- **Maintainer assessment:** the second assessment is more concerning than
+  the first because it shows substantial prior art for several claimed
+  contributions and a closer competitor (UROPA) than assumed; responsibility
+  acknowledged. The suggestion to reframe the work as a general
+  methodological study of annotation discordance is not accepted
+  automatically, since the objective was publishing AnnotateR itself as
+  scientific software. One comparative dimension remains unexplored:
+  competitors' code, literature and documentation were inspected but the
+  products were not actually used, and web-service availability was not
+  verified.
+- **Three paths considered:** (A) software paper - demonstrate a meaningful
+  practical/scientific benefit of AnnotateR versus competitors through
+  operational comparison, a real case and validation (continues the original
+  objective); (B) methodological paper on causes/consequences of annotation
+  discordance with AnnotateR as an experimental platform (changes the
+  project); (C) research software publication (e.g. JOSS), a different
+  editorial objective. Decision deferred until path A is reasonably
+  exhausted; B and C are not chosen now.
+- **Next step (maintainer):** a third focused pass with the independent
+  assessor, a read-only Competitive Product Equivalence Assessment of the
+  3-5 closest real products (availability/maintenance, installation,
+  formats, column mappings, interval operations, coordinate handling,
+  chromosome/assembly registries, GUI, CLI, backends, metadata preservation,
+  export, provenance, reproducibility, audience), distinguishing native
+  capabilities from those requiring extra libraries, scripting, external
+  preprocessing or a separate platform; plus recent integration/usability
+  workflow papers and six direct questions (redundancy, closest equivalent,
+  defensible integrated contribution, smallest real-world comparison, journal
+  credibility, continue/change/stop). No development until that result is in.
+- **State:** `main` = `63f720f88df3a31adfb4b7c892d6930004dee7dc` (PR #110);
+  no code, issue, PR, experiment or release opened from this assessment;
+  functional freeze of v0.1.0 continues. PyPI remains unpublished; Serve
+  beta unchanged (`0.1.0-rc2`); Windows unchanged; v0.1.0 artifacts and tag
+  untouched.
