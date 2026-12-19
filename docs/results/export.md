@@ -123,5 +123,7 @@ formats.
   result, even when the table above it shows only a preview of the first
   rows.
 - Download both engines' outputs for the same configuration and diff
-  them if you want to sanity-check a run — they are contractually
-  identical ([Choosing an annotation engine](../using/engines.md)).
+  them to check the backend execution path — they are contractually
+  identical, but parsing, normalization, the shared filters and `closest`
+  are common code, so agreement is not independent validation
+  ([Choosing an annotation engine](../using/engines.md)).

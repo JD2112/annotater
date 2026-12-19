@@ -89,7 +89,9 @@ the canonical model happens in the normalization layer:
   specification because tabs inside INFO values are escaped. Each
   variant becomes the interval occupied by its reference sequence,
   `[POS, POS + max(1, len(REF)) - 1]`, or `[POS, END]` (both 1-based
-  inclusive) when `INFO/END` is present. Source metadata is preserved:
+  inclusive) when `INFO/END` is present. Only a lone `END` whose value is
+  a single integer is accepted (`END=.` counts as absent); a malformed or
+  duplicate `INFO/END` fails explicitly. Source metadata is preserved:
   the raw INFO field is kept as an `info` metadata column (VCF `.` →
   canonical missing), and when the `#CHROM` header declares `FORMAT` and
   sample columns, `format` plus one column per sample (named from the

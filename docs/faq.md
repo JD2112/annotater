@@ -69,8 +69,11 @@ in your downstream analysis.
 
 Yes — and results are identical by contract. Changing the engine
 invalidates the stored result like any other configuration change;
-press **Run annotation** again. Re-running the same configuration on
-both engines and diffing the downloads is a legitimate sanity check.
+press **Run annotation** again. Re-running the same configuration on both engines and diffing the
+downloads checks only the backend execution path: parsing, normalization,
+the shared filters and `closest` are common to both engines, so a shared
+error appears identically in both (agreement is not independent
+validation).
 
 ### Why does closest return several annotations for one query?
 

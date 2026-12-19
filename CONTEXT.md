@@ -571,3 +571,82 @@ release, artifact or deployment changed by the assessment.
 - **State:** `main` = `0fbc818cdd1097d6e609d1b18f1ae107d2191b15`; no open
   issues or PRs; CI green on main; single worktree. PyPI remains
   unpublished; Serve beta unchanged (`0.1.0-rc2`); Windows unchanged.
+
+## Record: roadmap reconciliation — Track A/B workstreams and correctness patch start (2026-12-19)
+
+Decision recorded (after three independent assessments): GO conditional
+software paper; two parallel tracks (Track A — engineering maintenance
+and distribution, led by Massimiliano; Track B — scientific publication,
+manuscript led by Jyotirmoy, joint scientific decisions); no new
+functional engineering milestone is planned; no new features will be
+added to manufacture novelty. Full assessment context and authorization
+scope: see `## Record: competitive product equivalence assessment and
+strategic transition (2026-12-19)`.
+
+Workstreams (same labels and statuses as `PLAN.md`):
+
+- **A1 — Scientific correctness maintenance — Status: ACTIVE.** Scope
+  F1–F4; exit: confirmed defects corrected, regression evidence,
+  independent reviewer approval, green CI, maintainer acceptance.
+- **A2 — Corrected patch release — Status: PLANNED.** Depends on A1;
+  frozen, identifiable scientific baseline for the publication
+  experiments; provisional `v0.1.1`; publication requires separate
+  authorization.
+- **A3 — Windows Docker validation — Status: PENDING.** Container
+  deployment validation of the published Linux AMD64 container using
+  Docker Desktop on an actual Windows machine when available; not native
+  Windows Python support; no Windows-native support or new CI jobs.
+- **A4 — PyPI distribution identity — Status: PENDING EXTERNAL
+  DEPENDENCY.** The existing PyPI project `annotater` is unrelated;
+  contact with its owner in progress; potential routes: voluntary
+  transfer, formal transfer where appropriate, or an explicitly approved
+  alternative distribution name; no independent rename, registration or
+  publication to PyPI/TestPyPI.
+- **A5 — SciLifeLab Serve — Status: PENDING COORDINATION.** The public
+  deployment remains on an earlier Streamlit beta per the last verified
+  project report; coordinate the stable deployment with Jyotirmoy; no
+  deployment without explicit authorization.
+- **B1 — Scientific narrative and use case — Status: ACTIVE SCIENTIFIC
+  PLANNING.** Software paper centred on AnnotateR; working hypothesis
+  (not a demonstrated advantage) that the integrated application reduces
+  effort to annotate, interpret and transfer heterogeneous genomic
+  datasets while preserving results and metadata; prefer authentic
+  epigenetic use cases if scientifically appropriate.
+- **B2 — Comparative scientific pilot — Status: PLANNED.** One genuine
+  use case; AnnotateR versus a competently configured Galaxy workflow
+  plus one additional task-appropriate comparator (UCSC Data Integrator
+  or UROPA); initial annotation, handoff and rerun, harmonized-BED
+  control, independently established expected results, measured
+  correctness, metadata retention, transformations, active effort and
+  reproducibility; protocol and execution require joint scientific
+  approval.
+- **B3 — Scientific decision gate — Status: PLANNED.** Proceed only if
+  the pilot demonstrates a meaningful and defensible practical
+  contribution; absence of an exact competing product is not proof of
+  scientific novelty; a negative pilot triggers reconsideration of the
+  narrative before expanding experiments.
+- **B4 — Publication-grade experiments — Status: CONDITIONAL.**
+  Conditional on B3; potential scope: independent scientific
+  conformance, real-world comparative workflow, reproducibility across
+  supported paths, focused methodologically sound performance
+  characterization; historical benchmark results must not be attributed
+  to the corrected release.
+- **B5 — Manuscript and journal selection — Status: SCIENTIFIC
+  PLANNING.** Jyotirmoy leads manuscript preparation; preliminary
+  journal candidates: Bioinformatics Advances, BMC Bioinformatics,
+  GigaScience, Bioinformatics; final journal depends on the
+  experimental evidence; no acceptance probability established.
+
+Dependencies: A2 depends on A1; B2 follows B1; B4 is conditional on
+B3; B5 follows B3/B4.
+
+`PLAN.md` now carries the active roadmap section (Strategic transition —
+Track A and Track B, 2026-12-19) while all historical plan content and
+release records are preserved unchanged.
+
+The correctness patch (scope F1–F4; one focused PR) started on branch
+`fix/scientific-correctness-patch`, referencing issues #113 and #114.
+
+The v0.1.0 artifacts, tag, GHCR image and Zenodo record remain
+immutable; PyPI, Serve and Windows remain unchanged pending separate
+authorization.

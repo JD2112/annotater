@@ -62,9 +62,11 @@ For GFF/GTF annotations, the attribute string is parsed for the keys
 `ID`, `Name`, `gene_id`, `gene_name`, `transcript_id`, `gene_type`,
 `gene_biotype`, `Parent`. Extraction is **key-exact**: an attribute
 spelled `GeneID` or `gene_ID` is *not* extracted into a column — but it
-remains visible in `annot_attributes`, so nothing is ever lost. If a
-column you expected is empty, check `annot_attributes` first: the
-answer is there, under a different key.
+remains visible in `annot_attributes`, so nothing is ever lost. Matching
+requires the whole key (a key preceded by another character, such as
+`previous_gene_id`, is a different key), and if a key is repeated, the
+first occurrence wins. If a column you expected is empty, check
+`annot_attributes` first: the answer is there, under a different key.
 
 ## What is normalized, what is verbatim
 
