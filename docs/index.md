@@ -1,6 +1,6 @@
 # AnnotateR
 
-**Stable release v0.1.1 (2026-12-19)** · [BSD-3-Clause License](https://github.com/pyrevo/annotater/blob/main/LICENSE) · [GitHub Release v0.1.1](https://github.com/pyrevo/annotater/releases/tag/v0.1.1)
+**Stable release v0.1.1 (2026-12-19)** · [Version DOI 10.5281/zenodo.25419686](https://doi.org/10.5281/zenodo.25419686) · [BSD-3-Clause License](https://github.com/pyrevo/annotater/blob/main/LICENSE) · [GitHub Release v0.1.1](https://github.com/pyrevo/annotater/releases/tag/v0.1.1)
 
 **AnnotateR** is a free web application and command-line tool that maps
 genomic coordinates to gene features. Upload your genomic coordinates in

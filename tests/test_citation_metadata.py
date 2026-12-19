@@ -144,6 +144,15 @@ def test_mkdocs_home_page_carries_the_citation():
     assert V011_VERSION_DOI in index
 
 
+def test_mkdocs_home_page_top_line_carries_the_v011_version_doi():
+    index = _read("docs/index.md")
+    top_lines = [
+        line for line in index.splitlines() if "Stable release v0.1.1" in line
+    ]
+    assert top_lines, "docs/index.md must keep its stable-release top line"
+    assert f"Version DOI {V011_VERSION_DOI}" in top_lines[0]
+
+
 # --- release plan -------------------------------------------------------
 
 
