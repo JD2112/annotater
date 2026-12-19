@@ -4,7 +4,89 @@
 **Branch at planning time:** `feature/polars-bio` (historical; merged to `main`)  
 **Last updated:** 2026-12-19 (v0.1.0 stable release marked complete and recorded; the parity plan below is unchanged)
 
-> **Note (0.1.0-rc2 preparation):** the Polars-Bio parity implementation described below was completed before `0.1.0-rc2`. The parity plan below is kept unchanged as a historical record of sequencing and acceptance criteria; it is no longer the active roadmap (see the M3.3 active-task section above). `SPEC.md` remains the normative contract.
+> **Note (0.1.0-rc2 preparation):** the Polars-Bio parity implementation described below was completed before `0.1.0-rc2`. The parity plan below is kept unchanged as a historical record of sequencing and acceptance criteria; it is no longer the active roadmap (see the M3.3 active-task section above). `SPEC.md` remains the normative contract. The active roadmap is the Strategic transition section (2026-12-19) below; the parity plan in this file is retained as historical provenance.
+
+## Strategic transition — Track A and Track B (active roadmap, 2026-12-19)
+
+Purpose: no new functional engineering milestone is planned; scientific
+publication work must not be interpreted as authorization to add
+functionality or manufacture novelty; the published `v0.1.0` artifacts
+remain immutable.
+
+### Track A — Engineering Maintenance and Distribution (led by Massimiliano)
+
+Responsibilities: correct confirmed scientific defects; establish a
+corrected scientific baseline; prepare the next patch release; validate
+Docker on Windows; resolve the PyPI distribution-name collision; publish
+to PyPI after explicit identity approval; coordinate stable Serve
+deployment; maintain documentation accuracy.
+
+- **A1 — Scientific correctness maintenance — Status: ACTIVE.** Current
+  scope: F1–F4. Exit criteria: confirmed defects corrected; regression
+  evidence; independent reviewer approval; green CI; maintainer
+  acceptance.
+- **A2 — Corrected patch release — Status: PLANNED.** Dependency: A1.
+  Prepare a frozen, identifiable scientific baseline for the publication
+  experiments. Publication requires separate authorization. Provisional
+  next release: `v0.1.1`.
+- **A3 — Windows Docker validation — Status: PENDING.** Validate the
+  published Linux AMD64 container using Docker Desktop on an actual
+  Windows machine when available. This is container deployment
+  validation, not native Windows Python support. Do not add
+  Windows-native support or new CI jobs.
+- **A4 — PyPI distribution identity — Status: PENDING EXTERNAL
+  DEPENDENCY.** The existing PyPI project named `annotater` is
+  unrelated; Massimiliano is handling contact with its owner. Potential
+  routes: voluntary transfer, formal transfer where appropriate, or an
+  explicitly approved alternative distribution name. Do not independently
+  rename or register a package; do not publish to PyPI or TestPyPI.
+- **A5 — SciLifeLab Serve — Status: PENDING COORDINATION.** The public
+  deployment remains on an earlier Streamlit beta according to the last
+  verified project report. Coordinate the stable deployment with
+  Jyotirmoy. Do not deploy without explicit authorization.
+
+### Track B — Scientific Publication (manuscript led by Jyotirmoy, joint scientific decisions)
+
+Responsibilities: define the scientific contribution; select an authentic
+research use case; design and execute a minimal comparative pilot;
+evaluate practical benefits against competent alternatives; establish
+publication-grade evidence; prepare the manuscript; select the journal
+based on the results.
+
+- **B1 — Scientific narrative and use case — Status: ACTIVE SCIENTIFIC
+  PLANNING.** The publication objective remains a software paper centred
+  on AnnotateR. Working hypothesis: the integrated application may reduce
+  the effort required to annotate, interpret and transfer heterogeneous
+  genomic datasets while preserving scientific results and relevant
+  metadata. This is a hypothesis, not a demonstrated advantage. Prefer
+  authentic epigenetic use cases if scientifically appropriate.
+- **B2 — Comparative scientific pilot — Status: PLANNED.** Minimal
+  design: one genuine research use case; AnnotateR versus a competently
+  configured Galaxy workflow; one additional task-appropriate comparator
+  (UCSC Data Integrator or UROPA); initial annotation task; handoff and
+  rerun task; control using already harmonized BED inputs; independently
+  established expected results; measurement of correctness, metadata
+  retention, transformations, active effort and reproducibility. The
+  protocol and actual execution require joint scientific approval.
+- **B3 — Scientific decision gate — Status: PLANNED.** Proceed with the
+  software paper only if the pilot demonstrates a meaningful and
+  defensible practical contribution. Do not interpret the absence of an
+  exact competing product as proof of scientific novelty. If the pilot is
+  negative, reconsider the manuscript narrative before expanding the
+  experiments.
+- **B4 — Publication-grade experiments — Status: CONDITIONAL.** Potential
+  scope: independent scientific conformance; real-world comparative
+  workflow; reproducibility across supported paths; focused and
+  methodologically sound performance characterization. Historical
+  benchmark results must not be attributed to the corrected release.
+- **B5 — Manuscript and journal selection — Status: SCIENTIFIC
+  PLANNING.** Jyotirmoy leads manuscript preparation. Preliminary journal
+  candidates: Bioinformatics Advances; BMC Bioinformatics; GigaScience;
+  Bioinformatics. The final journal decision depends on the experimental
+  evidence. No acceptance probability is established.
+
+Dependencies: A2 depends on A1; B2 follows B1; B4 is conditional on
+B3; B5 follows B3/B4.
 
 ## Completed task — v0.1.0 stable release (completed 2026-12-19)
 
