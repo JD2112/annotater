@@ -14,6 +14,7 @@ copyright: AnnotateR is released under the BSD-3-Clause License.
 exclude_docs: |
   manual-plan.md
   release-plan-0.1.0.md
+  release-plan-0.1.1.md
   FUTURE_FEATURES.md
   implementation-notes.md
   legacy.md

@@ -41,7 +41,7 @@ add them. If your annotation file (or VCF query) lacks strand, strand
 matching will return nothing — which is correct, not a bug
 ([Troubleshooting](../troubleshooting.md#zero-matches)).
 
-## What strand does **not** do in v0.1.0
+## What strand does **not** do in v0.1.1
 
 - It does not flip or reverse-complement anything; intervals are
   compared on the forward coordinate axis.

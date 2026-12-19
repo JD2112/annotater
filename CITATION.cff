@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "AnnotateR"
-version: "v0.1.0"
+version: "v0.1.1"
 date-released: "2026-12-19"
 type: software
 authors:
@@ -32,7 +32,6 @@ keywords:
 # docs/implementation-notes.md, "Release-prep 0.1.0 housekeeping").
 license: BSD-3-Clause
 
-# `version` and `date-released` identify the v0.1.0 stable release. The
-# release-specific Zenodo DOI will be recorded after publication in the
-# repository release documentation (docs/release-plan-0.1.0.md on `main`),
-# not in this file.
+# `version` and `date-released` identify the v0.1.1 patch release. The
+# release-specific Zenodo DOI will be recorded after publication in
+# `docs/release-plan-0.1.1.md` on `main`, not in this file.

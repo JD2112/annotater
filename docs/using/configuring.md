@@ -83,7 +83,7 @@ the sidebar feeds that one run.
   0 = any positive overlap. Applies to the overlap mode only." See
   [Minimum overlap](../operations/min-overlap.md).
 
-## Options that do not exist in v0.1.0
+## Options that do not exist in v0.1.1
 
 If you have used other interval tools, note that *none* of these are
 available: no operation chaining, no output of non-matching annotation

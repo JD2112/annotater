@@ -56,8 +56,9 @@ REACT_APP = ROOT / "frontend" / "src" / "App.jsx"
 REACT_TEXT = REACT_APP.read_text("utf-8")
 
 # Pages that are not published on the site (see mkdocs.yml exclude_docs).
-EXCLUDED = {"manual-plan.md", "release-plan-0.1.0.md", "FUTURE_FEATURES.md",
-            "implementation-notes.md", "legacy.md", "semantic-examples.md"}
+EXCLUDED = {"manual-plan.md", "release-plan-0.1.0.md", "release-plan-0.1.1.md",
+            "FUTURE_FEATURES.md", "implementation-notes.md", "legacy.md",
+            "semantic-examples.md"}
 
 
 def public_pages():

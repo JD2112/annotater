@@ -29,17 +29,17 @@ scientific parity.
 PyPI distribution name are not authorized.** The name `annotater` is
 currently occupied on PyPI by an unrelated project, so `pip install
 annotater`, `pipx install annotater` and `uv tool install annotater` would
-**not** install AnnotateR — do not use them. Install the v0.1.0 wheel
-attached to the [GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0),
+**not** install AnnotateR — do not use them. Install the v0.1.1 wheel
+attached to the [GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.1),
 or build the wheel from the repository.
 
-Install the published v0.1.0 wheel into a Python 3.12 virtual
+Install the published v0.1.1 wheel into a Python 3.12 virtual
 environment:
 
 ```bash
 python3.12 -m venv .venv-cli
 source .venv-cli/bin/activate
-python -m pip install https://github.com/pyrevo/annotater/releases/download/v0.1.0/annotater-0.1.0-py3-none-any.whl
+python -m pip install https://github.com/pyrevo/annotater/releases/download/v0.1.1/annotater-0.1.1-py3-none-any.whl
 annotater --version
 ```
 

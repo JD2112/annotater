@@ -194,7 +194,7 @@ def test_citation_cff_records_the_stable_release_version_and_date():
     match = re.search(r'(?m)^version:\s*"([^"]+)"\s*$', cff)
     assert match, "CITATION.cff must record a version"
     version = match.group(1)
-    assert version == "v0.1.0"
+    assert version == "v0.1.1"
     assert version in (project_version, f"v{project_version}")
     assert re.search(r'(?m)^date-released:\s*"2026-12-19"\s*$', cff)
     assert not re.search(r"(?m)^doi:", cff)
@@ -204,6 +204,194 @@ def test_citation_cff_comment_no_longer_claims_no_release_exists():
     cff = _read("CITATION.cff")
     assert "No git tag" not in cff
     assert "No DOI or publication is claimed" not in cff
+
+
+# --- v0.1.1 release preparation -----------------------------------------
+
+
+V011_WHEEL_URL = (
+    "https://github.com/pyrevo/annotater/releases/download/v0.1.1/"
+    "annotater-0.1.1-py3-none-any.whl"
+)
+
+
+def test_v011_version_metadata_is_single_and_consistent():
+    import tomllib
+
+    project_version = tomllib.loads(_read("pyproject.toml"))["project"]["version"]
+    assert project_version == "0.1.1"
+    from streamlit_app.config import Settings
+
+    assert Settings.VERSION == "0.1.1"
+    app = _read("frontend/src/App.jsx")
+    assert app.count("meta?.version || '0.1.1'") == 2
+    assert "meta?.version || '0.1.0'" not in app
+
+
+def test_v011_provenance_example_records_the_current_version():
+    normalized = _normalized(_read("docs/cli/provenance.md"))
+    assert (
+        '"annotater": { "version": "0.1.1", '
+        '"version_source": "installed-metadata" }'
+    ) in normalized
+
+
+def test_changelog_records_the_v011_patch_release():
+    changelog = _read("CHANGELOG.md")
+    heading = "## [0.1.1] - 2026-12-19"
+    assert re.search(r"(?m)^## \[0\.1\.1\] - 2026-12-19$", changelog)
+    assert re.search(r"(?m)^## \[0\.1\.0\] - 2026-12-19$", changelog)
+    assert changelog.index(heading) < changelog.index("## [0.1.0] - 2026-12-19")
+    section = _normalized(
+        changelog[changelog.index(heading):changelog.index("## [0.1.0] - 2026-12-19")]
+    )
+    for fragment in (
+        "### Fixed",
+        "### Documentation",
+        "### Known limitations / not included",
+        "GFF3/GTF attribute extraction",
+        "whole-key",
+        "previous_gene_id=OLD1;gene_id=NEW1",
+        "not generally invalid",
+        "VCF `INFO/END`",
+        "MalformedFileError",
+        "END=.",
+        "BEDTools `closest`",
+        "`-t all`",
+        "Cross-engine parity",
+        "not independent validation",
+        "golden baseline",
+        "PyPI",
+        "0.1.0-rc2",
+        "Windows",
+        "Python 3.12",
+        "docs/benchmark.md",
+    ):
+        assert fragment in section, fragment
+
+
+def test_v011_install_and_release_docs_reference_the_patch_release():
+    docs = {
+        "README.md": _normalized(_read("README.md")),
+        "QUICKSTART.md": _normalized(_read("QUICKSTART.md")),
+        "docs/index.md": _normalized(_read("docs/index.md")),
+        "docs/getting-started/quick-start.md": _normalized(
+            _read("docs/getting-started/quick-start.md")
+        ),
+        "docs/cli/overview.md": _normalized(_read("docs/cli/overview.md")),
+        "docs/deployment.md": _normalized(_read("docs/deployment.md")),
+        "docs/technical/scientific-contract.md": _normalized(
+            _read("docs/technical/scientific-contract.md")
+        ),
+    }
+    for relpath in (
+        "README.md",
+        "QUICKSTART.md",
+        "docs/index.md",
+        "docs/getting-started/quick-start.md",
+        "docs/deployment.md",
+    ):
+        assert "ghcr.io/pyrevo/annotater:0.1.1" in docs[relpath], relpath
+    for relpath in (
+        "README.md",
+        "QUICKSTART.md",
+        "docs/index.md",
+        "docs/deployment.md",
+        "docs/technical/scientific-contract.md",
+    ):
+        assert "ghcr.io/pyrevo/annotater:sha-<shortsha>" in docs[relpath], relpath
+    for relpath in (
+        "README.md",
+        "QUICKSTART.md",
+        "docs/index.md",
+        "docs/cli/overview.md",
+    ):
+        assert V011_WHEEL_URL in docs[relpath], relpath
+    for relpath in ("README.md", "QUICKSTART.md", "docs/index.md"):
+        assert "No v0.1.1 image has been deployed to SciLifeLab Serve" in docs[relpath], relpath
+        assert "https://github.com/pyrevo/annotater/releases/tag/v0.1.1" in docs[relpath], relpath
+    assert "AnnotateR v0.1.1 is the current stable release" in docs["README.md"]
+    assert "published v0.1.1" in docs["QUICKSTART.md"]
+    assert "stable `v0.1.1` release" in docs["QUICKSTART.md"]
+    assert "**Stable release v0.1.1 (2026-12-19)**" in docs["docs/index.md"]
+    assert "manual for AnnotateR v0.1.1" in docs["docs/index.md"]
+
+
+def test_v011_release_plan_exists_and_covers_scope_inputs_and_order():
+    assert (ROOT / "docs/release-plan-0.1.1.md").is_file()
+    plan = _normalized(_read("docs/release-plan-0.1.1.md"))
+    assert "# v0.1.1 release plan and record" in plan
+    for heading in (
+        "## Current release state",
+        "## Release scope",
+        "## Affected input classes and scientific implications",
+        "## Authorized release order",
+        "## Not authorized / deferred",
+        "## Publication record",
+        "## Preparation record (2026-12-19)",
+    ):
+        assert heading in plan, heading
+    for fragment in (
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "previous_gene_id",
+        "protein_ID",
+        "INFO/END",
+        "not generally invalid",
+        "golden baseline",
+        "image_tag: 0.1.1",
+        "v0.1.1",
+        "SHA256SUMS",
+        "Zenodo",
+        "release-ghcr",
+        "`latest`",
+        "PyPI",
+        "SciLifeLab Serve",
+        "2026-12-19",
+    ):
+        assert fragment in plan, fragment
+    for token in ("TBD", "TODO", "XXX"):
+        assert not re.search(rf"\b{token}\b", plan), token
+
+
+def test_v011_release_plan_is_excluded_from_the_site_build():
+    mkdocs = _read("mkdocs.yml")
+    exclude = mkdocs.split("exclude_docs: |", 1)[1].split("theme:", 1)[0]
+    assert "release-plan-0.1.1.md" in exclude
+    assert "release-plan-0.1.0.md" in exclude
+    assert "release-plan-0.1.1.md" not in mkdocs.split("nav:", 1)[1]
+
+
+def test_v011_docs_state_v010_results_are_not_generally_invalid():
+    for relpath in ("README.md", "docs/limitations.md", "docs/release-plan-0.1.1.md"):
+        text = _normalized(_read(relpath))
+        lowered = text.lower()
+        assert "not generally invalid" in text, relpath
+        # Both affected input classes must be named, not just the GFF one.
+        assert "previous_gene_id" in text, relpath
+        assert "INFO/END" in text, relpath
+        assert "coordinates" in lowered, relpath
+        assert "span" in lowered, relpath
+
+
+def test_v011_frontend_citation_keeps_the_last_verified_v010_doi():
+    source = _read("frontend/src/citation.js")
+    assert _js_value(source, "version") == "v0.1.0"
+    assert _js_value(source, "versionDoi") == "10.5281/zenodo.25406141"
+
+
+def test_plan_marks_a1_completed_and_a2_active():
+    plan = _normalized(_read("PLAN.md"))
+    assert "**A1 — Scientific correctness maintenance — Status: COMPLETED (2026-12-19).**" in plan
+    assert "**A2 — Corrected patch release — Status: ACTIVE (v0.1.1 in preparation).**" in plan
+    assert "Dependencies: A2 depends on A1" in plan
+    assert "Provisional next release: `v0.1.1`" not in plan
+    context = _normalized(_read("CONTEXT.md"))
+    assert "## Record: A1 closure and v0.1.1 release preparation (2026-12-19)" in context
+    assert "#117" in context
+    assert "release/v0.1.1-prep" in context
 
 
 def test_citation_cff_validates_if_validator_available():

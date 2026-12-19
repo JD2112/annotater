@@ -6,7 +6,7 @@
 
 BED, GFF3, GTF, VCF, and custom CSV/TSV tables with column mapping.
 Roles are fixed by the uploader: VCF is **query-only**, and GFF3/GTF are
-**annotation-only**, in v0.1.0. Details:
+**annotation-only**, in v0.1.1. Details:
 [Supported file formats](preparing-your-data/supported-formats.md).
 
 ### Do my files stay on my computer?
