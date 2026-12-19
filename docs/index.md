@@ -1,5 +1,7 @@
 # AnnotateR
 
+**Stable release v0.1.0 (2026-12-19)** · [Version DOI 10.5281/zenodo.25406141](https://doi.org/10.5281/zenodo.25406141) · [BSD-3-Clause License](https://github.com/pyrevo/annotater/blob/main/LICENSE) · [GitHub Release v0.1.0](https://github.com/pyrevo/annotater/releases/tag/v0.1.0)
+
 **AnnotateR** is a free web application and command-line tool that maps
 genomic coordinates to gene features. Upload your genomic coordinates in
 the browser or annotate files with the `annotater` CLI against gene
@@ -17,26 +19,76 @@ annotation files, gaining insights into genomic regions of interest.
   only in application memory for the active session
   ([data handling](limitations.md#data-handling))
 
-## Where to start
+![Animated walkthrough of AnnotateR v0.1.0: uploading the bundled example BED and GFF3 files, running the default Overlap annotation, and viewing the result table, summary charts, gene list, and download buttons](assets/screenshots/demo.gif)
 
-- **New here?** Read [What is AnnotateR?](getting-started/what-is-annotater.md)
-  and then the [Quick start](getting-started/quick-start.md).
-- **Prefer the terminal or a pipeline?** Use the
-  [command-line interface](cli/overview.md): explicit engine selection,
-  script-friendly output, and an optional [provenance record](cli/provenance.md).
-  The [verified compatibility matrix](cli/compatibility.md) lists the
-  platforms and Python versions with executed installed-wheel evidence.
-- **Running it locally?** Developers should follow
-  [QUICKSTART.md](https://github.com/pyrevo/annotater/blob/main/QUICKSTART.md)
-  in the repository.
+## Use the app in 5 minutes
 
-## The three topics users land on most
+New here? Read [What is AnnotateR?](getting-started/what-is-annotater.md)
+and then the [Quick start](getting-started/quick-start.md): download two
+tiny example files, upload them, run the default annotation, and download
+the result table. Developers who need to install and run the code should
+follow [QUICKSTART.md](https://github.com/pyrevo/annotater/blob/main/QUICKSTART.md)
+in the repository instead.
 
 | You want to… | Go to |
 |---|---|
 | Know which files you can upload | [Supported file formats](preparing-your-data/supported-formats.md) |
 | Pick the right annotation operation | [Choosing an operation](operations/choosing-an-operation.md) |
 | Read the result table | [Understanding the results page](results/results-page.md) |
+
+## Run it locally (Docker)
+
+The published `ghcr.io/pyrevo/annotater:0.1.0` image serves the React web
+interface and FastAPI backend on port 8000. It is a Web UI/API image and
+does not include the `annotater` CLI (use the wheel below for the command
+line):
+
+```bash
+docker pull ghcr.io/pyrevo/annotater:0.1.0
+docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.0
+# -> http://localhost:8000   (health: http://localhost:8000/health)
+```
+
+The image is one multi-architecture manifest (`linux/amd64` and
+`linux/arm64`), also tagged `ghcr.io/pyrevo/annotater:sha-5ec39ef`; there
+is no floating `latest` tag. No v0.1.0 image has been deployed to
+SciLifeLab Serve. Container tags, environment variables and deployment
+are documented in [Deployment](deployment.md).
+
+## CLI
+
+The `annotater` CLI runs the same scientific core without a browser.
+Python 3.12 is the only verified runtime. Install the published v0.1.0
+wheel from the GitHub Release in an isolated virtual environment:
+
+```bash
+python3.12 -m venv .venv-cli
+source .venv-cli/bin/activate
+python -m pip install https://github.com/pyrevo/annotater/releases/download/v0.1.0/annotater-0.1.0-py3-none-any.whl
+annotater --version
+```
+
+The [CLI overview](cli/overview.md) has a quick-start example, explicit
+engine selection and script-friendly output; the
+[command reference](cli/command-reference.md),
+[provenance record](cli/provenance.md) and
+[verified compatibility matrix](cli/compatibility.md) document the flags,
+the optional reproducibility record, and the platforms and Python
+versions with executed installed-wheel evidence. No AnnotateR package is
+published on PyPI, and the name `annotater` there is currently occupied
+by an unrelated project, so `pip install annotater` would not install
+AnnotateR; PyPI publication is not authorized — install from the
+repository or the wheel/sdist release artifacts attached to the GitHub
+Release.
+
+## Build from source / developer setup
+
+To build and run the current source or develop AnnotateR, follow
+[QUICKSTART.md](https://github.com/pyrevo/annotater/blob/main/QUICKSTART.md)
+in the repository. Technical and developer material (architecture, engine
+contract, benchmark, deployment) lives in the
+[Technical Reference](technical/scientific-contract.md) section and in
+the [repository](https://github.com/pyrevo/annotater).
 
 ## Example
 
@@ -81,16 +133,7 @@ Windows is not supported natively (nor verified under Docker).
 Technical and developer material (architecture, engine contract,
 benchmark, deployment) lives in the
 [Technical Reference](technical/scientific-contract.md) section and in
-the [repository](https://github.com/pyrevo/annotater). The command-line
-interface is documented in the [CLI overview](cli/overview.md),
-[command reference](cli/command-reference.md),
-[provenance record](cli/provenance.md) and
-[verified compatibility matrix](cli/compatibility.md). No AnnotateR
-package is published on PyPI, and the name `annotater` there is currently
-occupied by an unrelated project, so `pip install annotater` would not
-install AnnotateR; PyPI publication is not authorized — install from the
-repository or the wheel/sdist release artifacts attached to the GitHub
-Release.
+the [repository](https://github.com/pyrevo/annotater).
 
 ## Citing AnnotateR
 

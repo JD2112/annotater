@@ -193,6 +193,19 @@ same in-container smokes CI runs: the scientific core
 workflow merge their digests into one multi-arch manifest and create the two
 final tags.
 
+### Run the published v0.1.0 image
+
+```bash
+# Immutable release tag (the same manifest is also tagged sha-5ec39ef)
+docker pull ghcr.io/pyrevo/annotater:0.1.0
+docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.0
+# -> http://localhost:8000   (health: http://localhost:8000/health)
+```
+
+`ghcr.io/pyrevo/annotater:0.1.0` and `ghcr.io/pyrevo/annotater:sha-5ec39ef`
+are immutable tags for the same multi-arch (`linux/amd64` and `linux/arm64`)
+manifest; use an explicit tag or digest (never `latest`).
+
 The published `0.1.0-rc1`–`0.1.0-rc3` tags are **Streamlit** images. The
 stable `v0.1.0` release is published from the frozen release commit
 `5ec39ef864998119ef569faaaec673ceff8a1a51` as one multi-arch
