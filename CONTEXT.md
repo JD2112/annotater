@@ -492,3 +492,82 @@ release, artifact or deployment changed.
   functional freeze of v0.1.0 continues. PyPI remains unpublished; Serve
   beta unchanged (`0.1.0-rc2`); Windows unchanged; v0.1.0 artifacts and tag
   untouched.
+
+## Record: competitive product equivalence assessment and strategic transition (2026-12-19)
+
+Third independent read-only assessment (Competitive Product Equivalence
+Assessment, 2026-12-19) for the v0.1.0 baseline
+(`5ec39ef864998119ef569faaaec673ceff8a1a51`; `main` examined `63f720f`).
+Record only at this point: no code, documentation page, issue, PR,
+release, artifact or deployment changed by the assessment.
+
+- **Verdict reported:** continue pursuing a software paper centred on
+  AnnotateR, conditioned on a small real-world comparison showing the value
+  of its integration. No complete equivalent of AnnotateR's integrated
+  product profile was found in the limited assessment; this does not
+  establish uniqueness or superiority. AnnotateR is broadly substitutable
+  for common tasks, especially by Galaxy; UCSC Data Integrator (overlap with
+  metadata), UROPA (anchor/priority biology) and AnnotateGenomicRegions
+  (custom-annotation GUI predecessor) are the other close products. The
+  assessment inspected code, documentation and literature but did not
+  install or execute any product.
+- **Defensible integrated contribution (to demonstrate):** a dedicated
+  genomic-interval annotation application integrating heterogeneous format
+  ingestion, explicit normalization, operations under a shared contract,
+  graphical analysis and CLI execution, with metadata preservation and
+  structured CLI provenance. The practical benefit for a defined audience
+  (researchers enriching heterogeneous genomic tables with own or reference
+  annotations, moving between interactive exploration and automated analysis)
+  is plausible but not yet demonstrated. Prior art cited: bioframe, bedr,
+  plyranges, valr, UROPA, RGmatch, Galaxy, UCSC, FALDO, GenomeInfoDb,
+  refget, annotatr. Recent integration/software precedents cited: BLIT
+  (Bioinformatics Advances 2026), Methylmap (BMC Bioinformatics 2025),
+  Galaxy Labs Engine (GigaScience 2026), bioframe (Bioinformatics 2024).
+- **Minimal comparison proposed:** one real use case (epigenetic candidate,
+  e.g. differentially methylated regions with effect size/p-value columns
+  and heterogeneous annotations); task 1 initial annotation; task 2 handoff
+  and rerun; control with already harmonized BED; Galaxy as indispensable
+  comparator plus one of UCSC Data Integrator or UROPA; independently
+  established expected results; measures: output correctness, metadata
+  integrity, transformations needed, transparency, rerun, active effort.
+  Journal candidates deferred until evidence exists; Bioinformatics
+  Advances Application Note is the current natural conditional target.
+- **Maintainer decision (GO conditional software paper):** no fourth
+  theoretical assessment; the next investment is the correctness patch and
+  then field evidence. Two parallel tracks:
+  - **Track A - Engineering maintenance and distribution** (Massimiliano):
+    A1 scientific correctness maintenance (ACTIVE; current scope F1-F4),
+    A2 corrected patch release (PLANNED; provisional `v0.1.1`; separate
+    authorization), A3 Windows Docker validation (PENDING), A4 PyPI
+    distribution identity (PENDING external; contact with the owner of the
+    unrelated PyPI project), A5 SciLifeLab Serve stable deployment (PENDING
+    coordination).
+  - **Track B - Scientific publication** (Jyotirmoy leads manuscript, joint
+    scientific decisions): B1 scientific narrative and use case (ACTIVE
+    planning), B2 comparative scientific pilot (PLANNED), B3 scientific
+    decision gate (PLANNED; go/no-go on the pilot), B4 publication-grade
+    experiments (CONDITIONAL), B5 manuscript and journal selection
+    (PLANNING).
+- **Authorized now:** dedicated branch/worktree from verified current main,
+  reproduction of F1-F3, targeted corrections, narrow scientific claim
+  corrections, regression tests, roadmap reconciliation (PLAN.md and
+  CONTEXT.md), independent Agent Smith review, one focused PR; stop before
+  merge. Not authorized: new features/engines/refactors/dependency
+  upgrades, patch release, PyPI, Serve deployment, publication experiments,
+  platform expansion, autonomous merging. v0.1.0 artifacts, tag, GHCR image
+  and Zenodo record remain immutable.
+- **Findings to correct (reported by the assessments; to reproduce):**
+  F1 `GFFParser._extract_attribute` key boundary (reproduced locally at
+  `0fbc818`: `previous_gene_id=OLD1;gene_id=NEW1` -> `gene_id` = `OLD1`, and
+  the GTF path shows the same suffix match); F2
+  `VCFParser._info_end` accepts malformed explicit values (reproduced:
+  `END=200garbage` -> 200, `END=200.5` -> 200, `END=bad` -> None) - policy
+  for malformed explicit END requires maintainer decision before changing
+  user-visible failure behaviour; F3 `docs/references.md` line 23 wrongly
+  says bedtools `closest` returns one feature by default (official docs and
+  bedtools 2.31.1: default `-t all`); F4 narrow inspection of scientific
+  claims (engine independence, shared closest, GUI vs CLI provenance,
+  historical benchmark versions, naming vs assembly/liftover).
+- **State:** `main` = `0fbc818cdd1097d6e609d1b18f1ae107d2191b15`; no open
+  issues or PRs; CI green on main; single worktree. PyPI remains
+  unpublished; Serve beta unchanged (`0.1.0-rc2`); Windows unchanged.
