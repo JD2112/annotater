@@ -391,9 +391,11 @@ def test_new_pages_are_in_the_navigation_and_stale_screenshots_are_gone():
                  "technical/chromosome-registry.md"):
         assert page in nav, page
     assert "chr1 vs 1" not in nav
-    assert not list((DOCS / "assets").rglob("*.png"))
-    for page in public_pages():
-        assert "assets/screenshots" not in page.read_text("utf-8"), page.name
+    # The v0.1.0 Web UI visual assets are the only files under docs/assets;
+    # no stale screenshots may remain.
+    assert sorted(p.name for p in (DOCS / "assets").rglob("*") if p.is_file()) == [
+        "demo.gif", "results.png", "upload.png",
+    ]
 
 
 def test_the_ci_workflow_checks_the_generated_assembly_docs():

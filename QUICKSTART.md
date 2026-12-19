@@ -9,7 +9,34 @@
 
 ## 🚀 Get Started in 5 Minutes
 
-### Option 1: Docker (Recommended)
+### Option 1: Published image (no build)
+
+Run the published v0.1.0 image (React web interface and FastAPI backend;
+the image does not include the `annotater` CLI — see Option 5 for the CLI):
+
+```bash
+# 1. Pull the immutable v0.1.0 release image
+docker pull ghcr.io/pyrevo/annotater:0.1.0
+
+# 2. Start the React/FastAPI application
+docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.0
+
+# 3. Open your browser
+# Go to: http://localhost:8000
+# Health: http://localhost:8000/health
+
+# 4. Stop the application
+# Press Ctrl+C
+```
+
+The `0.1.0` image is one multi-architecture manifest (`linux/amd64` and
+`linux/arm64`), also tagged `ghcr.io/pyrevo/annotater:sha-5ec39ef`; there
+is no floating `latest` tag. No v0.1.0 image has been deployed to SciLifeLab
+Serve, and Windows is not supported natively (Windows Docker execution has
+not been verified). Container deployment details are in
+[docs/deployment.md](docs/deployment.md).
+
+### Option 2: Docker build from this checkout (Recommended for development)
 
 ```bash
 # 1. Navigate to the repository root
@@ -56,7 +83,7 @@ the image, so frontend changes need a rebuild (`docker compose up --build`).
 (For an exact production-like run, build and run the image instead — see
 [docs/deployment.md](docs/deployment.md).)
 
-### Option 2: Local Installation (React/FastAPI)
+### Option 3: Local Installation (React/FastAPI)
 
 ```bash
 # 1. Install bedtools (only if you want the Bedtools backend)
@@ -84,7 +111,7 @@ For frontend hot reload, run the API as above and, in a second terminal,
 start Vite from `frontend/` with `npm ci && npm run dev`; open
 <http://localhost:3000>. Vite proxies `/api` to port 8000.
 
-### Option 3: Legacy Streamlit generation (published RC1–RC3)
+### Option 4: Legacy Streamlit generation (published RC1–RC3)
 
 The latest formally released pre-release image (`0.1.0-rc3`) and the
 hosted beta use the Streamlit generation. To run that generation from source:
@@ -95,15 +122,26 @@ streamlit run streamlit_app/streamlit_app.py
 # -> http://localhost:8501
 ```
 
-### Option 4: Command-line interface (no PyPI package; install from source or GitHub Release)
+### Option 5: Command-line interface (no PyPI package; install the GitHub Release wheel or build from source)
 
 The `annotater` CLI uses the same scientific core. **No AnnotateR package
 is published on PyPI, and PyPI publication is not authorized.** The name
 `annotater` is currently occupied on PyPI by an unrelated project, so
 `pip install annotater`, `pipx install annotater` and `uv tool install
-annotater` would not install AnnotateR — do not use them. Build the wheel
-from the repository or install the wheel/sdist release artifacts attached
-to the GitHub Release, in an isolated environment:
+annotater` would not install AnnotateR — do not use them.
+
+Install the published v0.1.0 wheel from the GitHub Release into a
+Python 3.12 virtual environment:
+
+```bash
+python3.12 -m venv .venv-cli
+source .venv-cli/bin/activate
+python -m pip install https://github.com/pyrevo/annotater/releases/download/v0.1.0/annotater-0.1.0-py3-none-any.whl
+annotater --version
+```
+
+Or build the wheel from the repository and install it into an isolated
+environment:
 
 ```bash
 uv build
@@ -113,9 +151,9 @@ python -m venv .venv-cli
 ```
 
 `pipx` / `uv tool` are recommended for an isolated CLI installation
-because AnnotateR's dependencies are exact-pinned; adapt the commands
-above to a downloaded GitHub Release artifact when installing from the
-release.
+because AnnotateR's dependencies are exact-pinned; adapt the build
+commands above to a downloaded GitHub Release artifact when installing
+from the release.
 
 See the [CLI overview](docs/cli/overview.md),
 [command reference](docs/cli/command-reference.md),

@@ -3,16 +3,94 @@
 [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](https://opensource.org/license/bsd-3-clause)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![Tests](https://github.com/pyrevo/annotater/actions/workflows/python-tests.yml/badge.svg)](https://github.com/pyrevo/annotater/actions/workflows/python-tests.yml)
+[![Release: v0.1.0](https://img.shields.io/badge/release-v0.1.0-blue.svg)](https://github.com/pyrevo/annotater/releases/tag/v0.1.0)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25406141.svg)](https://doi.org/10.5281/zenodo.25406141)
+
+**Genomic coordinate annotation and high-throughput interval overlap engine.**
 
 AnnotateR is a web application and a command-line tool for reproducible
 annotation of genomic intervals. It maps a set of query coordinates (BED,
 VCF, or custom CSV/TSV tables) against a gene or feature annotation set
 (GFF3, GTF, BED, or custom CSV/TSV tables) and produces a canonical result
-table that can be exported as CSV, TSV, Excel, or (for VCF queries) annotated
-VCF. Interval arithmetic runs on Bedtools or Polars-Bio; the two are
-interchangeable execution backends under AnnotateR's canonical semantics.
-The `annotater` CLI runs the same scientific core noninteractively
-([CLI manual](docs/cli/overview.md)).
+table that can be exported as CSV, TSV, Excel, or (for VCF queries)
+annotated VCF. Interval arithmetic runs on Bedtools or Polars-Bio; the two
+are interchangeable execution backends under AnnotateR's canonical
+semantics. The `annotater` CLI runs the same scientific core
+noninteractively ([CLI manual](docs/cli/overview.md)).
+
+![Animated walkthrough of AnnotateR v0.1.0: uploading the bundled example BED and GFF3 files, running the default Overlap annotation, and viewing the result table, summary charts, gene list, and download buttons](docs/assets/screenshots/demo.gif)
+
+## Get started
+
+AnnotateR v0.1.0 is the current stable release. It can be used in four
+ways: the hosted SciLifeLab Serve deployment (a project-restricted
+pre-release beta running the Streamlit-generation `0.1.0-rc2` image), a
+local Docker container on your own machine (the published v0.1.0
+multi-arch image or a local build), the `annotater` command-line interface
+(no PyPI package; install the GitHub Release wheel or build from the
+repository), or from source for development. The two primary routes are
+the published Web UI image and the CLI wheel. The user manual is published
+at <https://pyrevo.github.io/annotater/>.
+
+### Web UI: run the published Docker image
+
+The published `ghcr.io/pyrevo/annotater:0.1.0` image serves the React web
+interface and the FastAPI backend on port 8000. It is a Web UI/API image:
+it does not ship the `annotater` CLI (use the Python wheel below for the
+command line).
+
+```bash
+docker pull ghcr.io/pyrevo/annotater:0.1.0
+docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.0
+# -> http://localhost:8000
+#    health: http://localhost:8000/health
+```
+
+Open <http://localhost:8000>, upload a query file and an annotation file,
+choose an operation and options, run the annotation, and export the
+result. The image is one multi-architecture manifest (`linux/amd64` and
+`linux/arm64`), also tagged `ghcr.io/pyrevo/annotater:sha-5ec39ef`; there
+is no floating `latest` tag, so always use an explicit tag. No v0.1.0
+image has been deployed to SciLifeLab Serve; the hosted Serve beta runs the
+legacy Streamlit generation (`0.1.0-rc2`). Deployment details are in
+[docs/deployment.md](docs/deployment.md).
+
+The [quick start](docs/getting-started/quick-start.md) walks through the
+bundled example files. The upload and results screens look like this:
+
+![The AnnotateR v0.1.0 Upload section with example_coordinates.bed as the query and example_annotations.gff3 as the annotation loaded and previewed, with the default Overlap operation and left join ready to run](docs/assets/screenshots/upload.png)
+
+![The AnnotateR v0.1.0 Results view after the example run: provenance badge, four summary metrics, and the result table with three matched and three unmatched query regions](docs/assets/screenshots/results.png)
+
+### CLI: install the GitHub Release wheel in a Python 3.12 virtual environment
+
+The wheel installs the `annotater` command and the shared scientific
+core; the web application stack is the separate `annotater[app]` extra.
+Python 3.12 is the only verified runtime.
+
+```bash
+python3.12 -m venv .venv-cli
+source .venv-cli/bin/activate
+python -m pip install https://github.com/pyrevo/annotater/releases/download/v0.1.0/annotater-0.1.0-py3-none-any.whl
+annotater --version
+```
+
+> **Do not run `pip install annotater`.** No AnnotateR package is
+> published on PyPI, and PyPI publication is not authorized. The name
+> `annotater` on PyPI is currently an unrelated project, so
+> `pip install annotater`, `pipx install annotater` and
+> `uv tool install annotater` would **not** install AnnotateR. Install the
+> GitHub Release wheel or a wheel built from the repository.
+
+Building the wheel from source (`uv build`) and `pipx` / `uv tool`
+installation of a local wheel are documented in the
+[CLI overview](docs/cli/overview.md#installation).
+
+The `bedtools` engine requires a `bedtools` binary on `PATH`; the
+`polars-bio` engine needs no external binary. Windows is not supported
+natively, and Windows Docker execution has not been verified (see the
+[CLI manual](docs/cli/overview.md) and the
+[verified compatibility matrix](docs/cli/compatibility.md)).
 
 ## Overview
 
@@ -29,33 +107,6 @@ The execution backend is a runtime choice, not a scientific one: for the
 supported operations, Bedtools and Polars-Bio produce equivalent
 canonical results for the same input and options, and this parity is
 enforced by the test suite rather than assumed.
-
-AnnotateR v0.1.0 is the current stable release. It is available as a
-containerized local application (one multi-arch `linux/amd64` and
-`linux/arm64` image), from tagged source, and — for the Streamlit
-generation — as a hosted web deployment on SciLifeLab Serve (a
-project-restricted pre-release beta running the Streamlit-generation
-`0.1.0-rc2` image; among formally released pre-releases, the latest
-published pre-release image is `0.1.0-rc3`, also a Streamlit-generation
-image). The `0.1.0` release and its `0.1.0-rc4` candidate use the
-React/FastAPI interface; the `0.1.0-rc4` image is published on GHCR
-(`ghcr.io/pyrevo/annotater:0.1.0-rc4`, also
-`ghcr.io/pyrevo/annotater:sha-dac7f77`; source commit
-`dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
-`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)
-as an image-only release candidate that is never tagged or released. The
-v0.1.0 release is published from the frozen release commit
-`5ec39ef864998119ef569faaaec673ceff8a1a51` via `release-ghcr` (multi-arch
-tags `ghcr.io/pyrevo/annotater:0.1.0` and
-`ghcr.io/pyrevo/annotater:sha-5ec39ef`, manifest digest
-`sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`,
-git tag `v0.1.0`, non-prerelease
-[GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0),
-Zenodo version DOI `10.5281/zenodo.25406141`; the full verified record is
-in the [release plan](docs/release-plan-0.1.0.md)). There is no
-floating `latest` tag, no PyPI package
-(PyPI publication is not authorized), and no SciLifeLab Serve deployment of
-v0.1.0.
 
 ## Features
 
@@ -117,21 +168,175 @@ execution choice and does not change the semantics:
 Modifiers are orthogonal options, not additional relation modes:
 `min_overlap` (the minimum query-overlap fraction, overlap mode only),
 strand-aware matching (every relation mode; it filters to the same
-explicit strand, and a missing strand is never treated as a
-wildcard), and left/inner join behavior (result visibility only).
+explicit strand, and a missing strand is never treated as a wildcard), and
+left/inner join behavior (result visibility only).
 The normative definition of each mode is in
 [docs/engine-contract.md](docs/engine-contract.md).
 
-## Getting started
+## CLI and provenance example
 
-AnnotateR can be used in four ways: the hosted SciLifeLab Serve
-deployment (a project-restricted pre-release beta running the
-Streamlit-generation `0.1.0-rc2` image), a local Docker container on your
-own machine (the v0.1.0 multi-arch image or a local build), the `annotater`
-command-line interface (no PyPI package; install from the repository or
-the GitHub Release artifacts), or from source for development.
+Run this from the repository root, where the bundled example files live
+in `data/examples/` (from elsewhere, download them from the
+[v0.1.0 tag](https://github.com/pyrevo/annotater/tree/v0.1.0/data/examples)).
+It uses the Bedtools engine and writes both the TSV result (`result.tsv`)
+and a versioned JSON reproducibility record (`run.json`):
 
-### Latest formally published pre-release image (Streamlit generation)
+```bash
+annotater annotate \
+  --query data/examples/example_coordinates.bed \
+  --annotation data/examples/example_annotations.gff3 \
+  --engine bedtools \
+  --output result.tsv \
+  --provenance run.json
+```
+
+With the bundled example files and default options, `result.tsv` has six
+rows: `region1`, `region3` and `regionX` match a gene, while `region2`,
+`region4` and `regionY` are kept as unmatched rows by the default left
+join. `run.json` is the `annotater-run-record/1` JSON record of the run —
+package and engine versions, effective parameters, SHA-256 digests of the
+inputs and output, and statistics. If you do not have the `bedtools`
+binary on `PATH`, change `--engine bedtools` to `--engine polars-bio`; both
+engines produce equivalent canonical results. See the
+[CLI overview](docs/cli/overview.md) and
+[provenance record](docs/cli/provenance.md) for details.
+
+## Verified compatibility
+
+AnnotateR's support policy is **verified support only**: a platform is
+listed as supported only after an installed wheel has been built and
+executed there with the real engines. Python 3.12 is the only verified
+runtime; the package metadata allows `>=3.12,<3.15`, but Python 3.13 and
+3.14 are not verified.
+
+| Configuration | Engines verified | Status |
+|---|---|---|
+| Linux x86_64, Python 3.12 | Bedtools, Polars-Bio | **Verified** (installed wheel, both engines) |
+| macOS arm64 (Apple Silicon), Python 3.12 | Bedtools, Polars-Bio | **Verified** (installed wheel, both engines) |
+| macOS x86_64 (Intel), Python 3.12 | Bedtools, Polars-Bio | **Verified** (installed wheel, both engines) |
+| Linux arm64 (aarch64), Python 3.12 | Bedtools, Polars-Bio | **Verified** for installed-wheel CLI/core compatibility in a native `linux/arm64` container; the native arm64 container image passed the Docker smokes locally and in CI |
+| Windows x86_64 | — | **Unsupported** (`pysam`, a `pybedtools` dependency, has no Windows wheels); Windows native is not supported and Windows Docker execution has not been verified |
+| Python 3.13 / 3.14 | — | **Not verified** (no CI or installed-wheel verification; only the Python 3.12 classifier is claimed) |
+
+The full matrix, evidence and verification method are in the
+[verified compatibility matrix](docs/cli/compatibility.md).
+
+## Documentation
+
+The user manual is published at <https://pyrevo.github.io/annotater/>
+(also in this repository, rooted at [docs/index.md](docs/index.md)).
+Notable pages:
+
+- [Quick start](docs/getting-started/quick-start.md)
+- [CLI overview and installation](docs/cli/overview.md)
+- [CLI command reference](docs/cli/command-reference.md)
+- [CLI provenance record](docs/cli/provenance.md)
+- [Verified compatibility matrix](docs/cli/compatibility.md)
+- [Supported file formats](docs/preparing-your-data/supported-formats.md)
+- [Choosing an operation](docs/operations/choosing-an-operation.md)
+- [Coordinate systems](docs/preparing-your-data/coordinate-systems.md)
+- [Result columns](docs/results/result-columns.md)
+- [Limitations](docs/limitations.md)
+
+Technical reference: [SPEC](SPEC.md) (normative contract),
+[architecture](docs/architecture.md),
+[engine contract](docs/engine-contract.md),
+[deployment](docs/deployment.md) (Docker and SciLifeLab Serve).
+
+## Citation
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23415801.svg)](https://doi.org/10.5281/zenodo.23415801)
+
+AnnotateR is archived on Zenodo. To cite the project in general, use the
+Concept DOI, which is version-independent and always resolves to the
+latest published release:
+
+> Das, J., & Volpe, M. (2026). AnnotateR [Computer software]. Zenodo.
+> <https://doi.org/10.5281/zenodo.23415801>
+
+To cite one specific version, use a version DOI; the newest
+version-specific citation recorded in this repository identifies the
+stable `v0.1.0` release with version DOI `10.5281/zenodo.25406141`:
+
+> Das, J., & Volpe, M. (2026). AnnotateR (Version v0.1.0)
+> [Computer software]. Zenodo.
+> <https://doi.org/10.5281/zenodo.25406141>
+
+The in-app **Cite AnnotateR** button copies the Concept DOI form. The
+`v0.1.0` release is archived on Zenodo in record `25406141` inside the
+existing concept (the earlier pre-release `v0.1.0-rc3` remains archived
+under version DOI `10.5281/zenodo.23415802`); the built-in citation
+(`frontend/src/citation.js`) and this version-specific citation identify
+`v0.1.0`. The Concept DOI is unaffected. Machine-readable metadata is
+maintained in [CITATION.cff](CITATION.cff): it identifies the `v0.1.0`
+stable release via `version` and `date-released` (`2026-12-19`), and
+release DOIs stay out of the CFF (the verified release record is in the
+[release plan](docs/release-plan-0.1.0.md)).
+
+## Limitations
+
+v0.1.0 is the current stable release line, latest-only. The canonical
+result schema and the scientific semantics are stable by contract; UI
+labels, page structure, and convenience features may change in later
+versions without migration guides. In particular:
+
+- **Two files per run** — one query, one annotation; no batch mode, no
+  accounts, no stored analyses or history.
+- **Role-restricted formats** — VCF is query-only; GFF3 and GTF are
+  annotation-only.
+- **Feature filtering applies to GFF/GTF only** and defaults to `gene`.
+- **Chromosome normalization needs an explicit genome assembly** (bundled
+  or custom mapping); custom mappings are structurally checked, not
+  biologically verified; no liftover is performed and no names are guessed.
+- **No feature selection or operation chaining** — every qualifying
+  annotation produces a row, and one interval operation runs per run.
+- **Closest has no distance limit** — every query gets its nearest
+  same-chromosome annotation(s), however far.
+- **Strand matching is an equality filter** on explicit `+`/`-` strands
+  only; missing strand is never a wildcard.
+- **In-memory, single-session processing** — parsed data and results stay
+  only in application memory for the active session; the server runs one
+  Uvicorn worker. The default per-file upload limit is 500 MB
+  (`MAX_FILE_SIZE_MB`).
+- **Bedtools requires the system binary** on `PATH`; Polars-Bio needs no
+  external binary.
+- **Windows is not supported natively**, and Windows Docker execution has
+  not been verified.
+
+The full list is in [docs/limitations.md](docs/limitations.md).
+
+## Release history and development
+
+### v0.1.0 stable release (2026-12-19)
+
+AnnotateR v0.1.0 is the current stable release. It is available as a
+containerized local application (one multi-arch `linux/amd64` and
+`linux/arm64` image), from tagged source, and — for the Streamlit
+generation — as a hosted web deployment on SciLifeLab Serve (a
+project-restricted pre-release beta running the Streamlit-generation
+`0.1.0-rc2` image; among formally released pre-releases, the latest
+published pre-release image is `0.1.0-rc3`, also a Streamlit-generation
+image). The `0.1.0` release and its `0.1.0-rc4` candidate use the
+React/FastAPI interface; the `0.1.0-rc4` image is published on GHCR
+(`ghcr.io/pyrevo/annotater:0.1.0-rc4`, also
+`ghcr.io/pyrevo/annotater:sha-dac7f77`; source commit
+`dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
+`sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`)
+as an image-only release candidate that is never tagged or released. The
+v0.1.0 release is published from the frozen release commit
+`5ec39ef864998119ef569faaaec673ceff8a1a51` via `release-ghcr` (multi-arch
+tags `ghcr.io/pyrevo/annotater:0.1.0` and
+`ghcr.io/pyrevo/annotater:sha-5ec39ef`, manifest digest
+`sha256:c8664c54260f3166f1dce4bf63f4f4407f8a9c1bb2bdafd985e8059c23aa5702`,
+git tag `v0.1.0`, non-prerelease
+[GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0),
+Zenodo version DOI `10.5281/zenodo.25406141`; the full verified record is
+in the [release plan](docs/release-plan-0.1.0.md)). There is no
+floating `latest` tag, no PyPI package
+(PyPI publication is not authorized), and no SciLifeLab Serve deployment of
+v0.1.0.
+
+### Historical: legacy Streamlit generation (`0.1.0-rc3` and earlier)
 
 SciLifeLab Serve is **not required** to use AnnotateR. Users who prefer
 to keep their genomic files within their own computing environment can
@@ -160,8 +365,8 @@ with git tag `v0.1.0`, non-prerelease
 [GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.0)
 and Zenodo version DOI `10.5281/zenodo.25406141` (the verified record is
 in the [release plan](docs/release-plan-0.1.0.md)). The earlier `0.1.0-rc1`
-and `0.1.0-rc2` remain published as
-historical release candidates. Always use an explicit tag.
+and `0.1.0-rc2` remain published as historical release candidates. Always
+use an explicit tag.
 
 Then open <http://localhost:8501>. For local Docker execution, uploaded
 files are processed by the AnnotateR container running on the user's own
@@ -173,6 +378,14 @@ manifest per tag. The stable `v0.1.0` release uses the immutable `0.1.0`
 image tag (plus its `sha-<shortsha>` tag) instead of a release-candidate
 tag (image tags and container deployment are documented in
 [docs/deployment.md](docs/deployment.md)).
+
+The legacy Streamlit generation (the published RC1–RC3 images) can still
+be run from source:
+
+```bash
+streamlit run streamlit_app/streamlit_app.py
+# -> http://localhost:8501
+```
 
 ### Current source build (React/FastAPI; v0.1.0 generation)
 
@@ -219,36 +432,6 @@ This is the React/FastAPI generation; the v0.1.0 image is multi-architecture
 to run the legacy Streamlit generation (`0.1.0-rc2`), and Serve deployment
 is not authorized for v0.1.0.
 
-### Command-line interface (no PyPI package; install from source or GitHub Release)
-
-The base distribution contains the `annotater` CLI and the scientific
-runtime only; the web stack is the optional `annotater[app]` extra.
-**No AnnotateR package is published on PyPI, and PyPI publication is not
-authorized.** The name `annotater` is currently occupied on PyPI by an
-unrelated project, so `pip install annotater`, `pipx install annotater`
-and `uv tool install annotater` would **not** install AnnotateR — do not
-use them. Build the wheel from the repository or install the wheel/sdist
-release artifacts attached to the GitHub Release, in an isolated
-environment:
-
-```bash
-uv build
-python -m venv .venv-cli
-.venv-cli/bin/python -m pip install dist/annotater-*.whl
-.venv-cli/bin/annotater --version
-```
-
-`pipx` / `uv tool` are recommended for an isolated CLI installation
-because AnnotateR's dependencies are exact-pinned; adapt the commands
-above to a downloaded GitHub Release artifact when installing from the
-release.
-
-The `bedtools` engine requires a `bedtools` binary on `PATH`; the
-`polars-bio` engine needs no external binary. Python 3.12 is the only
-verified runtime; Windows is not supported natively and Windows Docker
-execution has not been verified (see the [CLI manual](docs/cli/overview.md)
-and the [verified compatibility matrix](docs/cli/compatibility.md)).
-
 ### From source (development)
 
 Python 3.12 and Node.js 22 are required. The Bedtools backend additionally
@@ -277,40 +460,9 @@ npm run dev
 # -> http://localhost:3000
 ```
 
-The legacy Streamlit generation (the published RC1–RC3 images) can still
-be run from source:
-
-```bash
-streamlit run streamlit_app/streamlit_app.py
-# -> http://localhost:8501
-```
-
-Then upload a query file and an annotation file, choose an operation and
-options, run the annotation, and export the result. Full local-installation
-and container instructions: [QUICKSTART.md](QUICKSTART.md) (developers) and
-the manual ([quick start](docs/getting-started/quick-start.md)).
-
-## Documentation
-
-The user manual is published at <https://pyrevo.github.io/annotater/>
-(also in this repository, rooted at [docs/index.md](docs/index.md)).
-Notable pages:
-
-- [Quick start](docs/getting-started/quick-start.md)
-- [CLI overview and installation](docs/cli/overview.md)
-- [CLI command reference](docs/cli/command-reference.md)
-- [CLI provenance record](docs/cli/provenance.md)
-- [Verified compatibility matrix](docs/cli/compatibility.md)
-- [Supported file formats](docs/preparing-your-data/supported-formats.md)
-- [Choosing an operation](docs/operations/choosing-an-operation.md)
-- [Coordinate systems](docs/preparing-your-data/coordinate-systems.md)
-- [Result columns](docs/results/result-columns.md)
-- [Limitations](docs/limitations.md)
-
-Technical reference: [SPEC](SPEC.md) (normative contract),
-[architecture](docs/architecture.md),
-[engine contract](docs/engine-contract.md),
-[deployment](docs/deployment.md) (Docker and SciLifeLab Serve).
+Full local-installation and container instructions:
+[QUICKSTART.md](QUICKSTART.md) (developers) and the manual
+([quick start](docs/getting-started/quick-start.md)).
 
 ## Reproducibility and testing
 
@@ -340,36 +492,6 @@ on the final result:
 [docs/benchmark.md](docs/benchmark.md) (methodology, environment,
 results, reproduction) and `benchmarks/benchmark_engines.py`
 (deterministic script).
-
-## Citation
-
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23415801.svg)](https://doi.org/10.5281/zenodo.23415801)
-
-AnnotateR is archived on Zenodo. To cite the project in general, use the
-Concept DOI, which is version-independent and always resolves to the
-latest published release:
-
-> Das, J., & Volpe, M. (2026). AnnotateR [Computer software]. Zenodo.
-> <https://doi.org/10.5281/zenodo.23415801>
-
-To cite one specific version, use a version DOI; the newest
-version-specific citation recorded in this repository identifies the
-stable `v0.1.0` release with version DOI `10.5281/zenodo.25406141`:
-
-> Das, J., & Volpe, M. (2026). AnnotateR (Version v0.1.0)
-> [Computer software]. Zenodo.
-> <https://doi.org/10.5281/zenodo.25406141>
-
-The in-app **Cite AnnotateR** button copies the Concept DOI form. The
-`v0.1.0` release is archived on Zenodo in record `25406141` inside the
-existing concept (the earlier pre-release `v0.1.0-rc3` remains archived
-under version DOI `10.5281/zenodo.23415802`); the built-in citation
-(`frontend/src/citation.js`) and this version-specific citation identify
-`v0.1.0`. The Concept DOI is unaffected. Machine-readable metadata is
-maintained in [CITATION.cff](CITATION.cff): it identifies the `v0.1.0`
-stable release via `version` and `date-released` (`2026-12-19`), and
-release DOIs stay out of the CFF (the verified release record is in the
-[release plan](docs/release-plan-0.1.0.md)).
 
 ## License
 
