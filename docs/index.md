@@ -1,6 +1,6 @@
 # AnnotateR
 
-**Stable release v0.1.1 (2026-12-19)** · [BSD-3-Clause License](https://github.com/pyrevo/annotater/blob/main/LICENSE) · [GitHub Release v0.1.1](https://github.com/pyrevo/annotater/releases/tag/v0.1.1)
+**Stable release v0.1.1 (2026-12-19)** · [Version DOI 10.5281/zenodo.25419686](https://doi.org/10.5281/zenodo.25419686) · [BSD-3-Clause License](https://github.com/pyrevo/annotater/blob/main/LICENSE) · [GitHub Release v0.1.1](https://github.com/pyrevo/annotater/releases/tag/v0.1.1)
 
 **AnnotateR** is a free web application and command-line tool that maps
 genomic coordinates to gene features. Upload your genomic coordinates in
@@ -50,7 +50,11 @@ docker run --rm -p 8000:8000 ghcr.io/pyrevo/annotater:0.1.1
 ```
 
 The image is one multi-architecture manifest (`linux/amd64` and
-`linux/arm64`), also tagged `ghcr.io/pyrevo/annotater:sha-<shortsha>`;
+`linux/arm64`), published from the frozen release commit
+`6c51989ae0adb21168457105eee7dc13998184c5` (git tag `v0.1.1`) with tags
+`ghcr.io/pyrevo/annotater:0.1.1` and
+`ghcr.io/pyrevo/annotater:sha-6c51989` (manifest digest
+`sha256:7f84fafc5c121a4399d62532373f46359b30d811541f8c19d4f3772a51ab3cdc`);
 there is no floating `latest` tag. No v0.1.1 image has been deployed to
 SciLifeLab Serve. Container tags, environment variables and deployment
 are documented in [Deployment](deployment.md).
@@ -117,16 +121,18 @@ an image-only release candidate on GHCR as
 `dac7f77d4ec83e1c76ee3ef1c63ba7e5e25f6dac`, digest
 `sha256:29de5267db07d4bc39419e9e4c475667b9d82cd12040a342f1798a86d555c6cc`),
 never tagged or released. `0.1.0-rc3` remains the latest formally published
-pre-release. The v0.1.1 stable release is published from its frozen
-release commit as a multi-architecture (`linux/amd64` and `linux/arm64`)
-container image with tags `ghcr.io/pyrevo/annotater:0.1.1` and
-`ghcr.io/pyrevo/annotater:sha-<shortsha>`, a `v0.1.1` git tag, a
-non-prerelease
+pre-release. The v0.1.1 stable release is published from the frozen
+release commit `6c51989ae0adb21168457105eee7dc13998184c5` as a
+multi-architecture (`linux/amd64` and `linux/arm64`) container image with
+tags `ghcr.io/pyrevo/annotater:0.1.1` and
+`ghcr.io/pyrevo/annotater:sha-6c51989` (manifest digest
+`sha256:7f84fafc5c121a4399d62532373f46359b30d811541f8c19d4f3772a51ab3cdc`),
+a `v0.1.1` git tag, a non-prerelease
 [GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.1)
-and a Zenodo archival version in the existing concept; verified
-identifiers are recorded in the
-[release plan](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)
-after publication. The previous stable v0.1.0 release was published from
+and a Zenodo archival version in the existing concept (version DOI
+`10.5281/zenodo.25419686`; the full verified record is in the
+[release plan](https://github.com/pyrevo/annotater/blob/main/docs/release-plan-0.1.1.md)).
+The previous stable v0.1.0 release was published from
 the frozen release commit `5ec39ef864998119ef569faaaec673ceff8a1a51` as a
 multi-architecture (`linux/amd64` and `linux/arm64`) container image with
 tags `ghcr.io/pyrevo/annotater:0.1.0` and
@@ -156,15 +162,15 @@ release:
 
 To cite one specific version, use a version DOI; the newest
 version-specific citation recorded in this repository identifies the
-stable `v0.1.0` release with version DOI `10.5281/zenodo.25406141`
-(<https://doi.org/10.5281/zenodo.25406141>, Zenodo record `25406141`).
-The earlier pre-release `v0.1.0-rc3` remains archived under version DOI
-`10.5281/zenodo.23415802` (<https://doi.org/10.5281/zenodo.23415802>).
-The `v0.1.1` patch release will receive its own version DOI in the same
-Zenodo concept, to be recorded together with the updated version-specific
-citation after publication. The in-app **Cite AnnotateR** button copies the
-Concept DOI form. The Concept DOI is unaffected. Machine-readable metadata
-is maintained in
+stable `v0.1.1` release with version DOI `10.5281/zenodo.25419686`
+(<https://doi.org/10.5281/zenodo.25419686>, Zenodo record `25419686`).
+The previous stable `v0.1.0` release remains archived under version DOI
+`10.5281/zenodo.25406141` (<https://doi.org/10.5281/zenodo.25406141>,
+Zenodo record `25406141`), and the earlier pre-release `v0.1.0-rc3`
+remains archived under version DOI `10.5281/zenodo.23415802`
+(<https://doi.org/10.5281/zenodo.23415802>). The in-app
+**Cite AnnotateR** button copies the Concept DOI form. The Concept DOI is
+unaffected. Machine-readable metadata is maintained in
 [`CITATION.cff`](https://github.com/pyrevo/annotater/blob/main/CITATION.cff),
 which identifies the `v0.1.1` patch release and keeps release DOIs out of
 the CFF (the verified release records are in the

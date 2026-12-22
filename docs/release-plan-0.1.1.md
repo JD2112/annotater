@@ -2,11 +2,31 @@
 
 ## Current release state
 
-- **v0.1.1 patch release — in preparation (2026-12-19):** the patch
-  release is prepared from its frozen release commit on `main` (the
-  preparation merge). Verified publication identifiers will be recorded
-  in the [publication record](#publication-record) only after
-  publication.
+- **v0.1.1 patch release — published and recorded (2026-12-19):** the
+  patch release is published from the frozen release commit
+  `6c51989ae0adb21168457105eee7dc13998184c5` on `main` (merge PR #118),
+  tagged `v0.1.1` (annotated tag object
+  `6b1ae19a56901fbf497b131f018db97e8884c11f`). Authorized publication
+  scope (maintainer authorization, 2026-12-19): one multi-arch
+  (`linux/amd64` + `linux/arm64`) GHCR manifest tagged `0.1.1` and
+  `sha-6c51989` (manifest digest
+  `sha256:7f84fafc5c121a4399d62532373f46359b30d811541f8c19d4f3772a51ab3cdc`;
+  `release-ghcr` workflow run
+  [50497404327](https://github.com/pyrevo/annotater/actions/runs/50497404327)),
+  the `v0.1.1` git tag, the non-prerelease
+  [GitHub Release](https://github.com/pyrevo/annotater/releases/tag/v0.1.1)
+  with the wheel/sdist built from the tagged source plus `SHA256SUMS`,
+  and Zenodo archival in the existing concept (version record `25419686`,
+  version DOI `10.5281/zenodo.25419686`; Concept DOI
+  `10.5281/zenodo.23415801`). The verified identifiers (frozen commit SHA,
+  tag object, tags, manifest and per-architecture digests, workflow run
+  id, tag/release URLs, asset SHA-256 checksums, publication date, Zenodo
+  version DOI, smoke and post-release verification evidence) are recorded
+  in the
+  [v0.1.1 publication record](#v011-publication-record-verified-2026-12-19).
+  **No floating `latest` tag is published. PyPI publication and the PyPI
+  name are NOT authorized; SciLifeLab Serve deployment is NOT authorized
+  for v0.1.1.**
 - **v0.1.0 stable release — published and recorded (2026-12-19):** the
   v0.1.0 publication record remains in
   [release-plan-0.1.0.md](release-plan-0.1.0.md) and is unchanged. The
@@ -93,14 +113,74 @@
 
 ## Publication record
 
-The verified identifiers will be recorded in the reviewed
-post-publication follow-up on `main`, using only verified values:
-frozen release commit SHA, annotated tag object, `release-ghcr`
-workflow run id and job ids, image tags, multi-arch manifest digest,
-per-architecture digests, GitHub Release URL/id/publication date, wheel
-and sdist sizes and SHA-256 checksums, `SHA256SUMS` size, and Zenodo
-version record id and DOI. No v0.1.1 publication identifiers have been
-recorded yet.
+### v0.1.1 publication record (verified 2026-12-19)
+
+The reviewed post-publication follow-up on `main` recorded the verified
+identifiers after the publication was observed from the actual release
+artifacts and records:
+
+- **Frozen release commit and tag:** `6c51989ae0adb21168457105eee7dc13998184c5`
+  (merge PR #118). Annotated git tag `v0.1.1`, tag object
+  `6b1ae19a56901fbf497b131f018db97e8884c11f`, points at it
+  (`refs/tags/v0.1.1^{}` = `6c51989...`).
+- **GHCR multi-arch image** (published 2026-12-19 UTC; `release-ghcr`
+  workflow run
+  [50497404327](https://github.com/pyrevo/annotater/actions/runs/50497404327);
+  jobs: preflight `155813012283`, build `linux/amd64` native
+  `155813086507` on `ubuntu-latest`, build `linux/arm64` native
+  `155813086480` on `ubuntu-24.04-arm`, assemble/publish
+  `155813615663`):
+  - Tags: `ghcr.io/pyrevo/annotater:0.1.1` and
+    `ghcr.io/pyrevo/annotater:sha-6c51989` (both tags resolve to the same
+    multi-arch index digest).
+  - Multi-arch manifest index digest:
+    `sha256:7f84fafc5c121a4399d62532373f46359b30d811541f8c19d4f3772a51ab3cdc`
+    (OCI image index, `application/vnd.oci.image.index.v1+json`).
+  - `linux/amd64` image digest:
+    `sha256:5bb89a42eb3139bd1831de0437bf6dcb296c1f0280ed9cfb26eae43661949ed7`.
+  - `linux/arm64` image digest:
+    `sha256:5a602f5aac8a91a4300b33fb365520d1b3052865b31ac31a6c8e0ce6c2c03e08`.
+  - No `latest` tag exists (404). Native `linux/amd64` and
+    `linux/arm64` builds and smokes passed. Anonymous pull on Apple M1
+    selected `linux/arm64` automatically (digest matched); `GET /health`
+    returned `{"status":"ok","version":"0.1.1"}`; the UI root returned
+    HTTP 200; the `annotater` CLI is absent from the image (Web UI/API
+    image); `streamlit_app.__version__` is `0.1.1`.
+- **GitHub Release** (non-prerelease, published 2026-12-19T14:17:51Z,
+  release id `489146938`, now the latest release):
+  <https://github.com/pyrevo/annotater/releases/tag/v0.1.1>. Assets:
+  - `annotater-0.1.1-py3-none-any.whl` (2 423 352 B), SHA-256
+    `b852883028c9fa48d01c726b957c095e44b79187b9addbffea96801751b6997a`;
+  - `annotater-0.1.1.tar.gz` (3 501 031 B), SHA-256
+    `0c6b3330dabce81c8481fe44c199502a50c8091f38727388d54d22996e8ffa3f`;
+  - `SHA256SUMS` (188 B). All assets verified against `SHA256SUMS`
+    (OK).
+- **Post-release verification with the published wheel:** installed from
+  the public release URL in a clean Python 3.12 virtual environment
+  (`annotater 0.1.1`). The README CLI example ran to exit 0 with six
+  result rows and a `run.json` record (schema
+  `annotater-run-record/1`, version `0.1.1`, engine bedtools). F1: a GFF3
+  attribute string with `previous_gene_id=OLD1;gene_id=NEW1` extracts
+  `annot_ID=g1`, `annot_Name=N1`, `annot_gene_id=NEW1` (whole-key match).
+  F2: a malformed `INFO/END` (`END=200.5`) fails with exit 2 and
+  `line 3: malformed INFO/END field 'END=200.5'`, writing no output
+  file.
+- **Zenodo:** archived automatically in the existing concept (v0.1.0
+  record `25406141` untouched). New version record id `25419686`
+  (<https://zenodo.org/records/25419686>), **version DOI
+  `10.5281/zenodo.25419686`**, version `v0.1.1`, publication_date
+  `2026-12-19`, file `pyrevo/annotater-v0.1.1.zip`, creators Das (ORCID
+  `0000-0002-5649-4658`) / Volpe in order, license BSD-3-Clause.
+  **Concept DOI `10.5281/zenodo.23415801`** (conceptrecid `23415801`) now
+  resolves to <https://zenodo.org/records/25419686>. No PyPI
+  publication and no SciLifeLab Serve deployment; no `latest` tag. The
+  v0.1.0 record `25406141` and all earlier pre-release records are
+  preserved.
+- **Post-merge CI on the frozen commit:** `python-tests` run
+  [50496731383](https://github.com/pyrevo/annotater/actions/runs/50496731383)
+  (11/11 jobs success + `ci-gate`); `docs` run
+  [50496731415](https://github.com/pyrevo/annotater/actions/runs/50496731415)
+  (build + deploy success).
 
 ## Preparation record (2026-12-19)
 

@@ -36,6 +36,22 @@ V010_RELEASE_URL_RE = re.compile(
 V010_WHEEL_SHA256 = "b18dad7d0da2a102509ac80f46218a455e79282c2595dc0c9c38463659fb75d5"
 V010_SDIST_SHA256 = "c6e5f957470175ff9c6c563c2a6e589cc3f6c2db3b5ae73f18281553cd28440c"
 V010_POST_MERGE_CI_RUN = "50416023799"
+V011_COMMIT = "6c51989ae0adb21168457105eee7dc13998184c5"
+V011_TAG_OBJECT = "6b1ae19a56901fbf497b131f018db97e8884c11f"
+V011_GHCR_RUN = "50497404327"
+V011_INDEX_DIGEST = "sha256:7f84fafc5c121a4399d62532373f46359b30d811541f8c19d4f3772a51ab3cdc"
+V011_AMD64_DIGEST = "sha256:5bb89a42eb3139bd1831de0437bf6dcb296c1f0280ed9cfb26eae43661949ed7"
+V011_ARM64_DIGEST = "sha256:5a602f5aac8a91a4300b33fb365520d1b3052865b31ac31a6c8e0ce6c2c03e08"
+V011_RELEASE_URL = "https://github.com/pyrevo/annotater/releases/tag/v0.1.1"
+V011_RELEASE_URL_RE = re.compile(
+    re.escape("https://github.com/pyrevo/annotater/releases/tag/v0.1.1") + r"(?![\w.-])"
+)
+V011_WHEEL_SHA256 = "b852883028c9fa48d01c726b957c095e44b79187b9addbffea96801751b6997a"
+V011_SDIST_SHA256 = "0c6b3330dabce81c8481fe44c199502a50c8091f38727388d54d22996e8ffa3f"
+V011_VERSION_DOI = "10.5281/zenodo.25419686"
+V011_ZENODO_RECORD = "25419686"
+V011_POST_MERGE_CI_PYTHON_RUN = "50496731383"
+V011_POST_MERGE_CI_DOCS_RUN = "50496731415"
 
 
 def _read(relpath: str) -> str:
@@ -58,8 +74,8 @@ def _js_value(source: str, name: str) -> str:
 def test_frontend_citation_source_has_the_verified_identifiers():
     source = _read("frontend/src/citation.js")
     assert _js_value(source, "conceptDoi") == CONCEPT_DOI
-    assert _js_value(source, "versionDoi") == VERSION_DOI
-    assert _js_value(source, "version") == "v0.1.0"
+    assert _js_value(source, "versionDoi") == V011_VERSION_DOI
+    assert _js_value(source, "version") == "v0.1.1"
     assert _js_value(source, "title") == "AnnotateR"
 
 
@@ -77,8 +93,9 @@ def test_readme_documents_both_dois_and_the_zenodo_badge():
     readme = _read("README.md")
     assert CONCEPT_DOI in readme
     assert VERSION_DOI in readme
+    assert V011_VERSION_DOI in readme
     assert f"zenodo.org/badge/DOI/{CONCEPT_DOI}.svg" in readme
-    assert "Version v0.1.0" in readme
+    assert "Version v0.1.1" in readme
     assert "v0.1.0-rc3" in readme
 
 
@@ -124,6 +141,16 @@ def test_mkdocs_home_page_carries_the_citation():
     index = _read("docs/index.md")
     assert CONCEPT_DOI in index
     assert VERSION_DOI in index
+    assert V011_VERSION_DOI in index
+
+
+def test_mkdocs_home_page_top_line_carries_the_v011_version_doi():
+    index = _read("docs/index.md")
+    top_lines = [
+        line for line in index.splitlines() if "Stable release v0.1.1" in line
+    ]
+    assert top_lines, "docs/index.md must keep its stable-release top line"
+    assert f"Version DOI {V011_VERSION_DOI}" in top_lines[0]
 
 
 # --- release plan -------------------------------------------------------
@@ -159,6 +186,25 @@ def test_release_plan_records_v010_publication():
     assert V010_WHEEL_SHA256 in normalized
     assert V010_SDIST_SHA256 in normalized
     assert V010_POST_MERGE_CI_RUN in normalized
+
+
+def test_release_plan_records_v011_publication():
+    normalized = _normalized(_read("docs/release-plan-0.1.1.md"))
+    assert "### v0.1.1 publication record (verified 2026-12-19)" in normalized
+    assert V011_COMMIT in normalized
+    assert V011_TAG_OBJECT in normalized
+    assert V011_GHCR_RUN in normalized
+    assert V011_INDEX_DIGEST in normalized
+    assert V011_AMD64_DIGEST in normalized
+    assert V011_ARM64_DIGEST in normalized
+    assert V011_RELEASE_URL_RE.search(normalized)
+    assert V011_VERSION_DOI in normalized
+    assert CONCEPT_DOI in normalized
+    assert V011_WHEEL_SHA256 in normalized
+    assert V011_SDIST_SHA256 in normalized
+    assert V011_ZENODO_RECORD in normalized
+    assert V011_POST_MERGE_CI_PYTHON_RUN in normalized
+    assert V011_POST_MERGE_CI_DOCS_RUN in normalized
 
 
 def test_release_plan_does_not_present_rc3_as_the_final_release():
@@ -299,7 +345,9 @@ def test_v011_install_and_release_docs_reference_the_patch_release():
         "docs/deployment.md",
         "docs/technical/scientific-contract.md",
     ):
-        assert "ghcr.io/pyrevo/annotater:sha-<shortsha>" in docs[relpath], relpath
+        assert "ghcr.io/pyrevo/annotater:sha-6c51989" in docs[relpath], relpath
+        assert V011_COMMIT in docs[relpath], relpath
+        assert V011_INDEX_DIGEST in docs[relpath], relpath
     for relpath in (
         "README.md",
         "QUICKSTART.md",
@@ -376,22 +424,26 @@ def test_v011_docs_state_v010_results_are_not_generally_invalid():
         assert "span" in lowered, relpath
 
 
-def test_v011_frontend_citation_keeps_the_last_verified_v010_doi():
+def test_v011_frontend_citation_uses_the_verified_v011_doi():
     source = _read("frontend/src/citation.js")
-    assert _js_value(source, "version") == "v0.1.0"
-    assert _js_value(source, "versionDoi") == "10.5281/zenodo.25406141"
+    assert _js_value(source, "version") == "v0.1.1"
+    assert _js_value(source, "versionDoi") == V011_VERSION_DOI
+    assert _js_value(source, "conceptDoi") == CONCEPT_DOI
 
 
-def test_plan_marks_a1_completed_and_a2_active():
+def test_plan_marks_a1_and_a2_completed():
     plan = _normalized(_read("PLAN.md"))
     assert "**A1 — Scientific correctness maintenance — Status: COMPLETED (2026-12-19).**" in plan
-    assert "**A2 — Corrected patch release — Status: ACTIVE (v0.1.1 in preparation).**" in plan
+    assert "**A2 — Corrected patch release — Status: COMPLETED (2026-12-19).**" in plan
     assert "Dependencies: A2 depends on A1" in plan
     assert "Provisional next release: `v0.1.1`" not in plan
     context = _normalized(_read("CONTEXT.md"))
     assert "## Record: A1 closure and v0.1.1 release preparation (2026-12-19)" in context
     assert "#117" in context
     assert "release/v0.1.1-prep" in context
+    assert "## Record: v0.1.1 patch release published (2026-12-19)" in context
+    assert V011_COMMIT in context
+    assert V011_VERSION_DOI in context
 
 
 def test_citation_cff_validates_if_validator_available():
